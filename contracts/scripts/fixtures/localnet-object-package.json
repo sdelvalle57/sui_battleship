@@ -1,0 +1,147 @@
+{
+  "objectId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0",
+  "version": 2,
+  "digest": "BCVrL35mKrCeLdF8cgUbj2HiD27eAW3SkQCiewCEpPy4",
+  "objType": "package",
+  "owner": "Immutable",
+  "prevTx": "PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv",
+  "storageRebate": 84679200,
+  "content": {
+    "Package": {
+      "id": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0",
+      "version": 2,
+      "type_origin_table": [
+        {
+          "module_name": "house",
+          "datatype_name": "House",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "HouseCap",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "HOUSE",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "FeeRateUpdated",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "BetLimitsUpdated",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "FeesWithdrawn",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "HouseCapTransferred",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "house",
+          "datatype_name": "HouseMigrated",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "Duel",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "Collected",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelCreated",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelCancelled",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelActivated",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelResolved",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelTurn",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelTimedOut",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelExpired",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "duel",
+          "datatype_name": "DuelState",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "coinflip",
+          "datatype_name": "Coinflip",
+          "package": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+        },
+        {
+          "module_name": "game",
+          "datatype_name": "Game",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "game",
+          "datatype_name": "GameCreated",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "game",
+          "datatype_name": "GameCancelled",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "game",
+          "datatype_name": "GameResolved",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        },
+        {
+          "module_name": "game",
+          "datatype_name": "GameState",
+          "package": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+        }
+      ],
+      "linkage_table": {
+        "0x0000000000000000000000000000000000000000000000000000000000000001": {
+          "upgraded_id": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "upgraded_version": 1
+        },
+        "0x0000000000000000000000000000000000000000000000000000000000000002": {
+          "upgraded_id": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "upgraded_version": 1
+        }
+      }
+    }
+  }
+}

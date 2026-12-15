@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "network": "localnet",
+  "chainId": "29e4faac",
+  "packageId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0",
+  "originalPackageId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672",
+  "packageVersion": 2,
+  "upgradeCapId": "0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2",
+  "houseId": "0xc59847f9aace34acd8ee0b6e0a8a9eb207a957da4793f3fe3b357249336f97f4",
+  "houseCapId": "0x99044ff6b8a7867fe851db123d3f878cbfdf9c1cca4783af445ee8743b395487",
+  "publishTxDigest": "BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF",
+  "publishTimestamp": "2026-12-14T23:30:14.372Z",
+  "sourceCommit": "ab61256275c31ba3d4050bed1e33c695159ca92a",
+  "suiCliVersion": "1.86.0-dea419e6261a",
+  "frameworkRev": "2177079a531428cdd05fc726d1fe539ea82ca34c",
+  "upgrades": [
+    {
+      "version": 2,
+      "packageId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0",
+      "txDigest": "PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv"
+    }
+  ],
+  "typeOrigins": [
+    {
+      "module": "coinflip",
+      "name": "Coinflip",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "Collected",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "Duel",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelActivated",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCancelled",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCreated",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelExpired",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelResolved",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelState",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTimedOut",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTurn",
+      "definingId": "0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0"
+    },
+    {
+      "module": "game",
+      "name": "Game",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "game",
+      "name": "GameCancelled",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "game",
+      "name": "GameCreated",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "game",
+      "name": "GameResolved",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "game",
+      "name": "GameState",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "BetLimitsUpdated",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "FeeRateUpdated",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "FeesWithdrawn",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "HOUSE",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "House",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "HouseCap",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "HouseCapTransferred",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    },
+    {
+      "module": "house",
+      "name": "HouseMigrated",
+      "definingId": "0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672"
+    }
+  ]
+}
