@@ -3,6 +3,7 @@ import { RpcError } from '@mysten/sui/grpc';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GameNotFoundError,
+  HistoryNotIndexedError,
   HistoryPrunedError,
   NotAGameError,
   NotYetCheckpointedError,
@@ -103,6 +104,7 @@ describe('shouldRetryRead', () => {
   it.each([
     ['ReadTimeoutError', new ReadTimeoutError(READ_TIMEOUT_MS), true],
     ['NotYetCheckpointedError', new NotYetCheckpointedError('d'), true],
+    ['HistoryNotIndexedError', new HistoryNotIndexedError(59n), true],
     ['ReadDataError', new ReadDataError('malformed', 'x'), false],
     ['GameNotFoundError', new GameNotFoundError('0x1'), false],
     ['NotAGameError', new NotAGameError('0x1', 'T'), false],

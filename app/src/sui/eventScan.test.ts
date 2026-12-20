@@ -1,9 +1,9 @@
 import { GrpcTypes, RpcError } from '@mysten/sui/grpc';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { describe, expect, it } from 'vitest';
-import { b64, bytesOf, cursor, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
+import { b64, bytesOf, cursor, errorInfoDetails, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
 import { eventTypeFilter, historyLowerBound, requestEvents, requestOrPruned, type EventsRequest } from './eventScan';
-import { HistoryPrunedError, ReadDataError } from './readErrors';
+import { HistoryNotIndexedError, HistoryPrunedError, ReadDataError } from './readErrors';
 
 const { Ordering, QueryEndReason } = GrpcTypes;
 
@@ -15,6 +15,7 @@ const event = (txDigest: string, checkpoint = 100n): ScanEvent => ({
   transactionDigest: txDigest,
   checkpoint,
 });
+
 const args = (overrides: Partial<EventsRequest> = {}): EventsRequest => ({
   filter: FILTER,
   startCheckpoint: 59n,
@@ -122,6 +123,29 @@ describe('requestOrPruned', () => {
     const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(HistoryPrunedError);
     expect((error as Error).cause).toBe(outOfRange);
+    expect(getServiceInfo).not.toHaveBeenCalled();
+  });
+
+  it('turns OUT_OF_RANGE with ABOVE_LATEST_AVAILABLE into retryable HistoryNotIndexedError', async () => {
+    const aboveLatest = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': errorInfoDetails('ABOVE_LATEST_AVAILABLE'),
+    });
+    const { client, getServiceInfo } = makeScanClient({ scripts: [aboveLatest] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryNotIndexedError);
+    expect((error as Error).cause).toBe(aboveLatest);
+    expect((error as HistoryNotIndexedError).checkpoint).toBe(59n);
+    expect(getServiceInfo).not.toHaveBeenCalled();
+  });
+
+  it('keeps BELOW_EARLIEST_AVAILABLE as HistoryPrunedError without re-reading the floor', async () => {
+    const belowFloor = new RpcError('requested data below earliest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': errorInfoDetails('BELOW_EARLIEST_AVAILABLE'),
+    });
+    const { client, getServiceInfo } = makeScanClient({ scripts: [belowFloor] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryPrunedError);
+    expect((error as Error).cause).toBe(belowFloor);
     expect(getServiceInfo).not.toHaveBeenCalled();
   });
 

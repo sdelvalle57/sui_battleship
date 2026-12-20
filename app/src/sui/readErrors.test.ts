@@ -2,6 +2,7 @@ import { RpcError } from '@mysten/sui/grpc';
 import { describe, expect, it } from 'vitest';
 import {
   GameNotFoundError,
+  HistoryNotIndexedError,
   HistoryPrunedError,
   NotAGameError,
   NotYetCheckpointedError,
@@ -22,6 +23,7 @@ describe('readErrorMessage', () => {
     [new PaginationStalledError(), 'La búsqueda no avanzó: el nodo repitió la posición. Prueba «Actualizar»'],
     [new ReadTimeoutError(10_000), 'El nodo no respondió en 10 s'],
     [new NotYetCheckpointedError('11111111111111111111111111111111'), 'La transacción todavía no está en un checkpoint; se reintenta'],
+    [new HistoryNotIndexedError(59n), 'El nodo todavía no indexó ese checkpoint; se reintenta'],
     [new HistoryPrunedError('OUT_OF_RANGE'), 'El nodo ya no conserva esa parte del historial'],
     [new RpcError('Failed to fetch', 'INTERNAL'), 'No se pudo leer la red (Failed to fetch)'],
     [new Error('otra cosa'), 'otra cosa'],

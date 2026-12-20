@@ -30,6 +30,31 @@ export const b64 = (label: string): string => btoa(label);
 /** Bytes como array: los `Uint8Array` de jsdom y de Node no se comparan bien con `toEqual`. */
 export const bytesOf = (value: Uint8Array | undefined): number[] | undefined => (value === undefined ? undefined : Array.from(value));
 
+function protoVarint(value: number): number[] {
+  const bytes: number[] = [];
+  let rest = value;
+  do {
+    const byte = rest & 0x7f;
+    rest >>>= 7;
+    bytes.push(rest > 0 ? byte | 0x80 : byte);
+  } while (rest > 0);
+  return bytes;
+}
+
+function protoBytes(field: number, bytes: number[]): number[] {
+  return [...protoVarint((field << 3) | 2), ...protoVarint(bytes.length), ...bytes];
+}
+
+/** `grpc-status-details-bin` de un `google.rpc.Status` con un `ErrorInfo.reason`, como lo entrega `RpcError.meta`. */
+export function errorInfoDetails(reason: string): string {
+  const errorInfo = protoBytes(1, [...new TextEncoder().encode(reason)]);
+  const any = [
+    ...protoBytes(1, [...new TextEncoder().encode('type.googleapis.com/google.rpc.ErrorInfo')]),
+    ...protoBytes(2, errorInfo),
+  ];
+  return btoa(String.fromCharCode(...protoBytes(3, any)));
+}
+
 /**
  * Frames de un pedido con la forma de V-9: cada frame trae el watermark `label`; con `ITEM_LIMIT` (`itemLimit`) y al menos
  * un evento, el `QueryEnd` va en el frame del último evento; si no, en un frame extra sin evento. `reason: null` = stream

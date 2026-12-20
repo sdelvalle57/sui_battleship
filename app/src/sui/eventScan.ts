@@ -2,7 +2,7 @@ import { GrpcTypes, RpcError, type SuiGrpcClient } from '@mysten/sui/grpc';
 import { fromBase64, toBase64 } from '@mysten/sui/utils';
 import type { RawGameEvent } from './events';
 import { fetchNodeInfo } from './nodeInfo';
-import { HistoryPrunedError, ReadDataError } from './readErrors';
+import { HistoryNotIndexedError, HistoryPrunedError, ReadDataError } from './readErrors';
 import { withReadTimeout } from './readPolicy';
 
 // Escaneo crudo de eventos común al lobby y a "Mis partidas" (DL-2 de #13), extraído de `lobby.ts` (#10) sin cambiar la
@@ -120,33 +120,126 @@ export async function requestEvents(
   });
 }
 
+type RequestFailure = 'pruned' | 'not_indexed' | 'other';
+
+type LengthDelimitedField = { field: number; value: Uint8Array };
+
+function readVarint(bytes: Uint8Array, start: number): { value: number; next: number } | null {
+  let value = 0;
+  let shift = 0;
+  for (let i = start; i < bytes.length && shift <= 28; i += 1, shift += 7) {
+    const byte = bytes[i];
+    if (byte === undefined) return null;
+    value |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return { value: value >>> 0, next: i + 1 };
+  }
+  return null;
+}
+
+/** Campos length-delimited de un mensaje protobuf; Status, Any y ErrorInfo solo usan ese tipo en el camino que leemos. */
+function lengthDelimitedFields(bytes: Uint8Array): LengthDelimitedField[] {
+  const fields: LengthDelimitedField[] = [];
+  let offset = 0;
+  while (offset < bytes.length) {
+    const tag = readVarint(bytes, offset);
+    if (tag === null) return [];
+    const field = tag.value >>> 3;
+    const wire = tag.value & 0x7;
+    offset = tag.next;
+    if (wire === 2) {
+      const length = readVarint(bytes, offset);
+      if (length === null || length.next + length.value > bytes.length) return [];
+      fields.push({ field, value: bytes.slice(length.next, length.next + length.value) });
+      offset = length.next + length.value;
+    } else if (wire === 0) {
+      const skipped = readVarint(bytes, offset);
+      if (skipped === null) return [];
+      offset = skipped.next;
+    } else if (wire === 1) {
+      offset += 8;
+    } else if (wire === 5) {
+      offset += 4;
+    } else {
+      return [];
+    }
+  }
+  return fields;
+}
+
 /**
- * Decide si el error de un pedido es el cruce del piso de historial (M-4 de #10). `OUT_OF_RANGE` lo es siempre: es lo
- * que devuelve el `ListEvents` crudo con `startCheckpoint` por debajo del piso, sin frames ("requested data below
- * earliest available", sonda P7 de #10; H-5). Otro `RpcError` que no sea `CANCELLED` relee el piso: si superó la cota
- * usada, también. Si la relectura falla, cuenta como "no explicado" y quien llama relanza el error **original** del
- * pedido, no el de la relectura (NIT-1).
+ * `ErrorInfo.reason` de `grpc-status-details-bin` (Status.details[].value), o `null` si el nodo no lo trae o el campo
+ * no es un ErrorInfo. El SDK entrega los trailers como texto base64 en `RpcError.meta`.
  */
-async function isHistoryPruned(client: EventScanClient, error: unknown, startCheckpoint: bigint, signal?: AbortSignal): Promise<boolean> {
-  if (!(error instanceof RpcError) || error.code === 'CANCELLED') return false;
-  if (error.code === 'OUT_OF_RANGE') return true;
+function errorInfoReason(error: RpcError): string | null {
+  const meta = error.meta as Record<string, unknown> | undefined;
+  if (!meta) return null;
+  const key = Object.keys(meta).find((name) => name.toLowerCase() === 'grpc-status-details-bin');
+  if (!key) return null;
+  const raw = meta[key];
+  const encoded: unknown = Array.isArray(raw) ? (raw as unknown[])[0] : raw;
+  if (typeof encoded !== 'string' || encoded.length === 0) return null;
+  let bytes: Uint8Array;
+  try {
+    bytes = fromBase64(encoded);
+  } catch {
+    return null;
+  }
+  const decoder = new TextDecoder();
+  for (const detail of lengthDelimitedFields(bytes)) {
+    if (detail.field !== 3) continue;
+    let typeUrl = '';
+    let payload: Uint8Array | null = null;
+    for (const field of lengthDelimitedFields(detail.value)) {
+      if (field.field === 1) typeUrl = decoder.decode(field.value);
+      else if (field.field === 2) payload = field.value;
+    }
+    if (payload === null || !typeUrl.endsWith('google.rpc.ErrorInfo')) continue;
+    for (const field of lengthDelimitedFields(payload)) {
+      if (field.field === 1) return decoder.decode(field.value);
+    }
+  }
+  return null;
+}
+
+/**
+ * Clasifica el error de un pedido (M-4 de #10). `OUT_OF_RANGE` mira `ErrorInfo.reason` cuando el nodo lo trae:
+ * `ABOVE_LATEST_AVAILABLE` es un nodo atrasado (reintentable); el resto, incluido `BELOW_EARLIEST_AVAILABLE` o la
+ * ausencia de detalles, es el piso de historial. Otro `RpcError` que no sea `CANCELLED` relee el piso: si superó la
+ * cota usada, también. Si la relectura falla, cuenta como "no explicado" y quien llama relanza el error **original**
+ * del pedido, no el de la relectura (NIT-1).
+ */
+async function classifyRequestFailure(
+  client: EventScanClient,
+  error: unknown,
+  startCheckpoint: bigint,
+  signal?: AbortSignal,
+): Promise<RequestFailure> {
+  if (!(error instanceof RpcError) || error.code === 'CANCELLED') return 'other';
+  if (error.code === 'OUT_OF_RANGE') {
+    return errorInfoReason(error) === 'ABOVE_LATEST_AVAILABLE' ? 'not_indexed' : 'pruned';
+  }
   let floor: bigint | null;
   try {
     floor = (await fetchNodeInfo(client, signal)).lowestAvailableCheckpoint;
   } catch {
-    return false;
+    return 'other';
   }
-  return floor !== null && floor > startCheckpoint;
+  return floor !== null && floor > startCheckpoint ? 'pruned' : 'other';
 }
 
-/** Un pedido; si el error es el cruce del piso (M-4, H-5 de #10), lo convierte en `HistoryPrunedError` (con `cause`). */
+/**
+ * Un pedido; si el error es el cruce del piso (M-4, H-5 de #10), lo convierte en `HistoryPrunedError` (con `cause`), y
+ * si el nodo todavía no indexó el checkpoint pedido, en `HistoryNotIndexedError` (reintentable, con `cause`).
+ */
 export async function requestOrPruned(client: EventScanClient, request: EventsRequest): Promise<EventsPage> {
   try {
     return await requestEvents(client, request);
   } catch (error) {
-    if (await isHistoryPruned(client, error, request.startCheckpoint, request.signal)) {
+    const failure = await classifyRequestFailure(client, error, request.startCheckpoint, request.signal);
+    if (failure === 'pruned') {
       throw new HistoryPrunedError('el escaneo cruzó el piso de historial del nodo', { cause: error });
     }
+    if (failure === 'not_indexed') throw new HistoryNotIndexedError(request.startCheckpoint, { cause: error });
     throw error;
   }
 }

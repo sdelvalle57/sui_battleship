@@ -76,6 +76,17 @@ export class NotYetCheckpointedError extends Error {
   }
 }
 
+/** El nodo todavía no indexó el checkpoint pedido (está por encima de su último checkpoint disponible). Transitorio. */
+export class HistoryNotIndexedError extends Error {
+  readonly checkpoint: bigint;
+
+  constructor(checkpoint: bigint, options?: ErrorOptions) {
+    super(`El nodo todavía no indexó el checkpoint ${checkpoint.toString()}`, options);
+    this.name = 'HistoryNotIndexedError';
+    this.checkpoint = checkpoint;
+  }
+}
+
 /** La consulta pidió historial que el nodo ya podó (M-4). No es transitorio: marca el fin del historial disponible. */
 export class HistoryPrunedError extends Error {
   constructor(detail: string, options?: ErrorOptions) {
@@ -101,6 +112,7 @@ export function readErrorMessage(error: unknown, network: Network): string {
   }
   if (error instanceof ReadTimeoutError) return error.message;
   if (error instanceof NotYetCheckpointedError) return 'La transacción todavía no está en un checkpoint; se reintenta';
+  if (error instanceof HistoryNotIndexedError) return 'El nodo todavía no indexó ese checkpoint; se reintenta';
   if (error instanceof HistoryPrunedError) return 'El nodo ya no conserva esa parte del historial';
   if (error instanceof RpcError) return `No se pudo leer la red (${error.message})`;
   if (error instanceof Error) return error.message;
