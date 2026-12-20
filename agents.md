@@ -78,8 +78,8 @@ sui_battleship/
 **Toolchain:** Sui CLI instalada con `suiup` en local (versión fijada en `documents/STATUS.md`); en CI, el
 binario `sui` del mismo asset del release, verificado por SHA-256 (`.github/workflows/ci.yml`, `env`),
 siempre la misma versión (D-20261030-13); Node (versión en
-`.nvmrc`, PROY-17), npm. El `node` por defecto de la máquina puede ser otro: correr `nvm use` antes de cada gate. Instalada el 2026-12-14 (#85):
-Sui CLI `1.86.0` (release `testnet`) vía `suiup` en `~/.local/bin` (antes `1.84.0`, 2026-11-19 y `1.83.0`, 2026-10-30, que siguen instaladas; STATUS H1, sección Toolchain).
+`.nvmrc`, PROY-17), npm. El `node` por defecto de la máquina puede ser otro: correr `nvm use` antes de cada gate. Instalada el 2026-12-19 (#94):
+Sui CLI `1.86.1` (release `testnet`) vía `suiup` en `~/.local/bin` (antes `1.86.0`, 2026-12-14, `1.84.0`, 2026-11-19 y `1.83.0`, 2026-10-30, que siguen instaladas; STATUS H1, sección Toolchain).
 
 **Prerrequisito de `sui move`:** `~/.sui/sui_config/client.yaml` **sin claves**, con `active_env: testnet`
 (D-20261030-07; STATUS Toolchain/H11). Sin ese archivo la CLI ofrece crear una config y genera una clave
@@ -229,7 +229,7 @@ borradas al cerrar. Nada en `~/.sui/`.
    antes no existen); y, como los ignora `.gitignore`, cada uno por separado: `test ! -e contracts/deployments/localnet.json`
    y `! compgen -G 'contracts/Pub.*.toml'` (bash), los dos con estado 0. Nunca con un único `ls` de las dos rutas: `ls`
    sale ≠ 0 si falta **cualquiera** de ellas, así que un `Pub.*.toml` sobrante pasaría por limpio (m-1 de #8).
-   `sui start` 1.83, 1.84 y 1.86 salen con código 144 ante SIGTERM; el harness marca el comando como fallido: es esperado, lo que
+   `sui start` 1.83, 1.84, 1.86.0 y 1.86.1 salen con código 144 ante SIGTERM; el harness marca el comando como fallido: es esperado, lo que
    vale es que `kill -0` falle. Con un puerto distinto de 9000, también que `ss -ltn | grep -c ':<puerto> '` dé 0 (el puerto
    queda libre) y que el 9000 siga como estaba (el servicio de otro proyecto no se toca).
 8. **Nota de proceso (R-12): los reportes y las ediciones de docs con comandos `sui`/`suiup` se escriben solo con las herramientas
@@ -449,7 +449,7 @@ testnet con una wallet real.
 
 | Qué | Dónde | Nota |
 |---|---|---|
-| Sui CLI | `suiup` (`~/.local/bin`) | `1.86.0-dea419e6261a`, release `testnet` (STATUS H1, Toolchain) |
+| Sui CLI | `suiup` (`~/.local/bin`) | `1.86.1-a303423c9359`, release `testnet` (STATUS H1, Toolchain) |
 | CI | `.github/workflows/ci.yml` (`ubuntu-24.04`) | Versión en `env` (`SUI_VERSION`/`SUI_COMMIT`) = la de STATUS; config sin claves en `$RUNNER_TEMP`; sin secretos |
 | `client.yaml` | `~/.sui/sui_config/` | Sin claves **siempre** (`active_env: testnet`, D-20261030-07); la clave del owner vive en su `SUI_CONFIG_DIR` propio (D-20261102-03). **Nunca** en el repo ni en logs |
 | Keystore / direcciones | `~/.sui/sui_config/` | **Nunca** en el repo ni en logs |

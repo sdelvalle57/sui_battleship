@@ -657,8 +657,8 @@ test('readCliJson, formatCliFailure e interpretCliRun: el stderr de la CLI sale 
 });
 
 test('checkCliVersion compara con SUI_VERSION/SUI_COMMIT de ci.yml', () => {
-  assert.deepEqual(checkCliVersion({ network: 'testnet', versionOutput: 'sui 1.86.0-dea419e6261a\n', ciYamlText: CI_YAML }), {
-    suiCliVersion: '1.86.0-dea419e6261a',
+  assert.deepEqual(checkCliVersion({ network: 'testnet', versionOutput: 'sui 1.86.1-a303423c9359\n', ciYamlText: CI_YAML }), {
+    suiCliVersion: '1.86.1-a303423c9359',
     warning: null,
   });
   assert.throws(
