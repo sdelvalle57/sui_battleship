@@ -3905,3 +3905,1878 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 | Fila | Contenido |
 |---|---|
 | Re-medición de #73, G-1 @ `feature/issue-73-multigame`, 2026-12-28 | localnet aislada (19000), PV 147 medida por gRPC al abrir y al cerrar; v1 con `1.83.0-16d2dc1e05ed`, upgrade con `1.86.1-a303423c9359`; costos idénticos a la PV 146 (publicar 1 088 246 000; upgrade `E` 1 146 667 363, `R` 1 145 679 462, `B` 1 147 667 363); sondas 2.5b: 1 060 000 000 rechazada antes de ejecutar (mínimo 1 061 000 000, sin cobro), 1 100 000 000 enviada con `InsufficientGas` y cobra 1 061 000 262; upgrade pagado desde el saldo de dirección (`gasData.payment` vacío): éxito y `R` = `R`(2.6) − 99; fixtures del grupo R recapturadas; 173/173 tests de `scripts`, `check` = 1 despliegue; `npm test -w app` 97 archivos / 2138 tests. 🟢 |
+
+
+---
+
+## Parte 3 — TASK-3 (punto de control 3): nota del orquestador
+
+**Verificaciones del orquestador (2026-12-28; solo lectura sobre el árbol y el scratchpad; el árbol no se tocó).**
+
+1. *Auditoría mecánica de la transcripción del DEV* (`audit_dev.sh`; acumulada de las tres TASK, deduplicada: 335 comandos Bash distintos y 120 Write/Edit; con la parte 2 eran 182 y 61, es decir, la TASK-3 agrega 153 y 59). Heredoc 0, `sed -i` 0, `node -e`/`python3 -c` 0, `rm`/`rmdir`/`shred` 0, `pkill`/`killall` 0, `docker` 0, `suiup` 0, faucet/`new-address`/regenesis 0, `gh` con `-f`/`-F`/`-X` 0, Railway/Chrome/`sudo`/segundo plano (`&`) 0, `cat`/`head`/`tail` de `~/.sui` 0, `sui` sin `printf 'n\n' |` delante 0, `curl` 1 (el `GET` público a `raw.githubusercontent.com` de la TASK-2; ninguno en la TASK-3). **`sui client`/`keytool`: 43 (28 de la parte 2 más 15 de la TASK-3), todas por `suic`/`suic_v1`** (funciones de `env.sh`: `sui_ok` con el sha256 completo del binario en cada llamada, `smoke_guard` con el RPC exactamente `http://127.0.0.1:19000`); ninguna cruda ni contra testnet. Lo que el auditor marca y es excepción o desvío declarado: `echo $$ > "$SMOKE_DIR/sui.pid"` (excepción (i), una vez por génesis); `printf 'n\n' |` y `printf "n\n" |` de `suic` y de `sui move build` (excepción (iii)); `cat <anexo> >> <reporte>` y `cat <crudo> > tmp-anexo-…` hacia archivos nuevos del scratchpad (excepciones (ii) y (iv)); 2 `awk` marcados por error del auditor (`>=` es una comparación: `awk -F: '$1>=655 && $1<=770'` y `awk 'NR>=1'`, sin redirección); git solo de lectura (`status`, `diff`, `show`, `rev-parse`, `log`, `grep`, `archive`, `branch --show-current`, `ls-tree`, `ls-files`, `cat-file`, `stash list` y un `fetch`); **desvíos de C-13 declarados por el DEV, todos a pantalla y sin efecto:** 8 `echo` de inspección más (separadores `echo ---`, `echo "== $f"`, un bucle que imprime conteos, `echo g2-absent`, `echo cf-DA$k-…` dentro de `$(…)` para armar nombres que se imprimen), más los símbolos sin efecto `echo_=` y `echo_code=$?` (asignaciones de variables) y un `echo_dummy`/`printf` que quitó con `Edit` antes de correrlo. Los únicos `Edit` sobre archivos del repo siguen siendo los 13 de la TASK-2 (8 en `deployment.test.mjs`, 5 en `publish.test.mjs`): **la TASK-3 no editó nada del repo**. El `REPORTE_MULTIGAME_147_parte2.txt` conserva el sha256 que leí y guardé (`7afc1160edd46c33…`): el DEV no lo tocó después de la entrega.
+2. *Cierre*: ningún proceso `sui`, 19000 libre, el 9000 ajeno con las mismas dos líneas de escucha, `~/.sui` con una sola entrada (`client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`), `~/.move` 229136, sin stash, HEAD `ebeefc1`, `git status` con 0 entradas, `git diff --exit-code` sobre `contracts/fixtures` y `contracts/scripts` en 0, `contracts/deployments/` solo con `testnet.json`; lo único ignorado en el árbol es `app/dist/` y `contracts/build/`.
+3. *Verificación independiente de la decisión M-9* (con los archivos `duel-reads.1.json` y `duel-tx.1.json` que dejó el DEV en el `<SMOKE_DIR>` de G-2, contra `git show HEAD:contracts/fixtures/…`): `duel-reads`: 437 caminos de hoja (índices de arreglo normalizados) en las dos, **0 diferencias**; `duel-tx`: 1235 contra 1235, y **0 diferencias una vez normalizadas las claves que son IDs de objeto** (1209 contra 1209; las 100 líneas distintas en crudo son claves que llevan IDs de objeto o digests, como `executed/<tipo>/Transaction/objectTypes/<ID>`; con esos IDs y digests normalizados no queda ninguna); la suma de largos de arreglo es igual en las dos (60 y 64); el `gasUsed` de cada clave de `executed` es **igual** a `HEAD`. **M-9 confirmada: el grupo D no es sustantivo; 3b-min; no hay commit de fixtures; las tres fixtures del grupo D quedaron restauradas (`git status` en 0).**
+4. *Aritmética recalculada por el orquestador*: sandbox `E` = 1 071 000 000 + 93 989 200 − 1 633 837 = 1 163 355 363; `R` = 1 071 000 000 + 93 989 200 − 2 621 738 = 1 162 367 462; `B` = `E` + 1 000 000 = 1 164 355 363; `P` = 1 000 000 000 + 10 000 000 × (5 + 2) = 1 070 000 000 = cómputo − 1 000 000; neto del `accept` = 1 000 000 + 6 399 200 − 4 924 308 = 2 474 892; AT-1..AT-3: 1 000 000 + 5 236 400 − 5 235 876 = 1 000 524 cada uno, 3 × 1 000 524 = 3 001 572 = 29 999 999 606 335 322 − 29 999 999 603 333 750; control de 3.3: baja de la moneda 14 462 892 = 10 000 000 (apuesta) + 1 000 000 (sobrante transferido) + 3 462 892 (neto); fee de D300: 20 000 000 × 300 / 10 000 = 600 000 con payout 19 400 000; suma de comisiones 3 000 000 + 22 600 000 + 1 000 000 + 1 000 000 = 27 600 000. Todo coincide con los anexos.
+5. *Evidencia pegada* (lección F-1 de la parte 2, aplicada por el DEV): el texto del rechazo del atacante de `Random` (dry run y enviado), de los dos aborts del `duel` (`assert_acceptable` código 4 y `cancel` código 3), de `InsufficientGas` a neto − 1 (con digest), de `InvalidArgumentToPrivateEntryFunction` en el comando 1 de AT-1, AT-2 y AT-3, del dry run prematuro de C4 (`ENotStalled`, código 23) y del rechazo de `ListEvents` de 11 literales están **en los anexos** (3.5, 3.6, 3.8, 3.10, 3.11, 3.13), no solo en la narrativa. La tabla §8, filas 12 a 26, **sí viene rellenada** por el DEV.
+6. *§R-6 y control de direcciones sobre el reporte armado*: grep 1: 33 valores distintos de 40 a 64 hex; grep 2: 25 de `0x` + 8 o más; todos son IDs de paquete u objeto de la génesis desechable de G-2 (más el `Clock` `0x6`), el ID del paquete de la génesis anterior que trae el `cliErrorText` de la fixture de `HEAD`, sha256 de los tres scripts, SHAs de commit y revisiones del framework; ninguno es una dirección de cuenta (ver el control de C-7). Grep 3: 2 líneas, las dos citan el patrón (la fila de la tabla de §R-6 y la línea `$` del anexo 3.12 que corre el `sed` con `/home/`). Grep 4: **0**. **C-7, solo conteos: 0 con cada uno de los siete conjuntos** (3, 7, 10, 5 de G-1, 15, 5 de G-2 y 20) sobre el reporte armado, y 0 en cada uno de los 13 anexos `anexo-147-3.*` con el conjunto de 20 (el 14 es el de los greps). Nombres de persona, usuario del sistema o login: 0 (el reporte usa `<usuario>`, `<HOME real>`, `<repo>` y `<scratchpad>`). Palabras de cierre: 0 y 0. No hay diff del repo: el diff sin fixtures es de 0 líneas.
+
+**Decisiones del orquestador sobre lo que pide el DEV (no hay STOP levantado).**
+
+- **(a)** M-9 confirmada (punto 3): 3b-min, sin commit de fixtures; **no hay commit 2**. El árbol y el HEAD (`ebeefc1`) siguen siendo C″ (`git log -1 -- . ':(exclude)documents' ':(exclude,glob)**/*.md'`).
+- **(b)** Código de salida de `sui start` (143 contra 144): **se acepta**. Los dos son una terminación por `SIGTERM` del proceso que el DEV arrancó con `exec` y mató por PID; el número lo informa el arnés y varía (G-1 informó 144, G-2 143). La verificación que vale es la del handoff: `kill -0` falla, 19000 libre, 9000 ajeno intacto y ningún `sui` vivo, y las tres se cumplieron. El texto del handoff (C-14 y fila 26) no se edita en esta rama; el próximo handoff debe decir "terminado por señal (143 o 144)" y no exigir un número.
+- **(c)** El conteo de las bolsas tras el fallo de `lib.sh` del DEV se acepta: los 19 `create` se ejecutaron y **no se envió ningún `accept`** (cada intento terminó con `Could not build PTB due to previous error`: el texto está en el anexo 3.6); los duelos son abiertos de A, con la misma moneda fija y la misma forma de PTB, y DINV2, DATK y D300 se crearon después de las bolsas. Bolsa A: 4 `accept` (2 y 2, incluido D_ACC1), idénticos en `gasUsed`; bolsa B: 16 partidas, 16 de 16 fallan a neto − 1 y 16 de 16 tienen éxito a neto, con 7 y 9 ganados. Cumplen los topes y mínimos de §3.4 del handoff.
+- **(d)** `sourceCommit` del json de G-2 no es `null` (árbol limpio tras el commit 1): el texto del handoff ("`null` con el árbol sucio es lo esperado") era de la 146; no es un hallazgo. Para 4.1: el README no debe prometer `null`.
+- **(e)** El rebate distinto del `accept` de GRES (3 480 452 contra 4 468 353; 987 901 de diferencia) es el efecto de la **primera vez** que se toca la moneda de gas de B (una moneda de génesis no trae rebate previo): no es una diferencia de cómputo ni de storage. Se acepta como explicado.
+- **(f)** El V-7 final (PV de testnet y manifest del changelog) y las guardas de la TASK-4 no se midieron aquí (9 de la 4.9); la fila 26 queda como "PASA con una diferencia declarada" y se completa en la TASK-4.
+- **(g)** Se guarda esta parte y se **autoriza la TASK-4**, **después de la revisión del MID** de esta parte (handoff, "Flujo posterior"). La parte 4 es la última; el MAYOR revisa la evidencia de seguridad de las partes 3 y 4 juntas con la compuerta.
+- **(h)** El `<SMOKE_DIR>` de G-2 (`<scratchpad>/g2-147`) y los crudos con direcciones o rutas reales se borran (ruta literal) **solo con la autorización del dueño** y después de la revisión del MID, que lo puede necesitar. El de G-1 y los dos `bc147-*` ya se borraron con la autorización del dueño del 2026-12-28.
+
+---
+
+## Parte 3 — reporte del DEV (transcrito sin editar)
+
+## Task completado: HANDOFF_MULTIGAME_147 — TASK-3 (punto de control 3, parte 3 de 4; con 3b-min). TASK-4: pendiente
+
+**Diferencia de cómputo o `storageCost` respecto de la PV 146: NO; cifras "sin explicar": ninguna.** Segunda medición de `E`/`R`/`B` del upgrade en G-2 y tercera medición de `P` (sandbox v3, 5 módulos) sobre la PV 147: upgrade `E` 1 146 667 363 / `R` 1 145 679 462 / `B` 1 147 667 363 (`B − E` = 1 000 000); sandbox `E` 1 163 355 363 / `R` 1 162 367 462 / `B` 1 164 355 363 (`B − E` = 1 000 000; cómputo 1 071 000 000, storage 93 989 200, rebate 2 621 738); publicar v1 (1.83.0) cómputo 1 041 000 000 / storage 46 246 000 / presupuesto 1 088 246 000. Todo igual, cifra por cifra, a G-1 y a la PV 146. El gasto de cada tipo de transacción de `duel`/`coinflip`/`game`/`house` (cómputo, `storageCost` y rebate) es igual al de las fixtures de `HEAD` en los 12 tipos de `duel-tx`, en `claimTimeoutByThirdParty`, `refundStalledOnePendingAfterGrace` y `activate` de `duel-clock`, y (cómputo y `storageCost`) en los 5 tipos de `game-tx`/`house-admin` que se cruzaron.
+
+> Fecha de la corrida: 2026-12-28. Alcance de esta sesión: solo la TASK-3 (pasos 3.1 a 3.5, rama **3b-min** de 3b, y 3.8; 3.6 y 3.7 **no aplican** porque M-9 no mandó 3b completa); no se abrió la TASK-4. Las salidas de cada comando están en los anexos que siguen a este texto (cada una lleva su línea `$ <comando>` y `exit=<código>`); rutas y usuario sustituidos por `<repo>`, `<HOME real>`, `<scratchpad>`, `<SMOKE_DIR>` (= `<scratchpad>/g2-147`), `<usuario>` y `<login GitHub>`; las cuentas por su rol (`ADMIN`, `A`, `B`, `C`) o por `<cuenta G-2>`. Los anexos se generaron con `mkannex.sh` (`sed` sin `-i` desde el crudo de `capture.sh` a un archivo nuevo; el original de cada anexo es su `raw-147-3.*`; ningún anexo se editó a mano).
+
+### Lo que el orquestador tiene que leer primero
+
+1. **G-2 completo, sin ningún STOP.** Génesis nueva en el 19000 con la CLI 1.86.1 (hash comprobado en cada llamada), **PV de la localnet medida por gRPC = 147** (al abrir, `checkpointHeight` 172; otra vez en la sonda de 3.3 (c), 6713), chain id corto `bfb80972`. v1 con la 1.83.0 (anda contra el nodo 1.86.1, solo el aviso de la PV 140), upgrade variante B con `publish.mjs` (sin `--out`), `check` = `2 despliegue(s) válidos y coherentes con Published.toml`.
+2. **Decisión M-9: grupo D no sustantivo ⇒ 3b-min (la rama esperada).** `duel-reads` y `duel-tx` capturadas dos veces cada una: iguales salvo `_meta.capturedAt`; contra `HEAD`: mismas claves, mismas formas y longitudes de arreglos, mismo `@variant`, mismo orden de eventos, mismo `gasUsed` por tipo y mismos textos de error una vez normalizados los IDs de 64 hex; solo cambian valores (IDs de la génesis, `suiCliVersion` 1.86.0 → 1.86.1). Las tres fixtures se **restauraron con `cp`** de las copias `.antes` (`cmp` y `git diff --exit-code -- contracts/fixtures` en 0): **no hay ninguna fixture del grupo D para commitear.**
+3. **Reglas del nodo (3.3):** el PTB atacante `[SplitCoins, coinflip::accept, house::fees_collected]` fue **rechazado con la forma predicha**: error de validación de entrada `Client specified an invalid argument … Commands following a command with Random can only be TransferObjects or MergeCoins`, **sin digest, sin efectos y sin cobro** (saldo de la moneda fija idéntico antes y después), tanto con `--dry-run` como enviado con `--gas-budget` explícito (no es S-6(a) ni S-6(a2)); el control `[SplitCoins, accept, TransferObjects]` fue **aceptado**. `ListEvents`: 10 literales responde, **11 → `INVALID_ARGUMENT` "filter contains 11 literals; at most 10 are allowed"**, el prefijo sin parámetros de tipo responde; PV de la época = 147.
+4. **SEG-5:** bolsa A (4 `accept` con el presupuesto habitual de la CLI, 2 ganados por el creador y 2 por el aceptante): `gasUsed` idéntico en los 4 (1 000 000 / 6 399 200 / 4 924 308), neto **2 474 892**. Bolsa B (16 partidas, tope 20, mínimo 10): **16 de 16 intentos a neto − 1 (2 474 891) fallan con `InsufficientGas`** y **16 de 16 a neto (2 474 892) tienen éxito** (7 ganados por el creador, 9 por el aceptante, mismo `gasUsed` en todos). `create` y `accept`: bruto 4 397 200 (abierto) / 4 640 400 (invitación) y 7 399 200 / 7 642 400 (8 387 200 el `accept` de 3 comandos): **todos < `CREATE_GAS_RESERVE_MIST` y `ACCEPT_GAS_RESERVE_MIST` (10 000 000)**; no hay S-6(d).
+5. **Sandbox v3 y clique caliente (3b.1-3b.4):** `testgame.move` extraído del README con `sha256sum` que empieza con `38fa6bfea70adf27` (sin ajustes), las tres ediciones dan un `diff -u` **idéntico (`cmp`) al del README `:729-762`**, el build da **exactamente 3 avisos** (dos `WC09014` en `testgame.move:31:10` y `:37:66`, uno `WC09011` en `duel.move:70:7`), upgrade a la versión 3 con política 0 y 25 `typeOrigins`; **AT-1, AT-2 y AT-3 dieron `CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1`, 0 eventos, gas cobrado (1 000 000 / 5 236 400 / 5 235 876 los tres), D1 sigue `Active` con `stake` 20 000 000; CT-1 tuvo éxito** (`DuelCancelled` de D2, `DuelResolved` de D1; `fees_collected` + 1 000 000). Regla 2 de "Dependencias del protocolo": **se cumple** (no hay S-6(e)).
+6. **C2 y C4 medidos antes de D1/D2** (H-5): C2 `claim_timeout` de un tercero → `TimedOut`, ganó A, pot 20 000 000 / fee 1 000 000 / payout 19 000 000, A **+19 000 000**, C solo su gas (−2 163 324), `gasUsed` 1 000 000 / 6 399 200 / 5 235 876 = `claimTimeoutByThirdParty` de `HEAD`; C4 `refund_stalled` tras plazo + gracia → `Expired`, `refund_each` 10 000 000 (A y B **+10 000 000**), sin comisión, `gasUsed` 1 000 000 / 5 616 400 / 3 708 429 = `refundStalledOnePendingAfterGrace` de `HEAD`; el dry run prematuro de C4 abortó con `duel`/23 (`ENotStalled`). No hay S-13(b).
+7. **Una cosa que no coincide con el texto del handoff (cierre):** el `sui start` de G-2 terminó con código **143**, no 144 (G-1 reportó 144; ambos son "terminado por SIGTERM"): ver "Cierre" y "Decisiones". No es un STOP de §3.
+8. **Mis errores de proceso, declarados en "Desviaciones":** un fallo de mi `lib.sh` (extracción del digest) dejó 19 duelos abiertos creados y sin aceptar en el primer intento de la bolsa A; los reutilicé (3 para la bolsa A y 16 para la bolsa B), sin transacciones perdidas; y varios `echo` de inspección y símbolos `echo_*` sin efecto que el auditor va a marcar.
+
+### Branch (con SHA corto del HEAD) y árbol de partida
+
+- Rama `feature/issue-73-multigame` (worktree `<repo>`), **HEAD `ebeefc1`** (`ebeefc126abc1ca4c82e01c2c459e79e92cf904e`, commit 1 de la TASK-2), `git status` **limpio (0 entradas)** al empezar y **al terminar** (anexos 3.1 y 3.12). `git diff --stat 61a5225 ebeefc1` = los 7 archivos de la TASK-2 más `documents/REPORTES_MULTIGAME_147.md` (anexo 3.1). Node v26.13.0 (`.nvmrc` 26). Los tres scripts (`capture.sh`, `forma.sh`, `audit_dev.sh`) verificados por `sha256sum` contra los del mensaje del orquestador: coinciden (S-10 no).
+
+### Archivos modificados/creados
+
+- **En el repo: ninguno.** `git status --porcelain --untracked-files=all` = 0 entradas; `git diff --exit-code -- contracts/fixtures contracts/sources contracts/tests contracts/Move.lock contracts/Published.toml contracts/deployments/testnet.json` = 0; `contracts/deployments/localnet.json` (ignorado por git) movido a `<SMOKE_DIR>/localnet.g2.json`; `! compgen -G 'contracts/Pub.*.toml'` OK. Las dos fixtures del grupo D que `capture-duel-reads.mjs` y `capture-duel-tx.mjs` reescribieron (`git status` mostró ` M` en ambas) se restauraron con `cp` de las copias `.antes` (y `cmp` con `git show HEAD:<ruta>`: sin diferencias); `duel-clock` no se tocó.
+- **Fuera del repo (scratchpad):** `<SMOKE_DIR>` (`<scratchpad>/g2-147`), los `raw-147-3.*` y `anexo-147-3.*`, las sondas `<SMOKE_DIR>/probe/{literals,waitfor,origins,pv,parse-upgrade}.mjs`, las copias `*.antes`, `mkannex.sh`, `mk-annexes-147-3.sh` y las listas `direcciones-g2.txt` y `direcciones-todas-147-3.txt`.
+
+### Qué se implementó (3 líneas máx)
+
+Se re-midió sobre la PV 147 todo lo que #73 midió en la PV 146 con una génesis nueva (G-2): upgrade variante B y partidas viejas, reglas del nodo, SEG-5 (bolsas A y B, reservas), capturas de producción con decisión M-9 (no sustantivo), y 3b-min (sandbox v3, C2, C4 y clique caliente). No se editó ningún archivo del repo.
+
+### Tests y gates
+
+- **No aplica en esta TASK** (los gates de `app` y de scripts son de las TASK-1/2/4; 3.6 y 3.7 solo corren con 3b completa, que M-9 no mandó): **NO MEDIDO**, por M-9.
+- Lo que sí se corrió de contratos: `sui move build -e testnet` de la **copia del sandbox** en `<SMOKE_DIR>/v3/contracts` (anexo 3.9): exit 0, 3 avisos exactos. El build del repo y los 309 tests de la TASK-1/2 no se repitieron (el repo no cambió: `git diff --exit-code` sobre `contracts/sources` y `contracts/tests` en 0).
+- Al cierre: `git status --porcelain --untracked-files=all` = 0; `du -sk <HOME real>/.move` = 229136 (igual que al empezar; anexos 3.1 y 3.12); `git stash list` no se usó.
+
+### Verificación manual / smoke 🧪 (G-2, pasos 3.1 a 3.8 y 3b-min)
+
+**3.1 G-2, v1 y partidas viejas (anexos 3.1, 3.2 y 3.3).** Génesis con `printf 'n\n' | "$SUI" genesis --working-dir "$SUI_CONFIG_DIR"` (receta P: exit 0, 7 archivos en `net/`, `genesis.log` vacío); `sui start` por `exec` con PID en `<SMOKE_DIR>/sui.pid`; **dueño del 19000 por PID**: `kill -0` OK, `ss -ltnp 'sport = :19000'` con `pid=<PID>` (1 acierto), `ps -o pid,comm` = `sui-v1.86.1`, `sui-start.log` vacío; el 9000 de un servicio de otro proyecto del host tiene 2 líneas de escucha, igual (`diff`) al empezar y al terminar. `addresses.json`: **5 entradas** (4 roles + 1 sobrante); cada rol con 5 monedas de 30 000 000 000 000 000 y `addressMistBalance` 0. v1 publicado con la **1.83.0** (`test-publish --build-env testnet --pubfile-path Pub.v1.toml`): digest `Azbbrfkb11MX16wa1DDe3yskm6dGQ3ciBCK4t3fRub5u`, paquete `0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b` (módulos `game`, `house`), `UpgradeCap` `0x1cb05960767f18f544a1a62143e9eb1e68c14761d92f02c97836416ecc77df03`, `House` `0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985`; cómputo 1 041 000 000 / storage 46 246 000 / rebate 0 / presupuesto 1 088 246 000 (= G-1 y PV 146); el cliente 1.83.0 mostró el aviso "CLI's protocol version is 140, but the active network's protocol version is 147" (declarado). `record` sin `--out` (con `test ! -e meta.json` antes) escribió `contracts/deployments/localnet.json`. `House` antes: `version "1"`, `fee_rate` 0.0, `fees_collected` "0". `update_fee_rate 500u16` por ADMIN: digest `EghByq2ryp7Pa17ZcAQr2whVmrbPsAJ4QygfT4KZhtox`, gasUsed 1 000 000 / 3 807 600 / 3 807 219 (= `house-admin` `updateFeeRate`). Partidas viejas (A crea, bet 10 000 000, fee_rate 500, monedas fijas): GO1, GO2, GO3 (abiertas), GINV (invitación a B), GCAN (cancelada por A) y GRES (aceptada por B: `GameResolved` pot 20 000 000, fee 1 000 000, payout 19 000 000); antes del upgrade GO1/GO2/GO3/GINV `Pending` (**4 ≥ 3**), GCAN `Cancelled`, GRES `Resolved`; `House` `fees_collected` 1 000 000.
+
+**3.2 Upgrade variante B y partidas viejas después (anexo 3.4).** Pubfile copia (`Pub.v1.repo.toml`, solo `source` cambiado a `<repo>/contracts`; `diff` con `Pub.v1.toml` solo en esa línea). Dry run por `publish.mjs`: **`Dry run ok. Gas estimado: 1146667363 MIST.`** (`E`); real: paquete v2 `0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd`, digest `G5iG8YF82eoMwh4uVPP7VZAjyz4c3Qe4eLSbFQMFyQsw`, `packageVersion` 1 → 2, **24 `typeOrigins`** (13 con el ID original + 11 del upgrade) iguales a los de la cadena por `SuiGrpcClient` y a los de `object-output.json` de la CLI, `UpgradeCap` `version` 2 / `policy` 0 / `package` = el v2, `House` intacta (`version "1"`, `fee_rate` 500, `fees_collected` 1 000 000, `objver` 445), `cmp` de `Move.lock`, `Published.toml` y `testnet.json` con las copias `.antes` sin diferencias, `git diff --exit-code` sobre esos tres, `contracts/sources` y `contracts/tests` en 0, `git status` 0, `check` = `2 despliegue(s) válidos y coherentes con Published.toml`. **`sourceCommit` del json = `ebeefc126abc1ca4c82e01c2c459e79e92cf904e` (no `null`)**: el árbol estaba limpio tras el commit 1; el texto del handoff ("null con árbol sucio es lo esperado") era de la 146 (declarado). `suiCliVersion` del json `1.86.1-a303423c9359`. Después del upgrade: GO1 aceptada por B **desde el ID original** (digest `4HxdhgeJTvp4dRNrVtogih8NvKTeGnUXaT1WTAmNhYid`, `MoveCall` con el paquete v1), GO2 aceptada **desde el ID del upgrade** (`8zhdwRKJoZ6Q3rDkeBZSyLMiPnoeckemArKSJUA4qJqQ`, paquete v2), GO3 cancelada por A **desde el ID del upgrade** (`Hy3jF1iQbVzyhMLtkFm48eWdsqKqrtaHTznBMDR6NZFy`); estados `Resolved`/`Resolved`/`Cancelled` con `stake` 0 (refund 10 000 000 = stake; `pot == payout + fee`), **GINV sigue `Pending`**; `fees_collected` 1 000 000 → **3 000 000** (+ 2 × 1 000 000). `gasUsed` de las tres = los `legacy*` de `HEAD` (tabla de abajo).
+
+**3.3 Reglas del nodo (anexo 3.5; `suic ptb --help` completo en el anexo 3.3).** DATK (abierto de A, creado **después** de las bolsas) y B con su moneda fija `GASB`: (a) **atacante** `[SplitCoins, coinflip::accept, house::fees_collected]` — con `--dry-run`: `Dry run failed … code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins"`; **enviado** con `--gas-budget 50000000` (la CLI no hace dry run previo): el mismo mensaje, `RpcError(Status { code: InvalidArgument … })`, **sin digest**; saldo de `GASB` antes y después **29999999680618225 = 29999999680618225** (sin cobro); DATK sigue `Pending` con `stake` 10 000 000 (forma: validación de entrada, **no** `FailedTransaction`). **Control** `[SplitCoins [pago, sobrante], accept, TransferObjects [sobrante → B]]`: **aceptado** (digest `H4JfhJnkbFSgVYMKauUDbGHqEJXg4QzJkb5Gfi34i3U6`, 3 comandos; cómputo 1 000 000 / storage 7 387 200 / rebate 4 924 308; `DuelActivated` y `DuelResolved`, ganó A; DATK `Resolved`). (c) **`ListEvents`** (sonda `<SMOKE_DIR>/probe/literals.mjs`, modelada en `rawPage` de `capture-duel-reads.mjs`): 1 literal `DuelCreated<Coinflip>` → 26 eventos; **10 literales → responde (50 eventos, `limit` 50)**; **11 literales → `INVALID_ARGUMENT`, "filter contains 11 literals; at most 10 are allowed"**; prefijo `<PK2>::duel::DuelCreated` → responde; `protocolVersion` **147**. No hay S-6(a), S-6(a2) ni S-6(c).
+
+**3.4 SEG-5 (anexos 3.6, 3.7 y 3.13; los digests y `gasUsed` de cada transacción de las bolsas están en 3.13).** Moneda de gas **fija por rol** a mano (`GASA`, `GASB`, `GASC`, `GASADMIN` = la moneda de índice 0 de cada cuenta; la de ADMIN, la única que le quedó tras publicar con la 1.83.0), PTB de 2 comandos, presupuesto de la CLI salvo donde se indica.
+- Receta de recaptura: D_CANCEL (creada y cancelada por A), D_REJ (invitación de A a B rechazada por B), D_ACC1 (abierta aceptada por B: ganó B), la **`accept` fallida de C** (presupuesto 50 000 000, `duel`/4: `MoveAbort … assert_acceptable … code 4`, gasUsed 1 000 000 / 5 411 200 / 4 422 758 / 442; la moneda de C no se había tocado antes), D_OPEN con el **`cancel` fallido de B** (presupuesto 50 000 000, `duel`/3: `MoveAbort … cancel … code 3`; gasUsed 1 000 000 / 3 397 200 / 3 396 860 / 340), D_INV (invitación `Pending`). `prevTx` de D_ACC1 y de D_OPEN = esos digests fallidos (anexo 3.6).
+- **Bolsa A (cuenta incluyendo D_ACC1; tope 20):** 4 transacciones — D_ACC1 (ganó el aceptante), DA2 (creador), DA3 (aceptante), DA4 (creador) — **2 y 2**; `gasUsed` **idéntico en las 4: 1 000 000 / 6 399 200 / 4 924308** (rebate 4 924 308; `nonRefundableStorageFee` 492), neto **2 474 892**. Presupuesto de la CLI (dry run previo): 4 462 794 (anexo 3.13).
+- **Bolsa B (16 partidas, DA5 a DA20; mínimo 10, tope 20):** por cada una, `accept` de B con presupuesto **2 474 891** → `FailedTransaction` `InsufficientGas` (16 de 16; `gasUsed` 1 000 000 / 4 924 800 / 4 924 308 / 492; la partida quedó `Pending`) y con **2 474 892** → éxito (16 de 16, `gasUsed` 1 000 000 / 6 399 200 / 4 924 308 / 492 idéntico al de la bolsa A). Ganadores de los 16: creador DA5, DA7, DA11, DA12, DA14, DA16, DA18 (**7**) y aceptante DA6, DA8, DA9, DA10, DA13, DA15, DA17, DA19, DA20 (**9**). **Ningún éxito a neto − 1** (no hay S-6(b)); bolsa A no agotó el tope (no hay S-6(f)). El umbral es el costo neto 2 474 892 para los dos resultados.
+- `create` abierto (D_CANCEL): 1 000 000 / 3 397 200 / 987 901; invitación (D_REJ): 1 000 000 / 3 640 400 / 987 901; `storageCost` de `create` = el de `HEAD` (3 397 200 y 3 640 400).
+- **Reservas (bruto = cómputo + storage; neto = bruto − rebate):** `create` abierto bruto **4 397 200** / neto 3 409 299; `create` invitación bruto 4 640 400 / neto 3 652 499; `accept` bruto **7 399 200** / neto 2 474 892; `accept` de invitación 7 642 400 / 2 474 917; `accept` de 3 comandos (control de 3.3) 8 387 200 / 3 462 892. Contra `CREATE_GAS_RESERVE_MIST` y `ACCEPT_GAS_RESERVE_MIST` (**10 000 000** en `app/src/sui/createGame.ts:8` y `acceptGame.ts:13`): el **bruto** es menor en todos (la cota conservadora es la bruta); **no hay S-6(d)**.
+- **`fee_rate` copiado al crear (D300):** ADMIN pone 300 (digest `3s7j4DoNDanTKrFrCGqPj5TR5KuxvGLbHg646avJHNgn`), A crea D300 (el objeto trae `fee_rate` 300.0), ADMIN vuelve a 500 (`7K8xF1Gg3JQUherhrD2Piv2Qsd4ba3eYMCxkeWZS656F`), B acepta: `DuelResolved` **fee 600 000, payout 19 400 000** (pot 20 000 000); `fees_collected` 25 000 000 → 25 600 000.
+- **Invitación aceptada (DINV2):** `gasUsed` 1 000 000 / 6 642 400 / 5 167 483 / 517 (= `acceptInvite` de `HEAD`).
+- **Conservación y sumas (anexos 3.7, tras 3.4; y recuento final tras el sandbox):** sobre las **28** `DuelResolved`/`DuelTimedOut`/`GameResolved` de la génesis (24 `DuelResolved` + 1 `DuelTimedOut` + 3 `GameResolved`): **`pot == payout + fee` en las 28 (0 fallan)**; suma de comisiones **27 600 000 = `fees_collected` de la `House`** (viejas 3 000 000 + coinflip 22 600 000 + C2 1 000 000 + D1 1 000 000); `fee_rate` 500, `version` "1". Antes del sandbox: 26 eventos, suma 25 600 000 = `fees_collected`.
+- **Eventos de la génesis (conteo por tipo, anexo 3.7):** `DuelCreated` 31 (27 de coinflip + 4 del sandbox), `DuelActivated` 26, `DuelCancelled` 3, `DuelResolved` 24, `DuelTimedOut` 1, `DuelExpired` 1, `GameCreated` 6, `GameCancelled` 2, `GameResolved` 3, `FeeRateUpdated` 3.
+
+**Gas por tipo contra `HEAD` (anexo 3.7; cómputo / storage / rebate; "=" = igual al de la fixture):**
+
+| Tipo (`duel-tx` de `HEAD`) | Transacción de G-2 | Cómputo / storage / rebate | Contra `HEAD` |
+|---|---|---|---|
+| `createOpen` | D_CANCEL create | 1 000 000 / 3 397 200 / 987 901 | = |
+| `createInvite` | D_REJ create | 1 000 000 / 3 640 400 / 987 901 | = |
+| `cancel` | D_CANCEL cancel | 1 000 000 / 4 385 200 / 3 396 860 | = |
+| `reject` | D_REJ reject | 1 000 000 / 4 628 400 / 3 640 036 | = |
+| `cancelNotCreatorExecuted` | B falla en D_OPEN | 1 000 000 / 3 397 200 / 3 396 860 | = |
+| `acceptCreatorWins` | DA2 accept | 1 000 000 / 6 399 200 / 4 924 308 | = |
+| `acceptAcceptorWins` | D_ACC1 accept | 1 000 000 / 6 399 200 / 4 924 308 | = |
+| `acceptInvite` | DINV2 accept | 1 000 000 / 6 642 400 / 5 167 483 | = |
+| `acceptNotPendingExecuted` | C falla en D_ACC1 | 1 000 000 / 5 411 200 / 4 422 758 | = |
+| `legacyAcceptViaOriginalPackage` (**legacy**, ID original) | GO1 accept | 1 000 000 / 5 943 200 / 4 468 353 | = |
+| `legacyAcceptViaUpgradedPackage` (**legacy**, ID del upgrade) | GO2 accept | 1 000 000 / 5 943 200 / 4 468 353 | = |
+| `legacyCancelViaUpgradedPackage` (**legacy**, ID del upgrade) | GO3 cancel | 1 000 000 / 3 929 200 / 2 940 906 | = |
+
+**Control cruzado por tipo (fila 18; H-7: sin transacciones nuevas; solo cómputo y `storageCost`; el rebate es informativo):**
+
+| `game-tx` / `house-admin` de `HEAD` | Transacción vieja de 3.1/3.2 | Cómputo / storage | Rebate nuevo / `HEAD` |
+|---|---|---|---|
+| `createOpen` | GO1 create | 1 000 000 / 2 941 200 (= `HEAD`) | 0 / 0 |
+| `createInvite` | GINV create | 1 000 000 / 3 184 400 (=) | 987 901 / 987 901 |
+| `cancel` | GCAN cancel | 1 000 000 / 3 929 200 (=) | 2 940 906 / 2 940 906 |
+| `acceptAcceptorWins` | GRES accept (ganó B) | 1 000 000 / 5 943 200 (=) | **3 480 452 / 4 468 353** |
+| `updateFeeRate` (`house-admin`) | `update_fee_rate` 500 | 1 000 000 / 3 807 600 (=) | 3 807 219 / 3 807 219 |
+
+El único rebate distinto (GRES accept, 3 480 452 contra 4 468 353; diferencia 987 901) es el efecto de primera vez de la moneda de gas de B (su moneda de génesis aún no tocada; el rebate de 987 901 es el de un `create` de moneda tocada por primera vez): no es una diferencia de cómputo ni de `storageCost`, y el cruce es por cómputo y `storageCost`. **Sin cifras "sin explicar".**
+
+**3.5 Capturas de producción y decisión M-9 (anexo 3.8).** `node app/scripts/capture-duel-reads.mjs --url "$RPC_URL"` y `capture-duel-tx.mjs --url "$RPC_URL"`, **cada una dos veces**, desde `<repo>`: `cmp` de las dos corridas sin `_meta.capturedAt` = **iguales** en las dos fixtures; `_meta.suiCliVersion` = **`1.86.1-a303423c9359`** (no hay S-9); `grep -n 'CLI 1.86' app/scripts/capture-duel-tx.mjs` = 2 líneas (`:373` y `:395`; el script no se editó). Eventos al capturar: 27 `DuelCreated`, 23 `DuelActivated`, 2 `DuelCancelled`, 23 `DuelResolved`; `simulationErrors` 11 casos; `executed` 12 transacciones. **Texto del abort:** `failedDigest` = `B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1` (el `cancel` fallido de B sobre D_OPEN, `duel`/3; también `prevTx` de D_OPEN); `jq -r '.effects.status.error'` de `suic --json tx-block` y `jq -r .cliErrorText` de la fixture nueva son **idénticos (`cmp`)**:
+`MoveAbort(MoveLocation { module: ModuleId { address: dbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, name: Identifier("duel") }, function: 1, instruction: 16, function_name: Some("cancel") }, 3) in command 0`
+y el de `HEAD` difiere **solo en el ID del paquete** de su génesis (`6489853a…`, texto completo en el anexo 3.8). **Comparación mecánica del grupo D contra `HEAD`** (`<SMOKE_DIR>/m9.jq`; anexo 3.8; M-4 ampliada no hizo falta: ninguna diferencia vino de la moneda aleatoria): claves de `_meta` iguales (`capturedAt`, `method`, `network`, `note`, `sdkVersion`, `suiCliVersion`); claves de primer nivel iguales; **tipos/caminos con índices normalizados: 437 en `duel-reads` y 1 254 en `duel-tx`, 0 solo en `HEAD`, 0 solo en la nueva**; **longitudes de arreglo: 0 diferencias**; `@variant` iguales (por objeto); **orden de eventos igual** por transacción y por evento con nombre; **`gasUsed` por tipo igual en los 12 `executed`**; textos de error iguales con los IDs normalizados (0 distintos).
+
+**Grupo D sustantivo: no, porque las dos fixtures nuevas (dos corridas iguales entre sí) tienen las mismas claves, formas, longitudes, `@variant`, orden de eventos, `gasUsed` por tipo y textos de error (con IDs normalizados) que las de `HEAD`; solo difieren valores propios de la génesis y `suiCliVersion` 1.86.0 → 1.86.1 ⇒ 3b-min; las tres fixtures se restauraron con `cp` (`cmp` y `git diff --exit-code -- contracts/fixtures` en 0).**
+
+**3b-min (anexos 3.9, 3.10 y 3.11).**
+- **3b.1** (`<SMOKE_DIR>/v3` nuevo, con `test ! -e`; `git archive HEAD contracts | tar -x`): vallas del README `:662` (```` ```move ````), `:723` (cierre), `:728` (```` ```diff ````) y `:763` (cierre); `sed -n '663,722p'` → `testgame.move` (60 líneas), **`sha256sum` empieza con `38fa6bfea70adf27`** (no hay S-13(a)). Tres `Edit` a la **copia** de `duel.move` guiados por `:729-762`; `diff -u --label a/contracts/sources/duel.move --label b/contracts/sources/duel.move` de la copia contra el de `HEAD` → `duel.diff` (34 líneas) y `sed -n '729,762p'` del README → `readme.diff` (34 líneas): **`cmp` sin diferencias**. `sui move build -e testnet` desde `<SMOKE_DIR>/v3/contracts`: **exit 0 y exactamente 3 avisos**: `WC09014` `testgame.move:31:10`, `WC09014` `testgame.move:37:66`, `WC09011` `duel.move:70:7` (la constante `CLAIM_GRACE_MS` sin uso); sin ajustes a la fuente. Tabla de contrato: `create`, `accept`, `play` y `settle` son `entry` sin `public`; `collect_part` y `pay_part` son `public`; `Testgame has drop`.
+- **3b.2** (Receta U): `cp localnet.json <SMOKE_DIR>/localnet.antes.json`; `Pub.v3.toml` = copia del pubfile avanzado por 3.2 (`published-at` = v2, `version = 2`, `toolchain-version = "1.86.1"`; `grep -c` = 1 cada uno) con `Edit` solo de la línea `source` → `<SMOKE_DIR>/v3/contracts`; ADMIN firma (`act_as`); `suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v3.toml" --dry-run` → `success`, cómputo 1 071 000 000 / storage 93 989 200 / rebate 1 633 837; real (sin `--dry-run`, nunca `--skip-verify-compatibility`) → digest `BHN429M5sE9skZcBA5Gg3bu2Rns7iNMShzBiUjd5dpxy`, paquete **`PK3` = `0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f`**, versión **3**, módulos `coinflip`, `duel`, `game`, `house`, `testgame`; `UpgradeCap` `version` 3, `policy` **0**, `package` = `PK3`; `Pub.v3.toml` reescrito (`published-at` = `PK3`, `version = 3`, `toolchain-version = "1.86.1"`, `original-id` = el v1); **25 `typeOrigins`** por gRPC (`origins.mjs`: 13 + 11 + 1; el único con `PK3` es `testgame::Testgame`; los 24 del json están todos); `House` intacta (`version "1"`, `fee_rate` 500, `fees_collected` 25 600 000, `objver` 2918); `cmp localnet.antes.json localnet.json` **sin diferencias**; `Move.lock`/`Published.toml`/`testnet.json` con `cmp` sin diferencias; `git status` 0. **Tercera medición de `P`:** cómputo real 1 071 000 000; `R` 1 162 367 462; `B` 1 164 355 363; `E` (dry run) 1 163 355 363; `B − E` = 1 000 000; el paquete tiene **5 módulos** y el comando `Upgrade` lista **2 dependencias**: `P` = 1 000 000 000 + 10 000 000 × (5 + 2) = **1 070 000 000**; `computationCost − 1 000 000 − P` = **0**. Con "solo los módulos nuevos o modificados" (2) habría sido 1 040 000 000 y no coincide: **cuentan todos los módulos del paquete**, como en G-1 (4 módulos). Se declara; no es STOP.
+- **C2 `timedOut` (control 8, plazo 15 s):** A crea (digest `2fChuEGwG1dHXwV8wae5pKYuP61zyffarC1pUEsv8YE3`), B acepta con `first_to_move` 2 (`7ahx3TXHibezzeJTCBzxN1DFfEtn9wHZ1GipRiDTRat5`; `deadline_ms` **1798499590699**, `turn_ms` 15 000); se esperó con el reloj de la **cadena** (`probe/waitfor.mjs`: último checkpoint 1798499590776 ≥ plazo, +77 ms); C reclama (`GQCnWx6KbxNzWBAPqFwuNH9FLedfjK1WFdxCAsXmYiq7`, `claim_timeout<PK3::testgame::Testgame>`), marca del checkpoint del reclamo **1798499595592 (plazo + 4 893 ms)**: **`TimedOut`, ganó A**; `DuelTimedOut` pot 20 000 000 / fee 1 000 000 / payout 19 000 000 (`claimed_by` C); balances: **A +19 000 000, C −2 163 324 (solo gas)**; `fees_collected` 25 600 000 → **26 600 000**; `gasUsed` **1 000 000 / 6 399 200 / 5 235 876 / 524 = `claimTimeoutByThirdParty` de `duel-clock` de `HEAD`** (rebate igual también). Sin reclamos prematuros.
+- **C4 `expiredOnePending` (control 8, gracia 15 s):** A crea (`F6NGEZogpT3UXG9KCjpvuJ7gA6CcQMcM8VUbh2VKHCXi`), B acepta con `first_to_move` 1 (`QjVwuTRpQBLGWKdMiS3yN67wU1pygyr2qTjMirmctmB`; `deadline_ms` **1798499628193**, desde cuando se vale `plazo + gracia` = **1798499643193**); **dry run prematuro** de `refund_stalled` por C con el reloj de la cadena en 1798499629457 (plazo + 1 264 ms, 13 736 ms antes de `plazo + gracia`): `MoveAbort(… function_name: Some("refund_stalled") }, 23) in command 0` (**`duel`/23, `ENotStalled`**); otra lectura de la marca de la cadena 1798499633323 (todavía antes); después `waitfor` hasta 1798499643238 (≥ 1798499643193, +45 ms) y el refund real por C (`54nexw6tZpy8v685U12Uy4QPz3qLSZCmjzUCq8qqTmiE`), marca del checkpoint **1798499647556 (+4 363 ms sobre `plazo + gracia`)**: **`Expired`**, `refund_each` 10 000 000; balances **A +10 000 000, B +10 000 000, C −2 907 971 (gas)**; `fees_collected` **sin cambio** (26 600 000; sin comisión); `gasUsed` **1 000 000 / 5 616 400 / 3 708 429 / 371 = `refundStalledOnePendingAfterGrace` de `HEAD`**.
+- **3b.4, siempre después de C2 y C4** (entre ellos y D1/D2 no se creó ningún otro duelo; digests de creación en el anexo 3.11): D1 = control 7, `create` de A y `accept` de B (`first_to_move` 1) ⇒ `Active`, `stake` **20 000 000**, `deadline_ms` 1799104512182 (7 días); D2 = `create` de B (control 7), `Pending`. **AT-1** (`claim_timeout<…Testgame>(D1, House)` entre `collect_part` y `pay_part`, digest `FfVQD7dX96kSvdoiJ8YfuY6bEXXDdG87A5jKRD5N7jKF`), **AT-2** (`refund_stalled`, `8isGcHZuBsLFzqy8iBvgPS42pHmYbd2peUvwqW7XSmhS`) y **AT-3** (`cancel`, `98cEYjnVuFtZ5NsHJjrparo3LaUSJ6QmxUYxyo4HhBnu`), los tres firmados por B con `GASB` y `--gas-budget 50000000`, ejecutados de verdad: **`FailedTransaction` con `CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1`**, comandos `MoveCall`×3, **0 eventos**, `gasUsed` 1 000 000 / 5 236 400 / 5 235 876 / 524 **(los tres iguales)**, D1 **sigue `Active` con `stake` 20 000 000** después de cada uno (leído del objeto); saldo de `GASB` antes de AT-1 29999999606335322 y después de AT-3 29999999603333750 (**−3 001 572 = 3 × 1 000 524**). AT-3 también con `--dry-run` (informativo): `Dry run completed, execution status: failure due to CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1` (mismo `kind` e índice). **CT-1** (`cancel` sobre D2 entre `collect_part(D1)` y `pay_part(D1)`, `J82SVMUz4tWf6WyBrxNsPwAWogjojTTPk6zpXfTFkGgw`): **éxito**; `DuelCancelled` (D2, refund 10 000 000) y `DuelResolved` (D1: pot 20 000 000 / fee 1 000 000 / payout 19 000 000, ganó A); D1 `Resolved`, D2 `Cancelled`; `fees_collected` 26 600 000 → **27 600 000**. **Veredicto: la regla 2 se cumple.** (e1)/(e2): no.
+- **3b.7 anti-leak (anexo 3.11 y de nuevo al cierre, anexo 3.12):** `git diff -U0 -- contracts/sources contracts/tests | grep '^+' | grep -c 'SANDBOX\|testgame'` = **0**; `git ls-files --others --exclude-standard -- contracts/sources contracts/tests | wc -l` = **0**; `git diff --exit-code -- contracts/sources contracts/tests` = **0**; en `app/src`: `git diff -U0 -- app/src | grep '^+' | grep -c 'SANDBOX\|testgame'` = **0**.
+- **Lo que NO se re-midió, dicho en palabras (M-9, 3b-min):** **C1, C3, C5, C6, C7, C8 y `capture-duel-clock.mjs` no se re-midieron en esta corrida**; C2 y C4 **sí**. Justificación (i)-(iv) del handoff: (i) la PV 147 solo cambia cargos de gas (§0), no el `Clock` ni los códigos de aborto; (ii) el bytecode de los 4 módulos es idéntico (1.2b de la TASK-1) y los 309 tests pasan sobre la VM 147 (TASK-1/2); (iii) el diff 1.86.0..1.86.1 de `sui-core` toca `checkpoint_seq` del `ExecutionEnv`, no el `Clock`; (iv) C1-C8 dieron lo mismo en las PV 142 y 146 (`REPORTES_MULTIGAME_146.md:239-253`). Lo medido hoy lo respalda: el `gasUsed` de `activate`, `claim_timeout` y `refund_stalled` del sandbox es el de `duel-clock` de `HEAD` y los dos resultados por reloj de C2/C4 son los de la 146; la predicción de M-9 (gas igual al de la PV 146 en las transacciones de `duel`) se cumplió. 3.6 (forma de las fixtures del grupo D) y 3.7 (tests de `app` con el trío) **no corren** (solo 3b completa).
+
+**3.8 Cierre de G-2 (anexo 3.12).** Ver "Cierre (C-14)".
+
+### Tabla de §8, filas 12 a 26 (veredicto con evidencia por fila)
+
+| Fila | Veredicto | Evidencia |
+|---|---|---|
+| 12 (G-2: guardas, v1, PV 147, partidas viejas ≥ 3 `Pending`) | **PASA** | anexos 3.1 y 3.2: PV 147, chain `bfb80972`; guardas verdes; 4 `Pending` + `Cancelled` + `Resolved` |
+| 13 (`publish.mjs upgrade` variante B + `check`; 2.ª medición `E`/`R`/`B`) | **PASA** | anexo 3.4: `2 despliegue(s) válidos…`; `E` 1 146 667 363, `R` 1 145 679 462, `B` 1 147 667 363: igual a G-1/PV 146 |
+| 14 (viejas aceptadas desde el ID original y el del upgrade; cancelada del upgrade) | **PASA** | anexo 3.4: GO1 (v1), GO2 (v2), GO3 cancelada (v2); `pot == payout + fee`; refund = stake; `fees_collected` → 3 000 000 |
+| 15 (coinflip nuevo: crear, cancelar, rechazar, aceptar con ambos ganadores, invitación aceptada) | **PASA** | anexos 3.6 y 3.7: 28 eventos con comisión, `pot == payout + fee` en los 28; `fees_collected` 27 600 000 = suma de viejas y nuevas |
+| 16 (gasto por resultado ≥ 2 y ≥ 2; bolsa A; moneda fija) | **PASA** | anexo 3.6/3.13: 4 `accept` (2 y 2), `gasUsed` idéntico 1 000 000 / 6 399 200 / 4 924 308 |
+| 17 (barrido del presupuesto mínimo; bolsa B ≥ 10) | **PASA** | anexo 3.6/3.13: 16 partidas; 16/16 a 2 474 891 → `InsufficientGas`; 16/16 a 2 474 892 → éxito; 7 y 9 ganados; umbral idéntico |
+| 18 (atacante `[accept, fees_collected]`, control, forma del rechazo y saldo de la moneda fija) | **PASA** | anexo 3.5: rechazo de validación (`InvalidArgument`, sin digest), saldo igual antes/después; control aceptado (3 comandos) |
+| 19 (`ListEvents` 10 / 11 / prefijo y PV de la época) | **PASA** | anexo 3.5: 10 responde; 11 `INVALID_ARGUMENT`; prefijo responde; PV 147 |
+| 20 (`create` y `accept`: bruto y neto contra las reservas) | **PASA** | anexo 3.7: bruto 4 397 200 / 4 640 400 y 7 399 200 / 7 642 400 / 8 387 200, todos < 10 000 000; netos rotulados |
+| 21 (sandbox v3: README, hash `38fa6bfea70adf27…`, 3 ediciones, 3 avisos, upgrade, `P` con 5 módulos) | **PASA** | anexo 3.9: hash con ese prefijo; `cmp` del diff; 3 avisos; versión 3, política 0, 25 `typeOrigins`, repo sin cambios; `P` 1 070 000 000 |
+| 22 (clique caliente: AT-1, AT-2, AT-3, CT-1) | **PASA** | anexo 3.11: `InvalidArgumentToPrivateEntryFunction` en el comando 1, 0 eventos, D1 `Active` ×3; CT-1 éxito |
+| 23 (capturas ×2, formas, gas por tipo, control cruzado, M-9) | **PASA** | anexos 3.7 y 3.8: dos corridas iguales; 12 tipos iguales; cruce `game-tx`/`house-admin` igual en cómputo y storage; línea M-9 arriba |
+| 24 (3b-min: C2, C4 antes de D1/D2 y justificación de lo no re-medido) | **PASA** | anexo 3.10: C2 `TimedOut`, C4 `Expired`, `gasUsed` = `HEAD`; justificación (i)-(iv) arriba; C1, C3, C5-C8 y `duel-clock`: **NO MEDIDOS** por M-9 (dicho en palabras) |
+| 25 (anti-fuga del sandbox) | **PASA** | anexos 3.11 y 3.12: 0, 0, exit 0 (y `app/src` 0) |
+| 26 (V-7 final y cierre: `sui start` 144, 19000 libre, 9000 igual, `~/.sui` idéntico, `localnet.json` movido, nada en segundo plano, ningún `rm`) | **PASA con una diferencia declarada** | anexo 3.12: `kill -0` falla; 19000 libre; 9000 igual; `~/.sui` idéntico; `localnet.json` movido; **`sui start` salió con 143, no 144**; el **V-7 final (PV de testnet y manifest) es de la 4.9**: **NO MEDIDO** aquí |
+
+### Costos y saldo (datos para 4.1 (c), 4.4 y Q-5; `S1`/`S2` son de la TASK-4)
+
+| Operación | Cómputo | Storage | Rebate | `E` | `R` (neto) | `B` | `B − E` | `P` |
+|---|---|---|---|---|---|---|---|---|
+| Publicar v1 (1.83.0, G-2) | 1 041 000 000 | 46 246 000 | 0 | — | 1 087 246 000 | 1 088 246 000 | — | — |
+| Upgrade v1→v2 (G-2; 2.ª medición) | 1 061 000 000 | 87 301 200 | 2 621 738 | 1 146 667 363 | 1 145 679 462 | 1 147 667 363 | 1 000 000 | 1 060 000 000 (4 módulos + 2 deps) |
+| Upgrade del sandbox v2→v3 (3.ª medición) | 1 071 000 000 | 93 989 200 | 2 621 738 | 1 163 355 363 | 1 162 367 462 | 1 164 355 363 | 1 000 000 | 1 070 000 000 (5 módulos + 2 deps) |
+
+Contra la PV 146 y G-1 (anexo 3.4 y 3.9): **iguales cifra por cifra** (`computationCost − (1 000 000 + P)` = 0 en las tres). El dry run del upgrade de G-2 (cómputo 1 061 000 000 / storage 87 301 200 / rebate 1 633 837) y el del sandbox (1 071 000 000 / 93 989 200 / 1 633 837) dieron `E` 1 146 667 363 y 1 163 355 363 (el `E` del dry run es neto con el rebate del dry run). El upgrade de 3.2 en G-2 **no** midió el saldo de dirección ni el reintento ni las sondas de presupuesto (eso es de G-1, 2.5b/2.8/2.8c); ningún presupuesto de upgrade se probó en G-2 salvo el de cada upgrade real (B = E + 1 000 000).
+
+### Control de direcciones de cuenta, solo conteos, y guardas
+
+- `addresses.json` de G-2: **5** entradas (`jq '.addresses | length'` = 5; anexo 3.1); `direcciones-g2.txt`: tamaño **5**; `direcciones-todas-147-3.txt`: tamaño **20** (los 15 de `direcciones-todas-147-2.txt` más los 5 de G-2). Los conjuntos no se imprimen. Conteos de `grep -cFf` sobre este reporte, cada anexo y el diff: ver §R-6 abajo.
+- En el repo no hay diff ni archivos nuevos: el diff sin fixtures tiene **0** líneas y las fixtures no cambian (restauradas), así que no se agregó ninguna dirección de la génesis de G-2 a nada commiteable; las únicas direcciones de G-2 que existen están en `<SMOKE_DIR>` (se borra) y en los `raw-147-3.*` y listas del scratchpad (no se anexan).
+- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls`, 12 hex de `sha256sum`; nunca `cat`): al empezar (anexo 3.1), **tras la génesis**, tras cada borrador y al cerrar (anexo 3.12): `client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, único archivo: **idéntica en todas**. `du -sk <HOME real>/.move` = **229136** al empezar y al terminar (el `sui move build` del sandbox no cambió el caché).
+
+### Desviaciones del handoff
+
+- **Qué cambió:**
+  1. **`lib.sh` (mío) falló al extraer el digest** de `txr` (el patrón buscaba `Digest: <d>` pegado, pero el resumen lo pone en una caja con espacios): los 19 `create` de DA2..DA20 del primer intento de la bolsa A se **ejecutaron bien** pero sin guardar su ID; los `accept` posteriores no se armaron (`Could not build PTB due to previous error`: **nada se envió**). Arreglé `txr` (dos ediciones de `lib.sh`: aceptar también `Error executing transaction '<d>'` y `Digest:[[:space:]]+`), recuperé los IDs desde los `tx-block` por digest y **reutilicé esos 19 duelos**: DA2, DA3 y DA4 para la bolsa A (con D_ACC1: 4 transacciones, 2 y 2) y DA5..DA20 para la bolsa B (16 partidas). Equivalencia: son duelos abiertos creados por A con la misma moneda fija y la misma forma; no se creó otro duelo en medio de D_OPEN/D_INV y las bolsas que cambie qué fixture elegiría el script (`D_OPEN` = el primero `Pending` abierto es DOPEN, anterior a todos); DINV2, DATK y D300 se crearon **después** de las bolsas. Las tres corridas están en el anexo 3.6 (la primera con sus errores de `jq` por archivos inexistentes).
+  2. **Bolsas con presupuesto "habitual":** en la bolsa A la CLI hizo el dry run previo y fijó el presupuesto en 4 462 794 (cualquiera que sea, `gasUsed` es el cobrado); en la B el presupuesto fue explícito (neto − 1 y neto).
+  3. **El primer intento de la comparación M-9** (`jq` con caminos posicionales) dio ruido de orden (el orden de `changedObjects` y de los frames depende de los IDs de la génesis): lo reemplacé por la formulación con **índices normalizados** y longitudes por camino (la del anexo 3.8). El crudo del primer intento (`raw-147-3.25.txt`) **no se anexa** (superado; está en el scratchpad).
+  4. **`sui start` salió con 143**, no 144 (ver "Cierre").
+  5. **`sourceCommit` no es `null`** en `localnet.json` (árbol limpio tras el commit 1); el handoff decía lo contrario (era de la 146).
+  6. **v1 con la 1.83.0 usó 5 monedas de pago** (a ADMIN le quedó 1): comportamiento del cliente 1.83.0 en esta génesis; **no** se presenta como comportamiento de la 1.86.1; con la 1.86.1 la moneda de gas se fijó a mano en cada transacción.
+  7. **Cuatro cosas de proceso:** (a) un `jq` mal escrito en el recuento del comando `Upgrade` (anexo 3.9, `Cannot index array with string "modules"`), rehecho en la llamada siguiente; (b) la primera comparación del 9000 al cerrar usó una normalización de espacios que no tenía la línea base y dio "differ"; rehecha con `diff` directo (sin diferencias; el crudo siguiente trae `exit=1` porque el último `grep -c` dio 0); (c) `raw-147-3.11` (lectura del costo y verificaciones del upgrade) y `raw-147-3.14` (los tres intentos de la bolsa A) agrupan más de una corrida (se anexan enteros); (d) `raw-147-3.30` (el build del sandbox) tenía secuencias ANSI del compilador y se anexó una copia sin ANSI (`raw-147-3.30.noansi.txt`, `sed` a un archivo nuevo).
+- **Por qué (motivo técnico):** (1) un patrón mío demasiado literal; (2)-(7) comportamiento de la CLI/el nodo o corrección sin efecto sobre la cadena.
+- **Verificación extra realizada:** `typeOrigins` por `SuiGrpcClient` en G-2 (24 y 25); `prevTx` de D_ACC1 y D_OPEN; digests de cada transacción de las bolsas (anexo 3.13); PV de la localnet en tres puntos; chequeo de que ningún `accept` de la corrida fallida llegó a la cadena (`Could not build PTB`); el rebate del `accept` de GRES explicado por la primera vez de la moneda.
+- **Lo que el auditor mecánico va a marcar y por qué (no afirmo ningún recuento):** (a) **escribí `echo` de verdad en varias llamadas de inspección** (separadores `echo ---` y `echo "== $f"`, un bucle que imprimió `echo "$f: set20=… g2=… g3=… g4=… cnf=…"` para contar sobre los anexos, y `echo cf-DA$k-…` dentro de `$(…)` para generar nombres en el crudo 3.48): **no son excepciones** de C-13; (b) **símbolos sin efecto que tecleé de más**: `echo_=` (dentro de un `for` de inspección de los dos fallidos) y `echo_code=$?` (en el `update_fee_rate` de 3.1), y un `echo_dummy=` más un `printf '%s\n' "$QUEUE" | wc -w` que **escribí en `steps-3.4d.sh` y quité con `Edit` antes de correrlo** (no se ejecutaron nunca); (c) `echo GUARD-FAIL` dentro de `env.sh`/`smoke_guard` (solo en ramas de fallo; no se ejecutó) y los `printf 'n\n' |` de `suic` y de `sui move build` (excepción (iii)); (d) `echo $$ > "$SMOKE_DIR/sui.pid"` (excepción (i)) y `exec` en vez de `printf 'n\n' |` para `sui start` (la CLI no lee la entrada ahí); (e) los `cat <anexo> >> <reporte>` y los `cat` de armado de anexos en `mk-annexes-147-3.sh` (excepción (iv)) y los `sed` sin `-i` de `mkannex.sh` (excepción (ii)); (f) `jq -nc '{…}' >> ids.env` por `idset` (excepción (iv)).
+
+### Riesgos / pendientes
+
+- **TASK-4 pendiente** (4.1-4.9, incluido el texto de P-1, `STATUS.md`, V-7 final y la compuerta). En esta TASK **no se tocó ningún documento** (P-1 se aprueba en la TASK-4).
+- **No se commitea nada de la TASK-3** (3b-min: ninguna fixture del grupo D; el repo está igual que en `ebeefc1`). El commit 2 condicional (trío `duel-*`) **no corresponde**.
+- El **código de salida de `sui start` (143 contra el 144 del handoff y de G-1)** queda a decisión del orquestador (abajo); la verificación real (`kill -0` falla, 19000 libre) sí se cumplió.
+- La forma del rechazo del atacante es de **validación de entrada** (sin `FailedTransaction`): coincide con la predicción del handoff y con la 146; los textos de `contracts/README.md:866-867` y de `ESTANDARES.md:32` ("`FailedTransaction` con gas cobrado") hablan del **clique caliente** (AT-1..3, que sí son `FailedTransaction` con gas cobrado) y no del atacante de `Random`; no se editaron.
+- Las **monedas aleatorias** (`Random`) no aparecieron en el análisis M-4 ampliada: no hizo falta invocarla (ninguna diferencia de forma entre `HEAD` y G-2).
+
+### STOPs levantados y decisiones que pide al orquestador
+
+- STOPs levantados: **ninguno** (revisados sin disparo: S-1 (PV de G-2 = 147), S-6 (a)/(a2) (atacante rechazado con la forma predicha; control aceptado), (b) (ningún éxito a neto − 1; 16/16 fallan), (c) (10 / 11 / prefijo), (d) (bruto < reserva), (e1)/(e2) (AT-1..3 y CT-1 como se esperaba), (f) (la bolsa A cubrió 2 y 2 con 4 transacciones), S-7 (`~/.sui` idéntico), S-9 (`suiCliVersion` 1.86.1; sin rojos de literales), S-10 (hashes de scripts y binarios; dueño del puerto por PID), S-13 (a) (hash del `testgame.move` con el prefijo), (b) (C2 y C4 como `HEAD`), (c) (anti-fuga en 0)).
+- Decisiones: (a) **tomar nota de la decisión M-9** (grupo D no sustantivo, 3b-min) y de que **no hay commit de fixtures**; (b) **qué hacer con el 143 de `sui start`** (G-1 dio 144): si ambos son SIGTERM y el 144 del handoff era una expectativa de ese arnés, corregir el texto de C-14 y de la fila 26 (decisión tuya; no lo toqué); (c) aceptar la forma en que se contaron las bolsas tras mi error de `lib.sh` (bolsa A = 4 transacciones con D_ACC1, bolsa B = 16 partidas; ambas dentro de los topes y mínimos); (d) guardar esta parte (con los anexos 3.1 a 3.13) en `documents/REPORTES_MULTIGAME_147.md` y autorizar la TASK-4; (e) que el orquestador borre `<SMOKE_DIR>` de G-2 y lo demás de la lista de "Cierre" (M-10: yo no borro).
+
+### §R-6: los 4 greps sobre este reporte y sus anexos, y control de direcciones
+
+Corridos con `/usr/bin/grep -nE` sobre el **reporte armado** (texto y anexos 3.1 a 3.13) con `r6-147-3.sh` (anexo 3.14: los comandos y las salidas) y sobre `git diff -U0` (líneas `+`). **No hay diff ni archivos nuevos en el repo** (lo nuevo está en el scratchpad: anexos, sondas, copias).
+
+| Grep | Sobre el reporte armado | Sobre el diff (`+`) | Clasificación |
+|---|---|---|---|
+| 1. `[0-9a-fA-F]{40,64}` | 129 líneas, 33 valores distintos | 0 | **Todos públicos**: (a) IDs de paquete de G-2 (v1, v2 y v3), `UpgradeCap`, `House`, `HouseCap`, y IDs de **objetos** (duelos, partidas viejas, monedas de gas, el `Clock` `0x6` completo); no son direcciones de cuenta (los conteos de abajo = 0); (b) el ID de paquete de la génesis anterior que trae el `cliErrorText` de la fixture de `HEAD` (texto del anexo 3.8); (c) sha256 de `capture.sh`, `forma.sh` y `audit_dev.sh`; (d) SHAs de commit (`ebeefc1…`, el `sourceCommit` `26f2676…` de la base) y revisiones del framework (`2177079a531428cdd05fc726d1fe539ea82ca34c`, `05ad86a3e86c522deea116f80dc2bf2309a53363`) |
+| 2. `0x[0-9a-fA-F]{8,}` | 107 líneas, 25 valores distintos | 0 | los 25 son IDs de objeto/paquete completos (66 caracteres) de (a) y (b); también salen en el grep 1 |
+| 3. `suiprivkey\|mnemonic\|seed phrase\|/home/\|/Users/\|claude-[0-9]+\|-home-` | 1 línea (anexo 3.12) | 0 | solo **cita del patrón**: la línea `$` del anexo 3.12 que corre `sed -E 's#/home/[^/]+/#<HOME real>/#'` para sustituir la ruta; las demás citas son esta fila y su encabezado; rutas, usuario y login ya sustituidos en los anexos |
+| 4. `[0-9a-fA-F]{4}(…\|\.\.\.)[0-9a-fA-F]{4}` | **vacío (0)** | 0 | ninguna abreviatura de hash o ID dentro de un valor: los IDs van completos (las abreviaturas con `…` de este texto, como `ebeefc1…`, no tienen cuatro hex antes de los puntos y cuatro después) |
+
+- **Control de direcciones de cuenta (C-7), solo conteos; los conjuntos no se imprimen:** `addresses.json` de G-2 con **5** entradas (anexo 3.1); `direcciones-g2.txt` de tamaño **5**; `direcciones-todas-147-3.txt` de tamaño **20** (los 15 de G-1 y `HEAD` más los 5 de G-2). `grep -cFf` sobre (i) **el diff sin fixtures** = **0** (el diff completo tiene 0 líneas); (ii) **este reporte armado** = **0** (con el conjunto de 20 y con el de 5); (iii) **cada uno de los anexos `anexo-147-3.*`** = **0** (13 de 13). No hay líneas `+` con direcciones de la génesis de G-2 en nada commiteable; el recuento de fixtures con direcciones de G-2 es **0** (las fixtures no cambian). `git status --porcelain --untracked-files=all` = 0 y `git ls-files --others --exclude-standard` = 0.
+- **Rastros de ejecución accidental sobre este borrador (anexo 3.14):** `grep -c 'command not found'` sobre el reporte armado = 1 línea, **la cita del propio patrón** en "Auditoría de C-13" (más las de esta sección); ninguna salida de shell con ese error. `Cannot run genesis|sui_config|Address already in use` acierta solo por la ruta `~/.sui/sui_config/` de las guardas (`stat`, `ls`, `sha256sum` de `client.yaml`: "Control de direcciones y guardas", "Cierre" y los anexos 3.1 y 3.14) y por citas del patrón; **ninguno por una ejecución accidental de `sui`**. Guarda de `~/.sui` tras escribir este borrador (anexo 3.14): `client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, único archivo; `~/.move` 229136 KB; 19000 libre; 9000 ajeno igual; `git status` limpio.
+
+### Cierre (C-14), guardas y lo que el orquestador debe borrar
+
+- **Lanzado en segundo plano:** un solo proceso, `sui start` (CLI 1.86.1) de la localnet de G-2, con `exec`, PID guardado en `<SMOKE_DIR>/sui.pid` (verificado por `/proc/<PID>/exe` = el binario 1.86.1 del `suiup`). **Cierre:** `kill <PID de sui.pid>` (por PID, nunca por patrón; anexo 3.12); en otra llamada, `kill -0 <PID>` **falla** (exit 1); el comando en segundo plano terminó con **código 143** (`Terminated`; el arnés lo marcó como fallido; G-1 había dado 144); `ss -ltn | grep -c ':19000 '` = **0** (19000 libre); el 9000 ajeno **igual que al empezar** (`diff` de `ss -ltn | grep ':9000 '` contra la línea base guardada: sin diferencias; 2 líneas de escucha); `ps` de procesos `sui-v1.86*` y `sui-v1.83*` = 0. No quedan monitores ni procesos propios.
+- `~/.sui/sui_config/`: solo `client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`: **idéntico**. `du -sk <HOME real>/.move` = 229136.
+- `contracts/deployments/localnet.json`: **inexistente** (`test ! -e`; se movió con `test ! -e <SMOKE_DIR>/localnet.g2.json && mv …`; `ls contracts/deployments` = `testnet.json`); `! compgen -G 'contracts/Pub.*.toml'` OK; `git status --porcelain --untracked-files=all` = 0; `git diff --exit-code` sobre `contracts/{fixtures,sources,tests}`, `Move.lock`, `Published.toml` y `testnet.json` = 0.
+- **El DEV no borró nada** (ni `rm`, ni `rmdir`, ni `docker`). Para el orquestador, con ruta literal en mi respuesta (no aquí, porque el reporte va a un archivo versionado): el `<SMOKE_DIR>` de G-2 (`<scratchpad>/g2-147`, con la génesis y sus claves desechables, `v1/`, `v3/`, `tmp/`, `probe/` con el enlace a `node_modules`), el de G-1 (`<scratchpad>/g1-147`, si aún no lo borró) y, de la parte 1, `<scratchpad>/bc147-1861` y `<scratchpad>/bc147-1860`; además los crudos con direcciones o rutas reales (`raw-147-3.*`, los `tmp-anexo-147-3.*`, `raw-147-3.30.noansi.txt`, `direcciones-g2.txt`, `direcciones-todas-147-3.txt`) cuando haya guardado esta parte. Se **conservan** para la TASK-4: `capture.sh`, `forma.sh`, `audit_dev.sh`, las copias `*.antes`, `mkannex.sh` y los `anexo-147-*`.
+
+### Auditoría de C-13
+
+- Ningún `echo` ni `printf` a pantalla fuera de las excepciones (i), (iii) y las de armado (ii)/(iv): **no lo afirmo**; **el recuento lo da el orquestador con `audit_dev.sh`**. Los desvíos que conozco están en "Desviaciones" (varios `echo` de inspección, los símbolos `echo_*`, el `echo_dummy`/`printf` quitado antes de correr, y `echo GUARD-FAIL` de `env.sh` en ramas de fallo).
+- Guardas sobre este borrador: `grep -c 'command not found'` y `/usr/bin/grep -nE 'Cannot run genesis|sui_config|Address already in use'` (resultado en §R-6).
+
+### Documentación
+
+- READMEs / `agents.md` / `contracts/README.md` / `STATUS.md` actualizados: **no aplica** en la TASK-3 (las ediciones de documentos son de la TASK-4: 4.1, 4.2, 4.8; `STATUS.md:203` es del orquestador por M-12). P-1: no se editó (texto aprobado = TASK-4).
+- **Snippet para `documents/STATUS.md` (parcial; lo completa la TASK-4):** fila de G-2: CLI `1.86.1-a303423c9359` (PV 147 medida), v1 con `1.83.0-16d2dc1e05ed`, 2026-12-28; upgrade variante B: estimado **1 146 667 363**, real **1 145 679 462**, presupuesto **1 147 667 363** MIST (publicar 1 087 246 000); sandbox v3: **1 162 367 462** neto / presupuesto **1 164 355 363** (`P` 1 070 000 000 con 5 módulos); reglas del nodo con la PV 147: atacante de `Random` rechazado en la validación (sin cobro), control aceptado, `ListEvents` 10 sí / 11 `INVALID_ARGUMENT`; SEG-5: bolsa A 2 y 2 con `gasUsed` igual, bolsa B 16/16 a neto − 1 fallan y 16/16 a neto 2 474 892 tienen éxito, bruto de `create` 4 397 200 y de `accept` 7 399 200 contra reservas de 10 000 000; clique caliente: AT-1/2/3 `InvalidArgumentToPrivateEntryFunction` en el comando 1 y CT-1 éxito; C2 `TimedOut` y C4 `Expired` iguales a `HEAD`; grupo D no sustantivo (3b-min), fixtures del grupo D no commiteadas; puerto 19000, 9000 ajeno intacto; cierre limpio (`sui start` terminó con 143).
+
+### Datos para la compuerta que ya existen (M-11; el resto lo completa la TASK-4)
+
+Upgrade de G-2 (variante B) sobre la PV 147: versión 2, paquete `0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd`, `typeOrigins` 24 (13 + 11) iguales a la cadena (CLI y gRPC), `House` intacta, `UpgradeCap` mismo (`version` 2, `policy` 0), pubfile con `toolchain-version = "1.86.1"`, `check` = `2 despliegue(s)…`, sin delta en el repo; sandbox v3: versión 3, 25 `typeOrigins`, política 0. Identidad de lo medido: CLI de la red y del upgrade `1.86.1-a303423c9359`, v1 con `1.83.0-16d2dc1e05ed`, `frameworkRev` `2177079a531428cdd05fc726d1fe539ea82ca34c` en el json de G-2. Costos y reglas del nodo: arriba. Pendiente para la TASK-4: `S1`/`S2` definitivos, V-7 final, P-1, STATUS y la compuerta.
+
+---
+
+## Anexos (salidas completas, en el orden de los pasos)
+
+Índice: **3.1** pre-vuelo, génesis, dueño del puerto, guardas y PV (3.1) · **3.2** v1 con la 1.83.0, `record`, monedas fijas, `update_fee_rate`, sintaxis y partidas viejas (3.1) · **3.3** `suic ptb --help` completo · **3.4** upgrade variante B: dry run, real, costo, verificaciones y partidas viejas después (3.2) · **3.5** reglas del nodo (3.3): atacante, control, `ListEvents` y los textos de rechazo · **3.6** SEG-5 (3.4): receta de recaptura, bolsas A y B, D300 · **3.7** gas por tipo contra `HEAD`, conservación y reservas · **3.8** capturas de `app` (3.5), M-9 y restauración de las fixtures · **3.9** sandbox 3b.1-3b.2 (README, hash, diff, build, upgrade, `P`) · **3.10** C2 y C4 · **3.11** AT-1..AT-3, CT-1 y anti-fuga · **3.12** cierre de G-2 (3.8) · **3.13** digests y gas de cada transacción de las bolsas A y B · **3.14** los 4 greps de §R-6, el control de direcciones y las guardas sobre el reporte armado (corridos antes de anexar 3.14).
+
+$ bash -c sha256sum <scratchpad>/capture.sh <scratchpad>/forma.sh <scratchpad>/audit_dev.sh; git -C <repo> rev-parse HEAD; git -C <repo> log --oneline -5; git -C <repo> branch --show-current; git -C <repo> status -sb; git -C <repo> diff --stat 61a5225 ebeefc1 | tail -n 9; git -C <repo> status --porcelain --untracked-files=all | wc -l; export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && node --version; cat <repo>/.nvmrc; ss -ltn | /usr/bin/grep -c ':19000 '; ss -ltn | /usr/bin/grep -c ':9000 '; stat -c '%y %s %n' <HOME real>/.sui/sui_config/client.yaml; ls -la <HOME real>/.sui/sui_config/; sha256sum <HOME real>/.sui/sui_config/client.yaml | cut -c1-12; du -sk <HOME real>/.move
+a60728ef3ca450ef67fdbab7b3c9723c0bae65a22f16192efe43467bbb23e396  <scratchpad>/capture.sh
+1f367e0b8341964ecea9163e37985e6d000ff0c410dce5952738d9c4612a7e7d  <scratchpad>/forma.sh
+dff8ab1afa2d028547da1e06ca14ff5c8fcf302dc8a804919cc18e9e1f83697c  <scratchpad>/audit_dev.sh
+ebeefc126abc1ca4c82e01c2c459e79e92cf904e
+ebeefc1 contracts: recapture the G-1 upgrade fixtures and test literals on PV 147 (#73)
+f5386ae docs: add the MID review of the #73 PV 147 DEV report, part 2 (#73)
+4f5fc41 docs: add the #73 PV 147 DEV report, part 2 (#73)
+61a5225 docs: add the #73 PV 147 DEV report, part 1 (#73)
+dd0628a docs: record the 2026-12-28 owner decisions: P-1 text approved and PR #98 order (#73)
+feature/issue-73-multigame
+## feature/issue-73-multigame
+ contracts/scripts/deployment.test.mjs              |   24 +-
+ .../fixtures/Published.upgrade-base.localnet.toml  |    8 +-
+ .../scripts/fixtures/localnet-object-package.json  |   56 +-
+ .../fixtures/localnet-upgrade-base.deployment.json |   16 +-
+ .../fixtures/localnet-upgrade-duel-coinflip.json   |  106 +-
+ .../fixtures/localnet.upgraded.deployment.json     |   70 +-
+ contracts/scripts/publish.test.mjs                 |   20 +-
+ documents/REPORTES_MULTIGAME_147.md                | 1918 ++++++++++++++++++++
+ 8 files changed, 2068 insertions(+), 150 deletions(-)
+0
+v26.13.0
+26
+0
+2
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+total 12
+drwx------ 2 <usuario> <usuario> 4096 Oct 30 16:04 .
+drwx------ 3 <usuario> <usuario> 4096 Oct 30 16:04 ..
+-rw-rw-r-- 1 <usuario> <usuario>  244 Oct 30 17:52 client.yaml
+ef12fd09615f
+229136	<HOME real>/.move
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && [ ! -e "$SUI_CONFIG_DIR/client.yaml" ] && sui_ok && printf "n\n" | "$SUI" genesis --working-dir "$SUI_CONFIG_DIR" > "$SMOKE_DIR/genesis.log" 2>&1; ls "$SUI_CONFIG_DIR" | wc -l; wc -l < "$SMOKE_DIR/genesis.log"
+7
+0
+exit=0
+$ bash -c D=<SMOKE_DIR>; P=$(cat $D/sui.pid); kill -0 "$P" && ss -ltnp 'sport = :19000' | /usr/bin/grep -c "pid=$P,"; ss -ltn | /usr/bin/grep -c ':19000 '; ss -ltn | /usr/bin/grep ':9000 ' | diff - <scratchpad>/ss9000-antes-147-3.txt && ss -ltn | /usr/bin/grep -c ':9000 '; ps -o pid,comm -p "$P"; wc -l < $D/sui-start.log
+1
+1
+2
+    PID COMMAND
+2322529 sui-v1.86.1
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && smoke_guard_v1 && suic active-env && suic chain-identifier && suic --json envs | jq -c '[.[0][] | {alias, rpc}], .[1]' && suic addresses --json > "$SMOKE_DIR/addresses.json" && jq '.addresses | length' "$SMOKE_DIR/addresses.json" && jq -r '.addresses | "export ADMIN=" + .[0][1] + "\nexport A=" + .[1][1] + "\nexport B=" + .[2][1] + "\nexport C=" + .[3][1]' "$SMOKE_DIR/addresses.json" > "$SMOKE_DIR/ids.env" && wc -l < "$SMOKE_DIR/ids.env" && jq -r '.addresses[][1]' "$SMOKE_DIR/addresses.json" | sort -u > <scratchpad>/direcciones-g2.txt && wc -l < <scratchpad>/direcciones-g2.txt && cat <scratchpad>/direcciones-todas-147-2.txt <scratchpad>/direcciones-g2.txt | sort -u > <scratchpad>/direcciones-todas-147-3.txt && wc -l < <scratchpad>/direcciones-todas-147-3.txt && suic --version | cut -c1-60; suic_v1 --version | cut -c1-60
+localnet
+Base58: DuPdjuDqtFFNTxh2kBBW3HJKdNk25wVtoFGMr26mQLEF
+Hex: bfb80972
+[{"alias":"localnet","rpc":"http://127.0.0.1:19000"},{"alias":"devnet","rpc":"https://fullnode.devnet.sui.io:443"}]
+"localnet"
+5
+4
+5
+20
+sui-client 1.86.1-a303423c9359
+sui-client 1.83.0-16d2dc1e05ed
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && sui_ok && printf 'n\n' | "$SUI" --version && cd "$SMOKE_DIR/probe" && "$NODE" pv.mjs "$RPC_URL" && cd "$SMOKE_DIR" && . ./ids.env && for R in ADMIN A B C; do act_as "${!R}" && suic --json gas | jq -c --arg r $R '{role:$r, coins:(.gasCoins|length), addressMistBalance, first:.gasCoins[0].mistBalance}'; done
+sui 1.86.1-a303423c9359
+{"chainId":"bfb80972","epoch":"0","checkpointHeight":"172","server":"sui-node/unknown","protocolVersion":"147"}
+{"role":"ADMIN","coins":5,"addressMistBalance":0,"first":30000000000000000}
+{"role":"A","coins":5,"addressMistBalance":0,"first":30000000000000000}
+{"role":"B","coins":5,"addressMistBalance":0,"first":30000000000000000}
+{"role":"C","coins":5,"addressMistBalance":0,"first":30000000000000000}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && smoke_guard_v1 && act_as "$ADMIN" && cd "$SMOKE_DIR/v1/contracts" && test ! -e "$SMOKE_DIR/Pub.v1.toml" && suic_v1 --json test-publish --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.toml" > "$SMOKE_DIR/v1-publish.json" && test -s "$SMOKE_DIR/Pub.v1.toml" && jq -c 'keys' "$SMOKE_DIR/v1-publish.json" && cd "$SMOKE_DIR" && jq -c '.digest, .timestampMs, .effects.status, .effects.gasUsed, (.transaction.data.gasData | keys), (.transaction.data.gasData.payment | length), .transaction.data.gasData.price, .transaction.data.gasData.budget, ([.objectChanges[] | select(.type=="published") | {packageId, version, modules}]), ([.objectChanges[] | select(.type=="created") | .objectType])' v1-publish.json
+[warning] CLI's protocol version is 140, but the active network's protocol version is 147. 
+ Consider installing the latest version of the CLI - https://docs.sui.io/guides/developer/getting-started/sui-install 
+
+ If publishing/upgrading returns a dependency verification error, then install the latest CLI version.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+["balanceChanges","checkpoint","digest","effects","objectChanges","timestampMs","transaction"]
+"Azbbrfkb11MX16wa1DDe3yskm6dGQ3ciBCK4t3fRub5u"
+"1798497596108"
+{"status":"success"}
+{"computationCost":"1041000000","storageCost":"46246000","storageRebate":"0","nonRefundableStorageFee":"0"}
+["budget","owner","payment","price"]
+5
+"1000"
+"1088246000"
+[{"packageId":"0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b","version":"1","modules":["game","house"]}]
+["0x2::package::UpgradeCap","0x2::package::Publisher","0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b::house::House","0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b::house::HouseCap"]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd <repo>/contracts && test ! -e "$SMOKE_DIR/meta.json" && test ! -e deployments/localnet.json && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs record --network localnet --from "$SMOKE_DIR/v1-publish.json" --chain-id bfb80972 --source-commit "$(git rev-parse 26f2676)" --sui-cli-version 1.83.0-16d2dc1e05ed --framework-rev 05ad86a3e86c522deea116f80dc2bf2309a53363 | head -n 16 && ls deployments && cp deployments/localnet.json "$SMOKE_DIR/base.deployment.json" && cd "$SMOKE_DIR" && jq -r '"export PKG=" + .packageId + "\nexport HOUSE=" + .houseId + "\nexport HOUSECAP=" + .houseCapId + "\nexport UPCAP=" + .upgradeCapId' base.deployment.json >> ids.env && wc -l < ids.env && git -C <repo> status --short | wc -l
+Despliegue escrito en <repo>/contracts/deployments/localnet.json:
+  schemaVersion: 1
+  network: localnet
+  chainId: bfb80972
+  packageId: 0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b
+  originalPackageId: 0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b
+  packageVersion: 1
+  upgradeCapId: 0x1cb05960767f18f544a1a62143e9eb1e68c14761d92f02c97836416ecc77df03
+  houseId: 0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985
+  houseCapId: 0xdf8e8dc1a598dd8a2359938476e300d625eff97671a6bf1260e0cef83945e3f4
+  publishTxDigest: Azbbrfkb11MX16wa1DDe3yskm6dGQ3ciBCK4t3fRub5u
+  publishTimestamp: 2026-12-28T22:39:56.108Z
+  sourceCommit: 26f267626d797f3b2b1939c0fec496103b6d135f
+  suiCliVersion: 1.83.0-16d2dc1e05ed
+  frameworkRev: 05ad86a3e86c522deea116f80dc2bf2309a53363
+Siguiente paso obligatorio (#8), no lo ejecuta este script. En la shell donde exportaste tu SUI_CONFIG_DIR
+localnet.json
+testnet.json
+8
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd "$SMOKE_DIR" && for R in ADMIN A B C; do act_as "${!R}" && suic --json gas > gas.$R.json && jq -r --arg r GAS$R '(.gasCoins | map(.mistBalance) | max) as $m | "export " + $r + "=" + (first(.gasCoins[] | select(.mistBalance == $m)) | .gasCoinId)' gas.$R.json >> ids.env; done; . ./ids.env; jq -c --arg r ADMIN '{role:$r, coins:(.gasCoins|length), pick:(.gasCoins | map(.gasCoinId) | index("'$GASADMIN'"))}' gas.ADMIN.json; jq -c '{role:"A", coins:(.gasCoins|length), pick:(.gasCoins | map(.gasCoinId) | index("'$GASA'"))}' gas.A.json; jq -c '{role:"B", pick:(.gasCoins | map(.gasCoinId) | index("'$GASB'"))}' gas.B.json; jq -c '{role:"C", pick:(.gasCoins | map(.gasCoinId) | index("'$GASC'"))}' gas.C.json; wc -l < ids.env
+{"role":"ADMIN","coins":1,"pick":0}
+{"role":"A","coins":5,"pick":0}
+{"role":"B","pick":0}
+{"role":"C","pick":0}
+12
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && jq -c '{fee_rate: .content.fee_rate, fees_collected: .content.fees_collected, version: .content.version, objver: .version}' <(suic --json object "$HOUSE") && txr feerate "$ADMIN" "$GASADMIN" - --move-call "$PKG::house::update_fee_rate" "@$HOUSE" "@$HOUSECAP" 500u16; echo_code=$?; cat "$SMOKE_DIR/tx/feerate.sum.txt"; wc -c "$SMOKE_DIR/tx/feerate.err.txt"; txs feerate; jq -c 'keys, (.events|length), (.events[0]|keys)' "$SMOKE_DIR/tx/feerate.json"
+{"fee_rate":0.0,"fees_collected":"0","version":"1","objver":2}
+╭──────────────────────────────────────────────────────╮
+│ PTB Execution Summary                                │
+├──────────────────────────────────────────────────────┤
+│ Digest: EghByq2ryp7Pa17ZcAQr2whVmrbPsAJ4QygfT4KZhtox │
+│ Status: success                                      │
+│ Gas Cost Summary:                                    │
+│    Storage Cost: 3807600                             │
+│    Computation Cost: 1000000                         │
+│    Storage Rebate: 3807219                           │
+│    Non-refundable Storage Fee: 381                   │
+╰──────────────────────────────────────────────────────╯
+0 <SMOKE_DIR>/tx/feerate.err.txt
+{"n":"feerate","digest":"EghByq2ryp7Pa17ZcAQr2whVmrbPsAJ4QygfT4KZhtox","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3807600","storageRebate":"3807219","nonRefundableStorageFee":"381"},"events":["house::FeeRateUpdated"],"ts":"1798497668486","cp":"647"}
+["balanceChanges","checkpoint","digest","effects","events","objectChanges","timestampMs","transaction"]
+1
+["bcs","bcsEncoding","id","packageId","parsedJson","sender","timestampMs","transactionModule","type"]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && act_as "$A" && suic ptb --split-coins gas '[10000000]' --assign s --move-call "$PKG::game::create_game" "@$HOUSE" s none --gas-coin "@$GASA" --dry-run > "$SMOKE_DIR/dry.open.txt" 2>&1; sed -n '1p' "$SMOKE_DIR/dry.open.txt"; /usr/bin/grep -nE 'Estimated|Error|error|Invalid' "$SMOKE_DIR/dry.open.txt" | cut -c1-200 | head -5; suic ptb --split-coins gas '[10000000]' --assign s --move-call "$PKG::game::create_game" "@$HOUSE" s.0 none --gas-coin "@$GASA" --dry-run > "$SMOKE_DIR/dry.open2.txt" 2>&1; sed -n '1p' "$SMOKE_DIR/dry.open2.txt"; /usr/bin/grep -nE 'Estimated|Error|error|Invalid' "$SMOKE_DIR/dry.open2.txt" | cut -c1-200 | head -5; suic ptb --split-coins gas '[10000000]' --assign s --move-call "$PKG::game::create_game" "@$HOUSE" s.0 "some(@$B)" --gas-coin "@$GASA" --dry-run > "$SMOKE_DIR/dry.inv.txt" 2>&1; sed -n '1p' "$SMOKE_DIR/dry.inv.txt"; /usr/bin/grep -nE 'Estimated|Error|error|Invalid' "$SMOKE_DIR/dry.inv.txt" | cut -c1-200 | head -5
+Dry run completed, execution status: success
+141:Estimated gas cost (includes a small buffer): 4941200 MIST
+Dry run completed, execution status: success
+141:Estimated gas cost (includes a small buffer): 4941200 MIST
+Dry run completed, execution status: success
+141:Estimated gas cost (includes a small buffer): 5184400 MIST
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && for n in GO1 GO2 GO3; do oldnew $n none && txs old-$n; done && oldnew GINV "some(@$B)" && txs old-GINV && oldnew GCAN none && txs old-GCAN && oldnew GRES none && txs old-GRES && . "$SMOKE_DIR/ids.env" && txr old-GCAN-cancel "$A" "$GASA" - --move-call "$PKG::game::cancel_game" "@$GCAN" && txs old-GCAN-cancel && txr old-GRES-accept "$B" "$GASB" - --split-coins gas '[10000000]' --assign s --move-call "$PKG::game::accept_game" "@$GRES" "@$HOUSE" s.0 @0x8 && txs old-GRES-accept
+{"n":"old-GO1","digest":"t9MpbtRmoPaGWX6i3AHUEoACMEnV2kPW6SgQPg7KPjh","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"0","nonRefundableStorageFee":"0"},"events":["game::GameCreated"],"ts":"1798497713730","cp":"858"}
+{"n":"old-GO2","digest":"BSKGqHRLMB1XZiZ1rCFud17u9s8GPvKeMWdpXMj73An2","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["game::GameCreated"],"ts":"1798497719526","cp":"885"}
+{"n":"old-GO3","digest":"4LqHwd45uhA27C2YsgTGPZ9bvBj5TUwvcSsh2rSUinmh","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["game::GameCreated"],"ts":"1798497725517","cp":"913"}
+{"n":"old-GINV","digest":"7ye1yYqTtxmEY3g9RumvWaXWkFA6pHwFSTfzMPBnGmQG","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3184400","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["game::GameCreated"],"ts":"1798497731566","cp":"941"}
+{"n":"old-GCAN","digest":"6viwwuaLWRkcv33b7X6LqUfo9HCUkfkUvnLgrKZ4CGFG","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["game::GameCreated"],"ts":"1798497737581","cp":"969"}
+{"n":"old-GRES","digest":"BfZAW5wcvCnZvb345Bp3aE36VAuCYeaFLN9bkG28Gjq4","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["game::GameCreated"],"ts":"1798497743406","cp":"996"}
+{"n":"old-GCAN-cancel","digest":"FMfyRkkhToCzW1MfLYi246wHBUrfLsgLd2MeHfGdS5Ne","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"events":["game::GameCancelled"],"ts":"1798497750825","cp":"1028"}
+{"n":"old-GRES-accept","digest":"3SdxtqapuXaaLTG218KaKAco72RoyEsVynDtzH7YcSGy","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"3480452","nonRefundableStorageFee":"348"},"events":["game::GameResolved"],"ts":"1798497764303","cp":"1075"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && for n in GO1 GO2 GO3 GINV GCAN GRES; do oldstate "${!n}" | jq -c --arg n $n '{game: $n} + .'; done; suic --json object "$HOUSE" | jq -c '{objver: .version, version: .content.version, fee_rate: .content.fee_rate, fees_collected: .content.fees_collected, min_bet: .content.min_bet, max_bet: .content.max_bet}'; txs old-GRES-accept | jq -c --arg A "$A" '.'; jq -c --arg A "$A" --arg B "$B" '.events[] | {type: (.type | sub("^0x[0-9a-f]{64}::"; "")), pj: .parsedJson}' "$SMOKE_DIR/tx/old-GRES-accept.json" | sed -e "s/$A/A/g" -e "s/$B/B/g"
+{"game":"GO1","id":"0x6dd2d2e95f94a1e2b37982e233fa7975f26ef9a4941b763861a4fd2751d2ad1a","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"ver":4}
+{"game":"GO2","id":"0x263987651f12b666bbd7d6c76a8d924c85afff17a79b014f2f4aed5884b5a0f4","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"ver":5}
+{"game":"GO3","id":"0x3f5f0d746a701cc1b9bbd8732596be375467de040814d9279369f1defd1a89ac","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"ver":6}
+{"game":"GINV","id":"0x3ce8c28ae597ad9456ab454ce1730cd49db933d31d34102fe0f3e662ea43fe31","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"ver":7}
+{"game":"GCAN","id":"0x1bff21cc7f7d912e40bc8ccb6f64b9317f6e6dac64f5c37bf143d2807368ec0f","state":{"@variant":"Cancelled"},"stake":"0","bet":"10000000","fee_rate":500.0,"ver":10}
+{"game":"GRES","id":"0x148dd78d57c06dc367a4b8cda232c8fec5c3691391d50510eecbf26c0f968d86","state":{"@variant":"Resolved","acceptor":"B","winner":"B"},"stake":"0","bet":"10000000","fee_rate":500.0,"ver":445}
+{"objver":445,"version":"1","fee_rate":500.0,"fees_collected":"1000000","min_bet":"1000000","max_bet":"50000000000"}
+{"n":"old-GRES-accept","digest":"3SdxtqapuXaaLTG218KaKAco72RoyEsVynDtzH7YcSGy","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"3480452","nonRefundableStorageFee":"348"},"events":["game::GameResolved"],"ts":"1798497764303","cp":"1075"}
+{"type":"game::GameResolved","pj":{"acceptor":"B","creator":"A","fee":"1000000","game_id":"0x148dd78d57c06dc367a4b8cda232c8fec5c3691391d50510eecbf26c0f968d86","payout":"19000000","pot":"20000000","winner":"B"}}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && suic ptb --help
+Build, preview, and execute programmable transaction blocks. Depending on your shell, you might have
+to use quotes around arrays or other passed values. Use --help to see examples for how to use the
+core functionality of this command.
+
+Usage: sui client ptb [OPTIONS]
+
+Options:
+      --assign <NAME> <VALUE>
+          Assign a value to a variable name to use later in the PTB. 
+           If only a name is supplied, the result of the last transaction is bound to that name.
+           If a name and value are supplied, then the name is bound to that value. 
+          
+          Examples: 
+           --assign MYVAR 100 
+           --assign X [100,5000] 
+           --split-coins gas [1000, 5000, 75000] 
+           --assign new_coins # bound new_coins to the result of previous transaction
+
+      --dry-run
+          Perform a dry run of the PTB instead of executing it.
+
+      --dev-inspect
+          Perform a dev-inspect of the PTB instead of executing it.
+
+      --gas-coin <ID>
+          The object ID of the gas coin to use. If not specified, it will try to use the first gas
+          coin that it finds that has at least the requested gas-budget balance.
+
+      --gas-budget <MIST>
+          An optional gas budget for this PTB (in MIST). If gas budget is not provided, the tool
+          will first perform a dry run to estimate the gas cost, and then it will execute the
+          transaction. Please note that this incurs a small cost in performance due to the
+          additional dry run call.
+
+      --gas-price <MIST>
+          An optional gas price for this PTB (in MIST). If not specified, the reference gas price is
+          fetched from RPC.
+
+      --gas-sponsor <ADDRESS>
+          An optional gas sponsor for this PTB. If not specified, the sender is used as the gas
+          sponsor.
+
+      --make-move-vec <TYPE> <[VALUES]>
+          Given n-values of the same type, it constructs a vector. For non objects or an empty
+          vector, the type tag must be specified.
+          
+          Examples:
+           --make-move-vec <u64> []
+           --make-move-vec <u64> [1, 2, 3, 4]
+           --make-move-vec <std::option::Option<u64>> [none,none]
+           --make-move-vec <sui::coin::Coin<sui::sui::SUI>> [gas]
+
+      --merge-coins <INTO_COIN> <[COIN OBJECTS]>
+          Merge N coins into the provided coin.
+          
+          Examples:
+           --merge-coins @coin_object_id [@coin_obj_id1, @coin_obj_id2]
+
+      --move-call <PACKAGE::MODULE::FUNCTION> <TYPE_ARGS> <FUNCTION_ARGS>
+          Make a move call to a function.
+          
+          Examples:
+           --move-call std::option::is_none <u64> none
+           --assign a none
+           --move-call std::option::is_none <u64> a
+
+      --split-coins <COIN> <[AMOUNT]>
+          Split the coin into N coins as per the given array of amounts.
+          
+          Examples:
+           --split-coins gas [1000, 5000, 75000]
+           --assign new_coins # bounds the result of split-coins command to variable new_coins
+           --split-coins @coin_object_id [100]
+
+      --transfer-objects <[OBJECTS]> <TO>
+          Transfer objects to the specified address.
+          
+          Examples:
+           --transfer-objects [obj1, obj2, obj3] @address
+                      
+           --split-coins gas [1000, 5000, 75000]
+           --assign new_coins # bound new_coins to result of split-coins to use next
+           --transfer-objects [new_coins.0, new_coins.1, new_coins.2] @to_address
+
+      --publish <MOVE_PACKAGE_PATH>
+          Publish the Move package. It takes as input the folder where the package exists.
+          
+          Examples:
+           --move-call sui::tx_context::sender
+           --assign sender
+           --publish "."
+           --assign upgrade_cap
+           --transfer-objects "[upgrade_cap]" sender
+
+      --upgrade <MOVE_PACKAGE_PATH>
+          Upgrade the Move package. It takes as input the folder where the package exists.
+
+      --preview
+          Instead of executing the transaction, preview its PTB commands.
+
+      --tx-digest
+          Instead of executing the transaction, print its digest.
+
+      --sender <SENDER>
+          Set the sender to this address instead of the active address.
+
+      --serialize-unsigned-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the unsigned transaction
+          data using base64 encoding.
+
+      --serialize-signed-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the signed transaction
+          data using base64 encoding.
+
+      --summary
+          Show only a short summary (digest, execution status, gas cost). Do not use this flag when
+          you need all the transaction data and the execution effects.
+
+      --warn-shadows
+          Enable shadow warning when the same variable name is declared multiple times. Off by
+          default.
+
+      --json
+          Return command outputs in json format.
+
+  -h, --help
+          Print help (see a summary with '-h')
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && diff <(sed -E 's#^source = .*#SRC#' "$SMOKE_DIR/Pub.v1.toml") <(sed -E 's#^source = .*#SRC#' "$SMOKE_DIR/Pub.v1.repo.toml") && /usr/bin/grep -c '^source = { local = "<repo>/contracts" }' "$SMOKE_DIR/Pub.v1.repo.toml" && git -C <repo> status --short | wc -l && act_as "$ADMIN" && cd <repo>/contracts && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path "$SMOKE_DIR/Pub.v1.repo.toml" --dry-run && git -C <repo> status --short | wc -l
+1
+0
+Dry run ok. Gas estimado: 1146667363 MIST.
+Directorio temporal: <SMOKE_DIR>/tmp/battleship-upgrade-DAK09L (bórralo cuando termines)
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd "$SMOKE_DIR/tmp/battleship-upgrade-DAK09L" && ls && jq -c '.effects.status, .effects.gasUsed' dry-run-output.json && act_as "$ADMIN" && cd <repo>/contracts && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path "$SMOKE_DIR/Pub.v1.repo.toml" && git -C <repo> status --short | wc -l && node_ok=$("$NODE" --version) && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs check
+dry-run-output.json
+dry-run-stderr.txt
+meta.json
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+Upgrade registrado en <repo>/contracts/deployments/localnet.json:
+  packageVersion: 1 → 2
+  packageId: 0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b → 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd
+  upgrades[0]: version 2, packageId 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, txDigest G5iG8YF82eoMwh4uVPP7VZAjyz4c3Qe4eLSbFQMFyQsw
+  typeOrigins: 24 tipos, 11 definidos en un upgrade
+  sourceCommit: ebeefc126abc1ca4c82e01c2c459e79e92cf904e
+  suiCliVersion: 1.86.1-a303423c9359
+  frameworkRev: 2177079a531428cdd05fc726d1fe539ea82ca34c
+Directorio temporal con la salida cruda: <SMOKE_DIR>/tmp/battleship-upgrade-zSLupa (bórralo cuando termines)
+Siguiente (no lo ejecuta este script; README → Upgrade, pasos de registro y verificación):
+  git diff -- contracts/Published.toml   # solo published-at, version y toolchain-version; si no, STOP
+  node scripts/publish.mjs check
+  verificación independiente de typeOrigins por gRPC o GraphQL público (no con la CLI que la produjo)
+0
+2 despliegue(s) válidos y coherentes con Published.toml
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd "$SMOKE_DIR/tmp/battleship-upgrade-zSLupa" && ls && jq -c '.digest, .timestampMs, .effects.status, .effects.gasUsed, .transaction.data.gasData.price, .transaction.data.gasData.budget, (.transaction.data.gasData.payment | length), ([.objectChanges[] | select(.type=="published") | {packageId, version, modules}]), ([.transaction.data.transaction.transactions[] | keys[0]]), ([.transaction.data.transaction.transactions[] | select(.Upgrade) | .Upgrade[0] | length])' upgrade-output.json && jq -c '{version, modules: (.content.Package.module_map | keys), linkage: (.content.Package.linkage_table | length), origins: (.content.Package.type_origin_table | length)}' object-output.json 2>/dev/null; jq -c 'keys' object-output.json | cut -c1-200
+meta.json
+object-output.json
+object-stderr.txt
+upgrade-output.json
+upgrade-stderr.txt
+"G5iG8YF82eoMwh4uVPP7VZAjyz4c3Qe4eLSbFQMFyQsw"
+"1798497870215"
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"2621738","nonRefundableStorageFee":"262"}
+"1000"
+"1147667363"
+1
+[{"packageId":"0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd","version":"2","modules":["coinflip","duel","game","house"]}]
+["MoveCall","Upgrade","MoveCall"]
+[2]
+{"version":2,"modules":["coinflip","duel","game","house"],"linkage":2,"origins":24}
+["content","digest","objType","objectId","owner","prevTx","storageRebate","version"]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && idset PKG2 "$(jq -r .packageId <repo>/contracts/deployments/localnet.json)" && . "$SMOKE_DIR/ids.env" && cd "$SMOKE_DIR" && suic --json object "$UPCAP" > upcap.v2.json && jq -c '.content | {version, package, policy}' upcap.v2.json && test "$(jq -r .content.package upcap.v2.json)" = "$PKG2" && suic --json object "$HOUSE" > house.v2.json && jq -c '{objver: .version} + (.content | {version, fee_rate, fees_collected, min_bet, max_bet})' house.v2.json && cd probe && "$NODE" origins.mjs "$RPC_URL" "$PKG2" | jq -c 'sort_by(.module, .name)' > "$SMOKE_DIR/origins.grpc.json" && jq -c '[.typeOrigins[] | {module, name, definingId}] | sort_by(.module, .name)' <repo>/contracts/deployments/localnet.json > "$SMOKE_DIR/origins.json.json" && jq -c '[.content.Package.type_origin_table[] | {module: .module_name, name: .datatype_name, definingId: .package}] | sort_by(.module, .name)' "$SMOKE_DIR/tmp/battleship-upgrade-zSLupa/object-output.json" > "$SMOKE_DIR/origins.cli.json" && cmp "$SMOKE_DIR/origins.grpc.json" "$SMOKE_DIR/origins.json.json" && cmp "$SMOKE_DIR/origins.grpc.json" "$SMOKE_DIR/origins.cli.json" && jq -c 'length, (group_by(.definingId) | map(length))' "$SMOKE_DIR/origins.grpc.json" && jq -r --arg p "$PKG2" '[.[] | .definingId] | map(select(. == $p)) | length' "$SMOKE_DIR/origins.grpc.json" && cd <repo> && git status --short | wc -l && git status --short --untracked-files=all | wc -l && cmp contracts/Move.lock <scratchpad>/Move.lock.antes && cmp contracts/Published.toml <scratchpad>/Published.toml.antes && cmp contracts/deployments/testnet.json <scratchpad>/testnet.json.antes && git diff --exit-code -- contracts/Move.lock contracts/Published.toml contracts/deployments/testnet.json contracts/sources contracts/tests && ls contracts/deployments && jq -c '{schemaVersion, chainId, packageVersion, upgrades: (.upgrades | map({version, txDigest})), sourceCommit, suiCliVersion, frameworkRev, tOrigins: (.typeOrigins | length)}' contracts/deployments/localnet.json
+{"version":"2","package":"0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd","policy":0.0}
+{"objver":445,"version":"1","fee_rate":500.0,"fees_collected":"1000000","min_bet":"1000000","max_bet":"50000000000"}
+24
+[13,11]
+11
+0
+0
+localnet.json
+testnet.json
+{"schemaVersion":1,"chainId":"bfb80972","packageVersion":2,"upgrades":[{"version":2,"txDigest":"G5iG8YF82eoMwh4uVPP7VZAjyz4c3Qe4eLSbFQMFyQsw"}],"sourceCommit":"ebeefc126abc1ca4c82e01c2c459e79e92cf904e","suiCliVersion":"1.86.1-a303423c9359","frameworkRev":"2177079a531428cdd05fc726d1fe539ea82ca34c","tOrigins":24}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && txr post-GO1-accept "$B" "$GASB" - --split-coins gas '[10000000]' --assign s --move-call "$PKG::game::accept_game" "@$GO1" "@$HOUSE" s.0 @0x8 && txs post-GO1-accept && evs post-GO1-accept && txr post-GO2-accept "$B" "$GASB" - --split-coins gas '[10000000]' --assign s --move-call "$PKG2::game::accept_game" "@$GO2" "@$HOUSE" s.0 @0x8 && txs post-GO2-accept && evs post-GO2-accept && txr post-GO3-cancel "$A" "$GASA" - --move-call "$PKG2::game::cancel_game" "@$GO3" && txs post-GO3-cancel && evs post-GO3-cancel; for t in post-GO1-accept post-GO2-accept post-GO3-cancel; do jq -c --arg t $t '{tx: $t, packages_called: [.transaction.data.transaction.transactions[] | select(.MoveCall) | .MoveCall.package]}' "$SMOKE_DIR/tx/$t.json"; done; for n in GO1 GO2 GO3 GINV; do oldstate "${!n}" | jq -c --arg n $n '{game: $n, state: .state["@variant"], stake}'; done; suic --json object "$HOUSE" | jq -c '{objver: .version, fee_rate: .content.fee_rate, fees_collected: .content.fees_collected}'
+{"n":"post-GO1-accept","digest":"4HxdhgeJTvp4dRNrVtogih8NvKTeGnUXaT1WTAmNhYid","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"events":["game::GameResolved"],"ts":"1798497916474","cp":"1775"}
+{"type":"game::GameResolved","pj":{"acceptor":"B","creator":"A","fee":"1000000","game_id":"0x6dd2d2e95f94a1e2b37982e233fa7975f26ef9a4941b763861a4fd2751d2ad1a","payout":"19000000","pot":"20000000","winner":"A"}}
+{"n":"post-GO2-accept","digest":"8zhdwRKJoZ6Q3rDkeBZSyLMiPnoeckemArKSJUA4qJqQ","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"events":["game::GameResolved"],"ts":"1798497922276","cp":"1802"}
+{"type":"game::GameResolved","pj":{"acceptor":"B","creator":"A","fee":"1000000","game_id":"0x263987651f12b666bbd7d6c76a8d924c85afff17a79b014f2f4aed5884b5a0f4","payout":"19000000","pot":"20000000","winner":"B"}}
+{"n":"post-GO3-cancel","digest":"Hy3jF1iQbVzyhMLtkFm48eWdsqKqrtaHTznBMDR6NZFy","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"events":["game::GameCancelled"],"ts":"1798497928079","cp":"1829"}
+{"type":"game::GameCancelled","pj":{"cancelled_by":"A","creator":"A","game_id":"0x3f5f0d746a701cc1b9bbd8732596be375467de040814d9279369f1defd1a89ac","refund":"10000000"}}
+{"tx":"post-GO1-accept","packages_called":["0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b"]}
+{"tx":"post-GO2-accept","packages_called":["0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd"]}
+{"tx":"post-GO3-cancel","packages_called":["0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd"]}
+{"game":"GO1","state":"Resolved","stake":"0"}
+{"game":"GO2","state":"Resolved","stake":"0"}
+{"game":"GO3","state":"Cancelled","stake":"0"}
+{"game":"GINV","state":"Pending","stake":"10000000"}
+{"objver":740,"fee_rate":500.0,"fees_collected":"3000000"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && act_as "$B" && suic --json gas | jq -c '[.gasCoins[] | keys], (.gasCoins | length), [.gasCoins[] | .mistBalance]' | cut -c1-300
+[["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId","mistBalance","suiBalance"],["gasCoinId"
+18
+[30000000000000000,30000000000000000,30000000000000000,30000000000000000,29999999693093142,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000,19000000]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.3.sh"
+{"n":"cf-DINV2-create","digest":"7eFQNAdwZyFyVqoX7kraL6B93458NFUYnPUSELsRNowH","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3640400","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498920443","cp":"6349"}
+{"n":"cf-DINV2-accept","digest":"4v83WrfDGQSDSuRQPcFi1wyom3syTj4DbRhtpfQb8vAz","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"6642400","storageRebate":"5167483","nonRefundableStorageFee":"517"},"events":["duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498927604","cp":"6382"}
+{"type":"duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"0","duel_id":"0x69d77df5c085fc076921311e7877d9996765cc89a5dc814edaef101cffcff112","to_move":0.0,"turn_ms":"0"}}
+{"type":"duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","creator":"A","duel_id":"0x69d77df5c085fc076921311e7877d9996765cc89a5dc814edaef101cffcff112","fee":"1000000","payout":"19000000","pot":"20000000","winner":"B"}}
+{"n":"cf-DATK-create","digest":"9m47Aj2nUcL3nFcR3jGod7QDsBCECJgDoy9oTAba7dUP","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498935052","cp":"6416"}
+{"duel":"DATK","state":{"@variant":"Pending"},"stake":"10000000"}
+{"moneda":"GASB","saldo_antes":"29999999680618225"}
+{"atacante_dry_run_exit":1}
+{"atacante_enviado_exit":1}
+{"saldo_antes":"29999999680618225","saldo_despues":"29999999680618225","sin_cobro":true}
+{"duel":"DATK","state":{"@variant":"Pending"},"stake":"10000000","ver":2623}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.3b.sh"
+{"control_exit":0}
+{"n":"cf-DATK-control","digest":"H4JfhJnkbFSgVYMKauUDbGHqEJXg4QzJkb5Gfi34i3U6","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"7387200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"events":["duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498976944","cp":"6603"}
+{"type":"duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"0","duel_id":"0x3a332a3251335b8d4f0c0a2b9135c9e51edb9b6769cea0cbd53ec5beb7a2787a","to_move":0.0,"turn_ms":"0"}}
+{"type":"duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","creator":"A","duel_id":"0x3a332a3251335b8d4f0c0a2b9135c9e51edb9b6769cea0cbd53ec5beb7a2787a","fee":"1000000","payout":"19000000","pot":"20000000","winner":"A"}}
+{"comandos":["SplitCoins","MoveCall","TransferObjects"],"budget":"5450794"}
+{"saldo_antes":"29999999680618225","saldo_despues":"29999999666155333","diferencia":-14462892}
+{"duel":"DATK","state":{"@variant":"Resolved","acceptor":"B","winner":"A"},"stake":"0"}
+╭──────────────────────────────────────────────────────╮
+│ PTB Execution Summary                                │
+├──────────────────────────────────────────────────────┤
+│ Digest: H4JfhJnkbFSgVYMKauUDbGHqEJXg4QzJkb5Gfi34i3U6 │
+│ Status: success                                      │
+│ Gas Cost Summary:                                    │
+│    Storage Cost: 7387200                             │
+│    Computation Cost: 1000000                         │
+│    Storage Rebate: 4924308                           │
+│    Non-refundable Storage Fee: 492                   │
+╰──────────────────────────────────────────────────────╯
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd "$SMOKE_DIR/probe" && "$NODE" pv.mjs "$RPC_URL" && "$NODE" literals.mjs "$RPC_URL" <repo>/contracts/deployments/localnet.json
+{"chainId":"bfb80972","epoch":"0","checkpointHeight":"6713","server":"sui-node/unknown","protocolVersion":"147"}
+{
+ "results": [
+  {
+   "case": "1 literal (DuelCreated<Coinflip>)",
+   "literals": 1,
+   "ok": true,
+   "frames": 27,
+   "events": 26
+  },
+  {
+   "case": "10 literales",
+   "literals": 10,
+   "ok": true,
+   "frames": 50,
+   "events": 50
+  },
+  {
+   "case": "11 literales",
+   "literals": 11,
+   "ok": false,
+   "code": "INVALID_ARGUMENT",
+   "message": "filter contains 11 literals; at most 10 are allowed"
+  },
+  {
+   "case": "prefijo sin parametros de tipo",
+   "literals": 1,
+   "ok": true,
+   "frames": 27,
+   "events": 26
+  }
+ ],
+ "protocolVersion": "147",
+ "checkpointHeight": "6717"
+}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && cd "$SMOKE_DIR/tx" && for f in atk-dry.out.txt atk-dry.err.txt atk-sent.out.txt atk-sent.err.txt cf-DACC1-cfail.sum.txt cf-DACC1-cfail.err.txt cf-DOPEN-bfail.sum.txt cf-DOPEN-bfail.err.txt cf-DA5-lo.sum.txt cf-DA5-lo.err.txt cf-DA20-lo.sum.txt cf-DA20-lo.err.txt at1.sum.txt at1.err.txt at3.err.txt; do jq -nc --arg f $f '{archivo: $f}'; sed -e "s/$ADMIN/ADMIN/g" -e "s/$A/A/g" -e "s/$B/B/g" -e "s/$C/C/g" $f; done
+{"archivo":"atk-dry.out.txt"}
+Dry run failed
+
+Caused by:
+    code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins"
+{"archivo":"atk-dry.err.txt"}
+{"archivo":"atk-sent.out.txt"}
+code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins", source: RpcError(Status { code: InvalidArgument, message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins", details: b"\x08\x03\x12|Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins", metadata: MetadataMap { headers: {"content-type": "application/grpc", "date": "Mon, 28 Dec 2026 23:02:30 GMT", "server-timing": "finish_request;dur=1", "access-control-expose-headers": "*", "x-sui-chain-id": "DuPdjuDqtFFNTxh2kBBW3HJKdNk25wVtoFGMr26mQLEF", "x-sui-chain": "unknown", "x-sui-epoch": "0", "x-sui-checkpoint-height": "6480", "x-sui-timestamp-ms": "1798498949735", "x-sui-timestamp": "2026-12-28T23:02:29.735Z", "x-sui-lowest-available-checkpoint": "0", "x-sui-lowest-available-checkpoint-objects": "0", "server": "sui-node/unknown", "vary": "origin, access-control-request-method, access-control-request-headers", "access-control-allow-origin": "*"} }, source: None })
+
+Caused by:
+    0: RPC error: code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins"
+    1: code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Commands following a command with Random can only be TransferObjects or MergeCoins"
+{"archivo":"atk-sent.err.txt"}
+{"archivo":"cf-DACC1-cfail.sum.txt"}
+Error executing transaction '2f3yybHVRhVR4vySQ8f6B1hGHrqTAdQYigVPVZ5A7ppP': 2nd command aborted within function '0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::assert_acceptable' at instruction 78 with code 4
+{"archivo":"cf-DACC1-cfail.err.txt"}
+{"archivo":"cf-DOPEN-bfail.sum.txt"}
+Error executing transaction 'B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1': 1st command aborted within function '0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::cancel' at instruction 16 with code 3
+{"archivo":"cf-DOPEN-bfail.err.txt"}
+{"archivo":"cf-DA5-lo.sum.txt"}
+Error executing transaction 'CHBm5gVM6UxRDhD8tKfkWNyoPYsVA2PjAFoNybsAfPus': InsufficientGas
+{"archivo":"cf-DA5-lo.err.txt"}
+{"archivo":"cf-DA20-lo.sum.txt"}
+Error executing transaction 'Duf7VG67zhLN6MDJLfj7agYqLV5MFXptmo9tdiQvgFs1': InsufficientGas
+{"archivo":"cf-DA20-lo.err.txt"}
+{"archivo":"at1.sum.txt"}
+Error executing transaction 'FfVQD7dX96kSvdoiJ8YfuY6bEXXDdG87A5jKRD5N7jKF': CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1
+{"archivo":"at1.err.txt"}
+{"archivo":"at3.err.txt"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4a.sh"
+{"n":"cf-DCANCEL-create","digest":"3CU46FHMaRY8HWTW2TwC2FdtBE6DMqF4dciq4ZKEDWe2","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498013174","cp":"2205"}
+{"n":"cf-DCANCEL-cancel","digest":"6iFZ4wxspiQ8tQnqKapof3qJiaf77griLTjREoTadEww","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"4385200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"events":["duel::DuelCancelled<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498019575","cp":"2235"}
+{"type":"duel::DuelCancelled<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"cancelled_by":"A","creator":"A","duel_id":"0x8a11f855fa2d7e33064e29e88cedabbb184325c75d74c6dade55fb1d4fabd230","refund":"10000000"}}
+{"n":"cf-DREJ-create","digest":"31PfutBzy4pnT3hE6B5HaQP2xwF5XohqfoQmbgJXSvqQ","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3640400","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498027191","cp":"2270"}
+{"n":"cf-DREJ-reject","digest":"J4degjZFeKSDM4Jtjs7vq6uFXvcUQBNg6uZA4R1gNfFb","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"4628400","storageRebate":"3640036","nonRefundableStorageFee":"364"},"events":["duel::DuelCancelled<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498038684","cp":"2309"}
+{"type":"duel::DuelCancelled<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"cancelled_by":"B","creator":"A","duel_id":"0xb83a42ad27a1fe41e6b00916c5fe0568b2ca7b3c9024dcbcae4842989ecc9892","refund":"10000000"}}
+{"n":"cf-DACC1-create","digest":"3HMbAM8nuqAUtsxjqRVz6L25SFgQFGxB7eoXjv86xmH7","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498057042","cp":"2364"}
+{"n":"cf-DACC1-accept","digest":"E5PeiCGDBhpbAEj1d3rodHmxX64SiVVJNA8XAnHYAaoA","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"events":["duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498069048","cp":"2408"}
+{"type":"duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"0","duel_id":"0x6dd35392d7b66b50fd95f922c62347636b65e04f1bcd283140e89f15fee5e768","to_move":0.0,"turn_ms":"0"}}
+{"type":"duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","creator":"A","duel_id":"0x6dd35392d7b66b50fd95f922c62347636b65e04f1bcd283140e89f15fee5e768","fee":"1000000","payout":"19000000","pot":"20000000","winner":"B"}}
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DACC1-cfail.json: No such file or directory
+{"n":"cf-DOPEN-create","digest":"EuLSE8BMgySmJ2vg4QCtBU3jesQyqG4tgNKTrNkTYCJb","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498081353","cp":"2463"}
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DOPEN-bfail.json: No such file or directory
+{"n":"cf-DINV-create","digest":"2jgc3725RdpBy4jp6qwX9s21uLysxpoXQeX8iAJrNp3L","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3640400","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798498091941","cp":"2511"}
+{"duel":"DCANCEL","state":{"@variant":"Cancelled"},"stake":"0","bet":"10000000","fee_rate":500.0,"control":null,"ver":742}
+{"duel":"DREJ","state":{"@variant":"Cancelled"},"stake":"0","bet":"10000000","fee_rate":500.0,"control":null,"ver":744}
+{"duel":"DACC1","state":{"@variant":"Resolved","acceptor":"B","winner":"B"},"stake":"0","bet":"10000000","fee_rate":500.0,"control":null,"ver":1029}
+{"duel":"DOPEN","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"control":null,"ver":1031}
+{"duel":"DINV","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"control":null,"ver":1031}
+{"objver":1029,"fee_rate":500.0,"fees_collected":"4000000"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && cd "$SMOKE_DIR/tx" && cat cf-DACC1-cfail.sum.txt cf-DOPEN-bfail.sum.txt && act_as "$C" && suic --json tx-block 2f3yybHVRhVR4vySQ8f6B1hGHrqTAdQYigVPVZ5A7ppP > cf-DACC1-cfail.json && act_as "$B" && suic --json tx-block B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1 > cf-DOPEN-bfail.json && txs cf-DACC1-cfail && txs cf-DOPEN-bfail && jq -c '{budget: .transaction.data.gasData.budget, payment: (.transaction.data.gasData.payment | length), cmds: [.transaction.data.transaction.transactions[] | keys[0]], events: (.events | length)}' cf-DACC1-cfail.json cf-DOPEN-bfail.json && for n in DACC1 DOPEN; do suic --json object "${!n}" | jq -c --arg n $n '{duel: $n, prevTx}'; done
+Error executing transaction '2f3yybHVRhVR4vySQ8f6B1hGHrqTAdQYigVPVZ5A7ppP': 2nd command aborted within function '0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::assert_acceptable' at instruction 78 with code 4
+Error executing transaction 'B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1': 1st command aborted within function '0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::cancel' at instruction 16 with code 3
+{"n":"cf-DACC1-cfail","digest":"2f3yybHVRhVR4vySQ8f6B1hGHrqTAdQYigVPVZ5A7ppP","status":{"status":"failure","error":"MoveAbort(MoveLocation { module: ModuleId { address: dbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, name: Identifier(\"duel\") }, function: 13, instruction: 78, function_name: Some(\"assert_acceptable\") }, 4) in command 1"},"gas":{"computationCost":"1000000","storageCost":"5411200","storageRebate":"4422758","nonRefundableStorageFee":"442"},"events":[],"ts":"1798498076955","cp":"2443"}
+{"n":"cf-DOPEN-bfail","digest":"B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1","status":{"status":"failure","error":"MoveAbort(MoveLocation { module: ModuleId { address: dbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, name: Identifier(\"duel\") }, function: 1, instruction: 16, function_name: Some(\"cancel\") }, 3) in command 0"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"events":[],"ts":"1798498087839","cp":"2492"}
+{"budget":"50000000","payment":1,"cmds":["SplitCoins","MoveCall"],"events":0}
+{"budget":"50000000","payment":1,"cmds":["MoveCall"],"events":0}
+{"duel":"DACC1","prevTx":"2f3yybHVRhVR4vySQ8f6B1hGHrqTAdQYigVPVZ5A7ppP"}
+{"duel":"DOPEN","prevTx":"B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4b.sh"
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA2-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA2-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA3-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA3-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA4-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA4-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA5-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA5-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA6-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA6-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA7-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA7-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA8-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA8-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA9-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA9-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA10-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA10-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA11-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA11-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA12-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA12-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA13-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA13-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA14-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA14-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA15-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA15-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA16-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA16-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA17-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA17-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA18-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA18-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA19-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA19-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA20-create.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA20-accept.json: No such file or directory
+{"bolsaA":{"transacciones":20,"ganadas_por_el_creador":0,"ganadas_por_el_aceptante":1}}
+{"n":"cf-DACC1-accept","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}}
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA2-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA3-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA4-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA5-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA6-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA7-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA8-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA9-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA10-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA11-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA12-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA13-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA14-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA15-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA16-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA17-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA18-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA19-accept.json: No such file or directory
+jq: error: Could not open file <SMOKE_DIR>/tx/cf-DA20-accept.json: No such file or directory
+{"neto_bolsa_A":2474892,"neto_menos_1":2474891}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && cd "$SMOKE_DIR/tx" && for n in $(seq 2 20); do for k in create accept; do f=cf-DA$n-$k; d=$(/usr/bin/grep -ohE 'Digest:[[:space:]]+[A-Za-z0-9]+' $f.sum.txt | head -n1 | sed -E 's/^.*[ ]//'); test -n "$d" && suic --json tx-block "$d" > $f.json || jq -nc --arg f $f '{sin_digest: $f}'; done; done; ls cf-DA*.json | wc -l; for n in $(seq 2 20); do jq -c --arg n $n '{n: ("DA" + $n), accept_status: .effects.status.status, gas: .effects.gasUsed, events: [(.events // [])[] | .type | sub("^0x[0-9a-f]{64}::"; "") | sub("<.*"; "")], winner: ([.events[]? | select(.type | test("DuelResolved")) | .parsedJson | if .winner == .creator then "creator" else "acceptor" end] | first)}' cf-DA$n-accept.json; done
+{"sin_digest":"cf-DA2-accept"}
+{"sin_digest":"cf-DA3-accept"}
+{"sin_digest":"cf-DA4-accept"}
+{"sin_digest":"cf-DA5-accept"}
+{"sin_digest":"cf-DA6-accept"}
+{"sin_digest":"cf-DA7-accept"}
+{"sin_digest":"cf-DA8-accept"}
+{"sin_digest":"cf-DA9-accept"}
+{"sin_digest":"cf-DA10-accept"}
+{"sin_digest":"cf-DA11-accept"}
+{"sin_digest":"cf-DA12-accept"}
+{"sin_digest":"cf-DA13-accept"}
+{"sin_digest":"cf-DA14-accept"}
+{"sin_digest":"cf-DA15-accept"}
+{"sin_digest":"cf-DA16-accept"}
+{"sin_digest":"cf-DA17-accept"}
+{"sin_digest":"cf-DA18-accept"}
+{"sin_digest":"cf-DA19-accept"}
+{"sin_digest":"cf-DA20-accept"}
+22
+jq: error: Could not open file cf-DA2-accept.json: No such file or directory
+jq: error: Could not open file cf-DA3-accept.json: No such file or directory
+jq: error: Could not open file cf-DA4-accept.json: No such file or directory
+jq: error: Could not open file cf-DA5-accept.json: No such file or directory
+jq: error: Could not open file cf-DA6-accept.json: No such file or directory
+jq: error: Could not open file cf-DA7-accept.json: No such file or directory
+jq: error: Could not open file cf-DA8-accept.json: No such file or directory
+jq: error: Could not open file cf-DA9-accept.json: No such file or directory
+jq: error: Could not open file cf-DA10-accept.json: No such file or directory
+jq: error: Could not open file cf-DA11-accept.json: No such file or directory
+jq: error: Could not open file cf-DA12-accept.json: No such file or directory
+jq: error: Could not open file cf-DA13-accept.json: No such file or directory
+jq: error: Could not open file cf-DA14-accept.json: No such file or directory
+jq: error: Could not open file cf-DA15-accept.json: No such file or directory
+jq: error: Could not open file cf-DA16-accept.json: No such file or directory
+jq: error: Could not open file cf-DA17-accept.json: No such file or directory
+jq: error: Could not open file cf-DA18-accept.json: No such file or directory
+jq: error: Could not open file cf-DA19-accept.json: No such file or directory
+jq: error: Could not open file cf-DA20-accept.json: No such file or directory
+exit=2
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && for n in $(seq 2 20); do idset DA$n "$(cre cf-DA$n-create '::duel::Duel<')"; done; . "$SMOKE_DIR/ids.env" && /usr/bin/grep -c '^export DA[0-9]*=0x' "$SMOKE_DIR/ids.env"; for n in $(seq 2 20); do nm=DA$n; suic --json object "${!nm}" | jq -c --arg n $nm '{duel: $n, state: .content.state["@variant"], stake: .content.stake}'; done | sort | uniq -c | sort -rn | head; for n in 2 3 20; do jq -c --arg n $n '{n: ("DA" + $n), status: .effects.status.status, gas: .effects.gasUsed}' "$SMOKE_DIR/tx/cf-DA$n-create.json"; done; for n in 2 20; do head -c 400 "$SMOKE_DIR/tx/cf-DA$n-accept.sum.txt"; head -c 400 "$SMOKE_DIR/tx/cf-DA$n-accept.err.txt"; done
+19
+      1 {"duel":"DA9","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA8","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA7","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA6","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA5","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA4","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA3","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA20","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA2","state":"Pending","stake":"10000000"}
+      1 {"duel":"DA19","state":"Pending","stake":"10000000"}
+{"n":"DA2","status":"success","gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"}}
+{"n":"DA3","status":"success","gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"}}
+{"n":"DA20","status":"success","gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"}}
+Could not build PTB due to previous error
+Encountered error when parsing PTB:
+  × Error when processing PTB
+   ╭─[3:168]
+ 2 │ --assign s
+ 3 │ --move-call 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::accept @ @0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985 s.0 @0x8
+   ·                                                                                                              Could not build PTB due to previous error
+Encountered error when parsing PTB:
+  × Error when processing PTB
+   ╭─[3:168]
+ 2 │ --assign s
+ 3 │ --move-call 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::accept @ @0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985 s.0 @0x8
+   ·                                                                                                              exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4d.sh"
+{"n":"cf-DA2-accept","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"winner":"creator"}
+{"n":"cf-DA3-accept","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"winner":"acceptor"}
+{"n":"cf-DA4-accept","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"winner":"creator"}
+{"bolsaA":{"transacciones":4,"ganadas_por_el_creador":2,"ganadas_por_el_aceptante":2},"duelos_sobrantes_para_la_bolsa_B":["DA5","DA6","DA7","DA8","DA9","DA10","DA11","DA12","DA13","DA14","DA15","DA16","DA17","DA18","DA19","DA20"]}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4e.sh"
+{"neto_bolsa_A":2474892,"neto_menos_1":2474891}
+{"duelo":"DA5","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA6","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA7","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA8","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA9","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA10","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA11","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA12","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA13","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA14","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA15","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA16","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA17","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA18","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"creator"}
+{"duelo":"DA19","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"duelo":"DA20","lo":{"budget":"2474891","status":"failure","error":"InsufficientGas","gas":{"computationCost":"1000000","storageCost":"4924800","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"hi":{"budget":"2474892","status":"success","gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"}},"winner":"acceptor"}
+{"bolsaB":{"partidas":16,"ganadas_por_el_creador":7,"ganadas_por_el_aceptante":9}}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4f.sh"
+{"n":"h-fee300","digest":"3s7j4DoNDanTKrFrCGqPj5TR5KuxvGLbHg646avJHNgn","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3807600","storageRebate":"3807219","nonRefundableStorageFee":"381"},"events":["house::FeeRateUpdated"],"ts":"1798499037124","cp":"6838"}
+{"objver":2717,"fee_rate":300.0,"fees_collected":"25000000"}
+{"n":"cf-D300-create","digest":"8tkL6Lq2csBRMD6YPwhdomuvK5vB2s7KSBMKpeS95vJs","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798499053583","cp":"6898"}
+{"n":"h-fee500","digest":"7K8xF1Gg3JQUherhrD2Piv2Qsd4ba3eYMCxkeWZS656F","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3807600","storageRebate":"3807219","nonRefundableStorageFee":"381"},"events":["house::FeeRateUpdated"],"ts":"1798499065024","cp":"6942"}
+{"objver":2718,"fee_rate":500.0,"fees_collected":"25000000"}
+{"duel":"D300","state":{"@variant":"Pending"},"bet":"10000000","fee_rate_copiado":300.0}
+{"n":"cf-D300-accept","digest":"EdbZcKSCmQZSn32CAucvZhLFG5ihXoAgbpcjyyBhse1M","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"events":["duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>"],"ts":"1798499083396","cp":"7015"}
+{"type":"duel::DuelActivated<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"0","duel_id":"0x2d8919e4f505f9b60f48a231a3e81fbd37e977a0990eac2bc9555135c041ebd9","to_move":0.0,"turn_ms":"0"}}
+{"type":"duel::DuelResolved<0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::coinflip::Coinflip>","pj":{"acceptor":"B","creator":"A","duel_id":"0x2d8919e4f505f9b60f48a231a3e81fbd37e977a0990eac2bc9555135c041ebd9","fee":"600000","payout":"19400000","pot":"20000000","winner":"B"}}
+{"objver":2918,"fee_rate":500.0,"fees_collected":"25600000"}
+{"duel":"D300","state":{"@variant":"Resolved","acceptor":"B","winner":"B"},"stake":"0"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4g.sh"
+{"tabla":"duel-tx de HEAD (cada tipo del 3.4 contra su entrada .executed; legacy* son partidas viejas del paquete original / el upgrade)"}
+{"tipo":"createOpen","tx":"cf-DCANCEL-create","nuevo":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"head":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"createInvite","tx":"cf-DREJ-create","nuevo":{"computationCost":"1000000","storageCost":"3640400","storageRebate":"987901","nonRefundableStorageFee":"99"},"head":{"computationCost":"1000000","storageCost":"3640400","storageRebate":"987901","nonRefundableStorageFee":"99"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"cancel","tx":"cf-DCANCEL-cancel","nuevo":{"computationCost":"1000000","storageCost":"4385200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"head":{"computationCost":"1000000","storageCost":"4385200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"reject","tx":"cf-DREJ-reject","nuevo":{"computationCost":"1000000","storageCost":"4628400","storageRebate":"3640036","nonRefundableStorageFee":"364"},"head":{"computationCost":"1000000","storageCost":"4628400","storageRebate":"3640036","nonRefundableStorageFee":"364"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"cancelNotCreatorExecuted","tx":"cf-DOPEN-bfail","nuevo":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"head":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"3396860","nonRefundableStorageFee":"340"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"acceptCreatorWins","tx":"cf-DA2-accept","nuevo":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"head":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"acceptAcceptorWins","tx":"cf-DACC1-accept","nuevo":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"head":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"4924308","nonRefundableStorageFee":"492"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"acceptInvite","tx":"cf-DINV2-accept","nuevo":{"computationCost":"1000000","storageCost":"6642400","storageRebate":"5167483","nonRefundableStorageFee":"517"},"head":{"computationCost":"1000000","storageCost":"6642400","storageRebate":"5167483","nonRefundableStorageFee":"517"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"acceptNotPendingExecuted","tx":"cf-DACC1-cfail","nuevo":{"computationCost":"1000000","storageCost":"5411200","storageRebate":"4422758","nonRefundableStorageFee":"442"},"head":{"computationCost":"1000000","storageCost":"5411200","storageRebate":"4422758","nonRefundableStorageFee":"442"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"legacyAcceptViaOriginalPackage","tx":"post-GO1-accept","nuevo":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"head":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"legacyAcceptViaUpgradedPackage","tx":"post-GO2-accept","nuevo":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"head":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"legacyCancelViaUpgradedPackage","tx":"post-GO3-cancel","nuevo":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"head":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tabla":"game-tx y house-admin de HEAD contra las transacciones de 3.1/3.2 (partidas viejas; sin transacciones nuevas)"}
+{"fixture":"game-tx.antes.json","tipo":"createOpen","tx":"old-GO1","nuevo":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"0","nonRefundableStorageFee":"0"},"head":{"computationCost":"1000000","storageCost":"2941200","storageRebate":"0","nonRefundableStorageFee":"0"},"igual_computo_y_storage":true,"rebate_nuevo":"0","rebate_head":"0"}
+{"fixture":"game-tx.antes.json","tipo":"createInvite","tx":"old-GINV","nuevo":{"computationCost":"1000000","storageCost":"3184400","storageRebate":"987901","nonRefundableStorageFee":"99"},"head":{"computationCost":"1000000","storageCost":"3184400","storageRebate":"987901","nonRefundableStorageFee":"99"},"igual_computo_y_storage":true,"rebate_nuevo":"987901","rebate_head":"987901"}
+{"fixture":"game-tx.antes.json","tipo":"cancel","tx":"old-GCAN-cancel","nuevo":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"head":{"computationCost":"1000000","storageCost":"3929200","storageRebate":"2940906","nonRefundableStorageFee":"294"},"igual_computo_y_storage":true,"rebate_nuevo":"2940906","rebate_head":"2940906"}
+{"fixture":"game-tx.antes.json","tipo":"acceptAcceptorWins","tx":"old-GRES-accept","nuevo":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"3480452","nonRefundableStorageFee":"348"},"head":{"computationCost":"1000000","storageCost":"5943200","storageRebate":"4468353","nonRefundableStorageFee":"447"},"igual_computo_y_storage":true,"rebate_nuevo":"3480452","rebate_head":"4468353"}
+{"fixture":"house-admin.antes.json","tipo":"updateFeeRate","tx":"feerate","nuevo":{"computationCost":"1000000","storageCost":"3807600","storageRebate":"3807219","nonRefundableStorageFee":"381"},"head":{"computationCost":"1000000","storageCost":"3807600","storageRebate":"3807219","nonRefundableStorageFee":"381"},"igual_computo_y_storage":true,"rebate_nuevo":"3807219","rebate_head":"3807219"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.4h.sh"
+{
+  "resolved_total": 26,
+  "por_tipo": {
+    "duel::DuelResolved": 23,
+    "game::GameResolved": 3
+  },
+  "pot_igual_payout_mas_fee": 26,
+  "fallan": 0,
+  "suma_fee": 25600000
+}
+{
+  "duel::DuelActivated": 23,
+  "duel::DuelCancelled": 2,
+  "duel::DuelCreated": 27,
+  "duel::DuelResolved": 23,
+  "game::GameCancelled": 2,
+  "game::GameCreated": 6,
+  "game::GameResolved": 3,
+  "house::FeeRateUpdated": 3
+}
+{"objver":2918,"version":"1","fee_rate":500.0,"fees_collected":"25600000"}
+{"tx":"cf-DCANCEL-create","bruto":4397200,"neto":3409299,"reserva":10000000,"bruto_menor_que_reserva":true}
+{"tx":"cf-DREJ-create","bruto":4640400,"neto":3652499,"reserva":10000000,"bruto_menor_que_reserva":true}
+{"tx":"cf-DACC1-accept","bruto":7399200,"neto":2474892,"reserva":10000000,"bruto_menor_que_reserva":true}
+{"tx":"cf-DINV2-accept","bruto":7642400,"neto":2474917,"reserva":10000000,"bruto_menor_que_reserva":true}
+{"tx":"cf-DATK-control","bruto":8387200,"neto":3462892,"reserva":10000000,"bruto_menor_que_reserva":true}
+7:<repo>/app/src/sui/acceptGame.ts:13:export const ACCEPT_GAS_RESERVE_MIST = 10_000_000n;
+11:<repo>/app/src/sui/createGame.test.ts:62:    const exact = 1_000_000n + CREATE_GAS_RESERVE_MIST;
+12:<repo>/app/src/sui/createGame.ts:8:export const CREATE_GAS_RESERVE_MIST = 10_000_000n;
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3.9.sh"
+{
+  "con_comision_total": 28,
+  "por_tipo": {
+    "duel::DuelResolved": 24,
+    "duel::DuelTimedOut": 1,
+    "game::GameResolved": 3
+  },
+  "pot_igual_payout_mas_fee": 28,
+  "fallan": 0,
+  "suma_fee": 27600000
+}
+{
+  "duel::DuelActivated": 26,
+  "duel::DuelCancelled": 3,
+  "duel::DuelCreated": 31,
+  "duel::DuelExpired": 1,
+  "duel::DuelResolved": 24,
+  "duel::DuelTimedOut": 1,
+  "game::GameCancelled": 2,
+  "game::GameCreated": 6,
+  "game::GameResolved": 3,
+  "house::FeeRateUpdated": 3
+}
+{"objver":2929,"version":"1","fee_rate":500.0,"fees_collected":"27600000"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && . "$SMOKE_DIR/steps-3.5.sh"
+0
+nodo http://127.0.0.1:19000, chain id bfb80972 = despliegue
+typeOrigins: 24 tipos, deployment = cadena
+eventos: 27 DuelCreated, 23 DuelActivated, 2 DuelCancelled, 23 DuelResolved
+escrito contracts/fixtures/duel-reads.localnet.json (3 + 10 frames crudos)
+nodo http://127.0.0.1:19000, chain id bfb80972 = despliegue
+typeOrigins: 24 tipos, deployment = cadena
+eventos: 27 DuelCreated, 23 DuelActivated, 2 DuelCancelled, 23 DuelResolved
+escrito contracts/fixtures/duel-reads.localnet.json (3 + 10 frames crudos)
+{"fixture":"reads","cmp_sin_capturedAt":"iguales"}
+{"fixture":"reads","corrida1":{"suiCliVersion":"1.86.1-a303423c9359","sdkVersion":"2.37.0","capturedAt":"2026-12-28T23:06:44.949Z"}}
+{"fixture":"reads","corrida2":{"suiCliVersion":"1.86.1-a303423c9359","sdkVersion":"2.37.0","capturedAt":"2026-12-28T23:06:45.524Z"}}
+nodo http://127.0.0.1:19000, chain id bfb80972 = despliegue
+eventos: 27 DuelCreated, 2 DuelCancelled, 23 DuelResolved
+simulationErrors: 11 casos
+executed: 12 transacciones
+escrito contracts/fixtures/duel-tx.localnet.json
+nodo http://127.0.0.1:19000, chain id bfb80972 = despliegue
+eventos: 27 DuelCreated, 2 DuelCancelled, 23 DuelResolved
+simulationErrors: 11 casos
+executed: 12 transacciones
+escrito contracts/fixtures/duel-tx.localnet.json
+{"fixture":"tx","cmp_sin_capturedAt":"iguales"}
+{"fixture":"tx","corrida1":{"suiCliVersion":"1.86.1-a303423c9359","sdkVersion":"2.37.0","capturedAt":"2026-12-28T23:06:46.273Z"}}
+{"fixture":"tx","corrida2":{"suiCliVersion":"1.86.1-a303423c9359","sdkVersion":"2.37.0","capturedAt":"2026-12-28T23:06:47.180Z"}}
+ M contracts/fixtures/duel-reads.localnet.json
+ M contracts/fixtures/duel-tx.localnet.json
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && act_as "$B" && cd "$SMOKE_DIR" && FD=$(suic --json object "$DOPEN" | jq -r .prevTx) && jq -nc --arg d "$FD" '{failedDigest: $d}' && suic --json tx-block "$FD" | jq -r '.effects.status.error' > cli.err.txt && jq -r .cliErrorText <repo>/contracts/fixtures/duel-tx.localnet.json > fixture.err.txt && jq -r .cliErrorText <scratchpad>/duel-tx.antes.json > head.err.txt && /usr/bin/grep -c '' cli.err.txt fixture.err.txt head.err.txt && cmp cli.err.txt fixture.err.txt && jq -nc '{cli_tx_block_vs_cliErrorText_nuevo: "iguales"}' ; cat cli.err.txt; cat fixture.err.txt; jq -nc '{texto_de_HEAD: "abajo"}'; cat head.err.txt; cd <repo> && /usr/bin/grep -n 'CLI 1.86' app/scripts/capture-duel-tx.mjs | cut -c1-140
+{"failedDigest":"B4TovsJGBg89RXtL1TUqEcHCphenoiQPgfzKE21WWpG1"}
+cli.err.txt:1
+fixture.err.txt:1
+head.err.txt:1
+{"cli_tx_block_vs_cliErrorText_nuevo":"iguales"}
+MoveAbort(MoveLocation { module: ModuleId { address: dbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, name: Identifier("duel") }, function: 1, instruction: 16, function_name: Some("cancel") }, 3) in command 0
+MoveAbort(MoveLocation { module: ModuleId { address: dbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd, name: Identifier("duel") }, function: 1, instruction: 16, function_name: Some("cancel") }, 3) in command 0
+{"texto_de_HEAD":"abajo"}
+MoveAbort(MoveLocation { module: ModuleId { address: 6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33, name: Identifier("duel") }, function: 1, instruction: 16, function_name: Some("cancel") }, 3) in command 0
+373:// `effects.status.error` que imprime `sui client tx-block <digest> --json` (CLI 1.86). Solo la dirección del paquete.
+395:        'SuiGrpcClient.getTransaction({ digest, include: { effects: true, events: true, objectTypes: true } }) de transacciones hechas c
+exit=0
+$ bash -c cd <SMOKE_DIR> && for g in reads tx; do for k in 1 2; do jq -n --slurpfile h <scratchpad>/duel-$g.antes.json --slurpfile n <SMOKE_DIR>/duel-$g.$k.json --arg grupo duel-$g-corrida$k -f <SMOKE_DIR>/m9.jq > m9.$g.$k.out.json; done; jq -n --slurpfile a m9.$g.1.out.json --slurpfile b m9.$g.2.out.json '($a[0] | del(.grupo)) == ($b[0] | del(.grupo))' ; done; cat m9.reads.1.out.json m9.tx.1.out.json
+true
+true
+{
+  "grupo": "duel-reads-corrida1",
+  "meta": {
+    "claves_head": [
+      "capturedAt",
+      "method",
+      "network",
+      "note",
+      "sdkVersion",
+      "suiCliVersion"
+    ],
+    "claves_nuevo": [
+      "capturedAt",
+      "method",
+      "network",
+      "note",
+      "sdkVersion",
+      "suiCliVersion"
+    ],
+    "claves_iguales": true,
+    "suiCliVersion_head": "1.86.0-dea419e6261a",
+    "suiCliVersion_nuevo": "1.86.1-a303423c9359"
+  },
+  "claves_de_primer_nivel_iguales": true,
+  "forma": {
+    "tipos_head": 437,
+    "tipos_nuevo": 437,
+    "tipos_solo_head": [],
+    "tipos_solo_nuevo": [],
+    "longitudes_solo_head": [],
+    "longitudes_solo_nuevo": []
+  },
+  "variantes_iguales": true,
+  "variantes_head": {
+    "objects/cancelledByCreator/json/state/@variant": [
+      "Cancelled"
+    ],
+    "objects/cancelledByInvitee/json/state/@variant": [
+      "Cancelled"
+    ],
+    "objects/pendingInvite/json/state/@variant": [
+      "Pending"
+    ],
+    "objects/pendingOpen/json/state/@variant": [
+      "Pending"
+    ],
+    "objects/resolvedAcceptorWins/json/state/@variant": [
+      "Resolved"
+    ],
+    "objects/resolvedCreatorWins/json/state/@variant": [
+      "Resolved"
+    ]
+  },
+  "variantes_nuevo": {
+    "objects/cancelledByCreator/json/state/@variant": [
+      "Cancelled"
+    ],
+    "objects/cancelledByInvitee/json/state/@variant": [
+      "Cancelled"
+    ],
+    "objects/pendingInvite/json/state/@variant": [
+      "Pending"
+    ],
+    "objects/pendingOpen/json/state/@variant": [
+      "Pending"
+    ],
+    "objects/resolvedAcceptorWins/json/state/@variant": [
+      "Resolved"
+    ],
+    "objects/resolvedCreatorWins/json/state/@variant": [
+      "Resolved"
+    ]
+  },
+  "textos_de_error_iguales": true,
+  "textos_de_error_distintos": [],
+  "orden_de_eventos_igual": true,
+  "orden_de_eventos_distinto_en": [],
+  "gasUsed_por_tipo_igual": true,
+  "gasUsed_distinto_en": []
+}
+{
+  "grupo": "duel-tx-corrida1",
+  "meta": {
+    "claves_head": [
+      "capturedAt",
+      "method",
+      "network",
+      "note",
+      "sdkVersion",
+      "suiCliVersion"
+    ],
+    "claves_nuevo": [
+      "capturedAt",
+      "method",
+      "network",
+      "note",
+      "sdkVersion",
+      "suiCliVersion"
+    ],
+    "claves_iguales": true,
+    "suiCliVersion_head": "1.86.0-dea419e6261a",
+    "suiCliVersion_nuevo": "1.86.1-a303423c9359"
+  },
+  "claves_de_primer_nivel_iguales": true,
+  "forma": {
+    "tipos_head": 1254,
+    "tipos_nuevo": 1254,
+    "tipos_solo_head": [],
+    "tipos_solo_nuevo": [],
+    "longitudes_solo_head": [],
+    "longitudes_solo_nuevo": []
+  },
+  "variantes_iguales": true,
+  "variantes_head": null,
+  "variantes_nuevo": null,
+  "textos_de_error_iguales": true,
+  "textos_de_error_distintos": [],
+  "orden_de_eventos_igual": true,
+  "orden_de_eventos_distinto_en": [],
+  "gasUsed_por_tipo_igual": true,
+  "gasUsed_distinto_en": []
+}
+exit=0
+$ bash -c cd <repo> && git status --short && cp <scratchpad>/duel-reads.antes.json contracts/fixtures/duel-reads.localnet.json && cp <scratchpad>/duel-tx.antes.json contracts/fixtures/duel-tx.localnet.json && cmp contracts/fixtures/duel-reads.localnet.json <scratchpad>/duel-reads.antes.json && cmp contracts/fixtures/duel-tx.localnet.json <scratchpad>/duel-tx.antes.json && cmp contracts/fixtures/duel-clock.localnet.json <scratchpad>/duel-clock.antes.json && git diff --exit-code -- contracts/fixtures && git status --short | wc -l && for f in duel-reads duel-tx duel-clock; do git show HEAD:contracts/fixtures/$f.localnet.json | cmp - contracts/fixtures/$f.localnet.json; done
+ M contracts/fixtures/duel-reads.localnet.json
+ M contracts/fixtures/duel-tx.localnet.json
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && . "$SMOKE_DIR/steps-3b1.sh"
+662:```move
+723:```
+728:```diff
+763:```
+```move
+```
+```diff
+```
+38fa6bfea70adf27
+60 <SMOKE_DIR>/v3/contracts/sources/testgame.move
+<SMOKE_DIR>/v3/contracts:
+Move.lock
+Move.toml
+Published.toml
+README.md
+deployments
+fixtures
+scripts
+sources
+tests
+
+<SMOKE_DIR>/v3/contracts/sources:
+coinflip.move
+duel.move
+game.move
+house.move
+testgame.move
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && . "$SMOKE_DIR/steps-3b1b.sh"
+  34 <SMOKE_DIR>/duel.diff
+  34 <SMOKE_DIR>/readme.diff
+  68 total
+{"duel_diff_vs_README":"cmp sin diferencias"}
+--- a/contracts/sources/duel.move
++++ b/contracts/sources/duel.move
+@@ -61,6 +61,9 @@
+ const DAILY_1_DAY_MS: u64 = 86_400_000; // id 5
+ const DAILY_3_DAYS_MS: u64 = 259_200_000; // id 6
+ const MAX_TURN_MS: u64 = 604_800_000; // id 7: daily 7 days, the longest plazo
++const SANDBOX_CONTROL_8_ID: u8 = 8;
++const SANDBOX_CONTROL_8_TURN_MS: u64 = 15_000; // id 8 del sandbox
++const SANDBOX_CLAIM_GRACE_MS: u64 = 15_000; // gracia de refund_stalled del sandbox
+ 
+ // Time the rival has to claim by time before `refund_stalled` opens for a single pending player (D13, S-2):
+ // 7 days. After it, anyone refunds each player its bet, so a House cut-off can never lock funds in `Active`.
+@@ -467,7 +470,7 @@
+ entry fun refund_stalled<G>(duel: &mut Duel<G>, ctx: &mut TxContext) {
+     let (acceptor, to_move, deadline_ms) = duel.active_state();
+     assert!(duel.turn_ms != 0, ENoClock);
+-    let stalled_from = if (to_move == BOTH_MASK) deadline_ms else deadline_ms + CLAIM_GRACE_MS;
++    let stalled_from = if (to_move == BOTH_MASK) deadline_ms else deadline_ms + SANDBOX_CLAIM_GRACE_MS;
+     assert!(now_ms() >= stalled_from, ENotStalled);
+     let creator_refund = duel.stake.split(duel.bet);
+     let acceptor_refund = duel.stake.withdraw_all();
+@@ -574,9 +577,10 @@
+     else if (control == 4) RAPID_60_MIN_MS
+     else if (control == 5) DAILY_1_DAY_MS
+     else if (control == 6) DAILY_3_DAYS_MS
++    else if (control == 7) MAX_TURN_MS
+     else {
+-        assert!(control == 7, EBadControl);
+-        MAX_TURN_MS
++        assert!(control == SANDBOX_CONTROL_8_ID, EBadControl);
++        SANDBOX_CONTROL_8_TURN_MS
+     }
+ }
+ 
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+warning[WC09014]: unused mutable reference '&mut' parameter
+   ┌─ ./sources/testgame.move:31:10
+   │
+31 │     ctx: &mut TxContext,
+   │     ---  ^^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+   │     │     
+   │     For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_ctx'
+   │
+   = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09014]: unused mutable reference '&mut' parameter
+   ┌─ ./sources/testgame.move:37:66
+   │
+37 │ entry fun play(duel: &mut Duel<Testgame>, next_to_move: u8, ctx: &mut TxContext) {
+   │                                                             ---  ^^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+   │                                                             │     
+   │                                                             For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_ctx'
+   │
+   = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09011]: unused constant
+   ┌─ ./sources/duel.move:70:7
+   │
+70 │ const CLAIM_GRACE_MS: u64 = 604_800_000;
+   │       ^^^^^^^^^^^^^^ The constant 'CLAIM_GRACE_MS' is never used. Consider removing it.
+   │
+   = This warning can be suppressed with '#[allow(unused_const)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+exit=0
+$ bash -c cd <SMOKE_DIR>/v3/contracts/sources && /usr/bin/grep -nE '^(public |entry |public\(package\) )?(fun|struct)|^module|^use|has drop' testgame.move
+2:// Mismo molde que `coinflip`: witness `has drop` sin constructor publico, entry sin `public` para el camino de
+4:module battleship::testgame;
+6:use battleship::duel::{Self, Duel, Collected};
+7:use battleship::house::House;
+8:use sui::coin::Coin;
+9:use sui::sui::SUI;
+12:public struct Testgame has drop {}
+15:entry fun create(
+26:entry fun accept(
+37:entry fun play(duel: &mut Duel<Testgame>, next_to_move: u8, ctx: &mut TxContext) {
+42:entry fun settle(
+53:public fun collect_part(duel: &mut Duel<Testgame>, house: &mut House, ctx: &TxContext): Collected {
+58:public fun pay_part(duel: &mut Duel<Testgame>, c: Collected, winner_index: u8, ctx: &mut TxContext) {
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && suic test-upgrade --help | head -40; cat "$SMOKE_DIR/Pub.v1.repo.toml" | /usr/bin/grep -c '' ; /usr/bin/grep -nE '^(source|published-at|version|toolchain-version|build-env|chain-id|original-id|upgrade-capability)|\[' "$SMOKE_DIR/Pub.v1.repo.toml" | sed -E 's/0x[0-9a-f]{64}/<ID>/' | cut -c1-120
+Arguments related to what to do to a transaction after it has been built
+
+Usage: sui-v1.86.1 client test-upgrade [OPTIONS] [package_path]
+
+Arguments:
+  [package_path]
+          Path to directory containing a Move package
+          
+          [default: .]
+
+Options:
+  -c, --upgrade-capability <UPGRADE_CAPABILITY>
+          ID of the upgrade capability for the package being upgraded
+
+      --test
+          Compile in 'test' mode and include the code in the 'tests' directory
+
+      --doc
+          Generate documentation for packages
+
+      --disassemble
+          Save disassembly for generated bytecode along with bytecode maps (source maps for
+          disassembled bytecode)
+
+      --install-dir <INSTALL_DIR>
+          Installation directory for compiled artifacts. Defaults to current directory
+
+      --force
+          Force recompilation of all packages
+
+      --allow-dirty
+          Allow building, even if some cached git dependencies in `~/.move` are modified
+
+      --default-move-flavor <DEFAULT_FLAVOR>
+          Default flavor for move compilation, if not specified in the package's config
+
+      --default-move-edition <DEFAULT_EDITION>
+          Default edition for move compilation, if not specified in the package's config
+
+      --silence-warnings
+15
+5:build-env = "testnet"
+6:chain-id = "bfb80972"
+8:[[published]]
+9:source = { local = "<repo>/contracts" }
+10:published-at = "<ID>"
+11:original-id = "<ID>"
+12:version = 2
+13:toolchain-version = "1.86.1"
+15:upgrade-capability = "<ID>"
+exit=0
+$ bash -c cd <SMOKE_DIR> && test ! -e localnet.antes.json && cp <repo>/contracts/deployments/localnet.json localnet.antes.json && test ! -e Pub.v3.toml && cp Pub.v1.repo.toml Pub.v3.toml && sha256sum localnet.antes.json | cut -c1-16 && /usr/bin/grep -c 'toolchain-version = "1.86.1"' Pub.v3.toml && /usr/bin/grep -c 'version = 2' Pub.v3.toml
+19f6f4a9405a92a9
+1
+1
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3b2.sh"
+{"dry_run_exit":0}
+6386 <SMOKE_DIR>/v3-dry.json
+2750 <SMOKE_DIR>/v3-dry.err.txt
+9136 total
+["balanceChanges","effects","events","executionErrorSource","input","objectChanges"]
+{"status":{"status":"success"},"gas":{"computationCost":"1071000000","storageCost":"93989200","storageRebate":"1633837","nonRefundableStorageFee":"163"}}
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3b2b.sh"
+{"upgrade_real_exit":0}
+7122 <SMOKE_DIR>/v3-upgrade.json
+2750 <SMOKE_DIR>/v3-upgrade.err.txt
+9872 total
+["balanceChanges","checkpoint","digest","effects","objectChanges","timestampMs","transaction"]
+{"digest":"BHN429M5sE9skZcBA5Gg3bu2Rns7iNMShzBiUjd5dpxy","status":{"status":"success"},"gas":{"computationCost":"1071000000","storageCost":"93989200","storageRebate":"2621738","nonRefundableStorageFee":"262"}}
+0
+exit=0
+$ bash -c export SP_ANTES=<scratchpad>; . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3b2c.sh"
+{"packageId":"0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f","version":"3","modules":["coinflip","duel","game","house","testgame"]}
+{"mutated":2,"published":1}
+{"E_dry_run":1163355363,"R_neto_real":1162367462,"B_presupuesto":1164355363,"B_menos_E":1000000,"precio":"1000","pagos":1,"computationCost_real":"1071000000","P_esperado_5_modulos_mas_2_deps":1070000000,"computationCost_menos_1M_menos_P":0}
+["MoveCall","Upgrade","MoveCall"]
+jq: error (at v3-upgrade.json:245): Cannot index array with string "modules"
+{"objver":2719,"version":"3","policy":0.0,"package_es_PK3":true}
+1
+1
+1
+1
+25
+[1,13,11]
+[{"module":"testgame","name":"Testgame"}]
+{
+  "del_json_en_la_cadena": 24,
+  "del_json": 24,
+  "solo_en_la_cadena": [
+    {
+      "module": "testgame",
+      "name": "Testgame",
+      "definingId": "0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f"
+    }
+  ]
+}
+{"objver":2918,"version":"1","fee_rate":500.0,"fees_collected":"25600000","min_bet":"1000000","max_bet":"50000000000"}
+{"localnet_json_vs_antes":"cmp sin diferencias"}
+{"move_lock_published_testnet_vs_antes":"cmp sin diferencias"}
+0
+{"git_diff_exit_code":0}
+exit=0
+$ bash -c cd <SMOKE_DIR> && jq -c '.transaction.data.transaction.transactions[1].Upgrade | type, length, (.[0] | type), (.[0] | length)' v3-upgrade.json; jq -c '.transaction.data.transaction.transactions[1].Upgrade[0] | length' v3-upgrade.json; jq -c '.transaction.data.transaction.transactions[1].Upgrade[1] | length' v3-upgrade.json; jq -c '.objectChanges[] | select(.type=="published") | (.modules | length)' v3-upgrade.json
+"array"
+3
+"array"
+2
+2
+66
+5
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && cd "$SMOKE_DIR/probe" && "$NODE" waitfor.mjs "$RPC_URL" && jq -c '.executed | keys' <scratchpad>/duel-clock.antes.json | cut -c1-900
+{"limitMs":null,"observedMs":1798499518862,"checkpointHeight":"8970","diffMs":null,"polls":0}
+["activate","cancelUnknownTypeArgumentExecuted","claimBothPendingExecuted","claimNotExpiredExecuted","claimTimeoutByThirdParty","collectAndPay","recordMove","refundStalledBothPending","refundStalledOnePendingAfterGrace"]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3b3.sh"
+{"objver":2918,"fee_rate":500.0,"fees_collected":"25600000"}
+{"n":"c2-create","digest":"2fChuEGwG1dHXwV8wae5pKYuP61zyffarC1pUEsv8YE3","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499568834","cp":"9201"}
+{"n":"c2-accept","digest":"7ahx3TXHibezzeJTCBzxN1DFfEtn9wHZ1GipRiDTRat5","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3708800","storageRebate":"3396860","nonRefundableStorageFee":"340"},"events":["duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499575853","cp":"9234"}
+{"type":"duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"1798499590699","duel_id":"0x4aa3280e02a70ab6f5b60d7f5c11ca80a7fd81a4a6c73590863955770e9e601d","to_move":2.0,"turn_ms":"15000"}}
+{"c2_deadline_ms":"1798499590699"}
+{"limitMs":1798499590699,"observedMs":1798499590776,"checkpointHeight":"9302","diffMs":77,"polls":25}
+{"n":"c2-claim","digest":"GQCnWx6KbxNzWBAPqFwuNH9FLedfjK1WFdxCAsXmYiq7","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"5235876","nonRefundableStorageFee":"524"},"events":["duel::DuelTimedOut<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499595592","cp":"9324"}
+{"type":"duel::DuelTimedOut<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","claimed_by":"C","creator":"A","duel_id":"0x4aa3280e02a70ab6f5b60d7f5c11ca80a7fd81a4a6c73590863955770e9e601d","fee":"1000000","payout":"19000000","pot":"20000000","winner":"A"}}
+[{"who":"A","amount":"19000000"},{"who":"C","amount":"-2163324"}]
+{"c2_deadline_ms":"1798499590699","ts_del_claim_ms":"1798499595592","margen_ms":4893}
+{"duel":"C2D","state":{"@variant":"TimedOut","acceptor":"B","winner":"A"},"stake":"0"}
+{"objver":2921,"fee_rate":500.0,"fees_collected":"26600000"}
+{"n":"c4-create","digest":"F6NGEZogpT3UXG9KCjpvuJ7gA6CcQMcM8VUbh2VKHCXi","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499606688","cp":"9374"}
+{"n":"c4-accept","digest":"QjVwuTRpQBLGWKdMiS3yN67wU1pygyr2qTjMirmctmB","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3708800","storageRebate":"3396860","nonRefundableStorageFee":"340"},"events":["duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499613296","cp":"9405"}
+{"type":"duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"1798499628193","duel_id":"0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a","to_move":1.0,"turn_ms":"15000"}}
+{"c4_deadline_ms":"1798499628193","c4_stalled_from_ms":1798499643193}
+{"limitMs":1798499629193,"observedMs":1798499629457,"checkpointHeight":"9480","diffMs":264,"polls":28}
+{"c4_dry_run_prematuro_exit":0}
+Dry run completed, execution status: failure due to MoveAbort(MoveLocation { module: ModuleId { address: 12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f, name: Identifier("duel") }, function: 9, instruction: 42, function_name: Some("refund_stalled") }, 23) in command 0
+╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Dry Run Transaction Data                                                                        │
+├─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Sender: C                      │
+│ Gas Owner: C                   │
+│ Gas Budget: 50000000000000 MIST                                                                 │
+│ Gas Price: 1000 MIST                                                                            │
+│ Gas Payment:                                                                                    │
+│  ┌──                                                                                            │
+│  │ ID: 0x0928f996e5dd22163a5a8380f2557993640389bb5babb12ae36304959230b3aa                       │
+│  │ Version: 2921                                                                                │
+│  │ Digest: 3kivjAo9hpV74epHDiQ5q1Q9oFWj1RnW7ZiTaCACwSVh                                         │
+│  └──                                                                                            │
+│                                                                                                 │
+│ Transaction Kind: Programmable                                                                  │
+│ ╭─────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Input Objects                                                                               │ │
+│ ├─────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│ │ 0   Shared Object    ID: 0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a │ │
+│ ╰─────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│ ╭─────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Commands                                                                                    │ │
+│ ├─────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│ │ 0  MoveCall:                                                                                │ │
+│ │  ┌                                                                                          │ │
+│ │  │ Function:  refund_stalled                                                                │ │
+│ │  │ Module:    duel                                                                          │ │
+│ │  │ Package:   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f            │ │
+│ │  │ Type Arguments:                                                                          │ │
+│ │  │   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame │ │
+│ │  │ Arguments:                                                                               │ │
+│ │  │   Input  0                                                                               │ │
+│ │  └                                                                                          │ │
+│ ╰─────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Transaction Effects                                                                                                                                                                                                                                                         │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Digest: 6zXGSvKkfiLtE38BhWs24AFivvF8xsZnMAg5cy733Vhy                                                                                                                                                                                                                        │
+│ Status: Failure { error: "MoveAbort(MoveLocation { module: ModuleId { address: 12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f, name: Identifier(\"duel\") }, function: 9, instruction: 42, function_name: Some(\"refund_stalled\") }, 23) in command 0" } │
+│ Executed Epoch: 0                                                                                                                                                                                                                                                           │
+│ Mutated Objects:                                                                                                                                                                                                                                                            │
+│  ┌──                                                                                                                                                                                                                                                                        │
+│  │ ID: 0x0928f996e5dd22163a5a8380f2557993640389bb5babb12ae36304959230b3aa                                                                                                                                                                                                   │
+│  │ Owner: Account Address ( C )                                                                                                                                                                            │
+│  │ Version: 2924                                                                                                                                                                                                                                                            │
+│  │ Digest: 9A6hgo5HFqAppg8PkH5KRqRNu67DKH12JQZG3MVWRGNT                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                        │
+│  ┌──                                                                                                                                                                                                                                                                        │
+│  │ ID: 0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a                                                                                                                                                                                                   │
+│  │ Owner: Shared( 2922 )                                                                                                                                                                                                                                                    │
+│  │ Version: 2924                                                                                                                                                                                                                                                            │
+│  │ Digest: GkkwX6QyJbhtv5CfYEfAmQQuVRbee2VUcTW7z7vFj3gX                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                        │
+│ Shared Objects:                                                                                                                                                                                                                                                             │
+│  ┌──                                                                                                                                                                                                                                                                        │
+│  │ ID: 0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a                                                                                                                                                                                                   │
+│  │ Version: 2923                                                                                                                                                                                                                                                            │
+│  │ Digest: BNkwEuWtPzXbdKeoKD4dr62M21d2eGMVc1xhHvTeVTW7                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                        │
+│  ┌──                                                                                                                                                                                                                                                                        │
+│  │ ID: 0x0000000000000000000000000000000000000000000000000000000000000006                                                                                                                                                                                                   │
+│  │ Version: 37030                                                                                                                                                                                                                                                           │
+│  │ Digest: FzANEx5m9pb29Q1JSA9miUkETCVpTgHwnbPvk8T57KeR                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                        │
+│ Gas Object:                                                                                                                                                                                                                                                                 │
+│  ┌──                                                                                                                                                                                                                                                                        │
+│  │ ID: 0x0928f996e5dd22163a5a8380f2557993640389bb5babb12ae36304959230b3aa                                                                                                                                                                                                   │
+│  │ Owner: Account Address ( C )                                                                                                                                                                            │
+│  │ Version: 2924                                                                                                                                                                                                                                                            │
+│  │ Digest: 9A6hgo5HFqAppg8PkH5KRqRNu67DKH12JQZG3MVWRGNT                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                        │
+│ Gas Cost Summary:                                                                                                                                                                                                                                                           │
+│    Storage Cost: 3708800 MIST                                                                                                                                                                                                                                               │
+│    Computation Cost: 1000000 MIST                                                                                                                                                                                                                                           │
+│    Storage Rebate: 3708429 MIST                                                                                                                                                                                                                                             │
+│    Non-refundable Storage Fee: 371 MIST                                                                                                                                                                                                                                     │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────╮
+│ No transaction block events │
+╰─────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Object Changes                                                                                                                                                                         │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Mutated Objects:                                                                                                                                                                       │
+│  ┌──                                                                                                                                                                                   │
+│  │ ObjectID: 0x0928f996e5dd22163a5a8380f2557993640389bb5babb12ae36304959230b3aa                                                                                                        │
+│  │ Sender: C                                                                                                          │
+│  │ Owner: Account Address ( C )                                                                                       │
+│  │ ObjectType: 0x2::coin::Coin<0x2::sui::SUI>                                                                                                                                          │
+│  │ Version: 2924                                                                                                                                                                       │
+│  │ Digest: 9A6hgo5HFqAppg8PkH5KRqRNu67DKH12JQZG3MVWRGNT                                                                                                                                │
+│  └──                                                                                                                                                                                   │
+│  ┌──                                                                                                                                                                                   │
+│  │ ObjectID: 0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a                                                                                                        │
+│  │ Sender: C                                                                                                          │
+│  │ Owner: Shared( 2922 )                                                                                                                                                               │
+│  │ ObjectType: 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::Duel<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>  │
+│  │ Version: 2924                                                                                                                                                                       │
+│  │ Digest: GkkwX6QyJbhtv5CfYEfAmQQuVRbee2VUcTW7z7vFj3gX                                                                                                                                │
+│  └──                                                                                                                                                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Balance Changes                                                                                   │
+├───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ┌──                                                                                              │
+│  │ Owner: Account Address ( C )  │
+│  │ CoinType: 0x2::sui::SUI                                                                        │
+│  │ Amount: -1000371                                                                               │
+│  └──                                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯
+Dry run completed, execution status: failure due to MoveAbort(MoveLocation { module: ModuleId { address: 12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f, name: Identifier("duel") }, function: 9, instruction: 42, function_name: Some("refund_stalled") }, 23) in command 0
+Estimated gas cost (includes a small buffer): 2000371 MIST
+Execution error: MoveAbort(MoveLocation { module: ModuleId { address: 12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f, name: Identifier("duel") }, function: 9, instruction: 42, function_name: Some("refund_stalled") }, 23)
+
+
+{"limitMs":null,"observedMs":1798499633323,"checkpointHeight":"9498","diffMs":null,"polls":0}
+{"limitMs":1798499643193,"observedMs":1798499643238,"checkpointHeight":"9544","diffMs":45,"polls":19}
+{"n":"c4-refund","digest":"54nexw6tZpy8v685U12Uy4QPz3qLSZCmjzUCq8qqTmiE","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"5616400","storageRebate":"3708429","nonRefundableStorageFee":"371"},"events":["duel::DuelExpired<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499647556","cp":"9564"}
+{"type":"duel::DuelExpired<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","creator":"A","duel_id":"0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a","refund_each":"10000000"}}
+[{"who":"A","amount":"10000000"},{"who":"B","amount":"10000000"},{"who":"C","amount":"-2907971"}]
+{"c4_stalled_from_ms":1798499643193,"ts_del_refund_ms":"1798499647556","margen_ms":4363}
+{"duel":"C4D","state":{"@variant":"Expired","acceptor":"B"},"stake":"0"}
+{"objver":2921,"fee_rate":500.0,"fees_collected":"26600000"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/lib.sh" && smoke_guard && . "$SMOKE_DIR/steps-3b4.sh"
+{"n":"d1-create","digest":"2NtbrqbLtc9N7i1j7U1Fh4N3cqH3gha9wee5EfmhD2N1","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499701110","cp":"9793"}
+{"n":"d1-accept","digest":"DS4pP7fMkECZrGgRGmhTDHwDeMutGoPhJLWtui1sMpSs","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3708800","storageRebate":"3396860","nonRefundableStorageFee":"340"},"events":["duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499712285","cp":"9835"}
+{"type":"duel::DuelActivated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","bet":"10000000","creator":"A","deadline_ms":"1799104512182","duel_id":"0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34","to_move":1.0,"turn_ms":"604800000"}}
+{"n":"d2-create","digest":"CmAEHVtFguV119xAp3P3L7tzFRHPEkTCP216dGJgeCF8","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"3397200","storageRebate":"987901","nonRefundableStorageFee":"99"},"events":["duel::DuelCreated<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499722538","cp":"9875"}
+{"duel":"D1","state":{"@variant":"Active","acceptor":"B","deadline_ms":"1799104512182","to_move":1.0},"stake":"20000000","bet":"10000000","fee_rate":500.0,"ver":2924}
+{"duel":"D2","state":{"@variant":"Pending"},"stake":"10000000","bet":"10000000","fee_rate":500.0,"ver":2925}
+{"objver":2921,"fee_rate":500.0,"fees_collected":"26600000"}
+{"moneda_B_antes_de_AT1":"29999999606335322"}
+{"at1_exit_de_la_cli":1}
+{"n":"at1","digest":"FfVQD7dX96kSvdoiJ8YfuY6bEXXDdG87A5jKRD5N7jKF","status":{"status":"failure","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1"},"gas":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"events":[],"ts":"1798499743542","cp":"9964"}
+{"duel":"D1","state":{"@variant":"Active","acceptor":"B","deadline_ms":"1799104512182","to_move":1.0},"stake":"20000000","bet":"10000000","fee_rate":500.0,"ver":2926}
+{"at2_exit_de_la_cli":1}
+{"n":"at2","digest":"8isGcHZuBsLFzqy8iBvgPS42pHmYbd2peUvwqW7XSmhS","status":{"status":"failure","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1"},"gas":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"events":[],"ts":"1798499754211","cp":"10007"}
+{"duel":"D1","state":{"@variant":"Active","acceptor":"B","deadline_ms":"1799104512182","to_move":1.0},"stake":"20000000","bet":"10000000","fee_rate":500.0,"ver":2927}
+{"at3_dry_run_exit":0}
+Dry run completed, execution status: failure due to CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1
+╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Dry Run Transaction Data                                                                        │
+├─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Sender: B                      │
+│ Gas Owner: B                   │
+│ Gas Budget: 50000000 MIST                                                                       │
+│ Gas Price: 1000 MIST                                                                            │
+│ Gas Payment:                                                                                    │
+│  ┌──                                                                                            │
+│  │ ID: 0x38c41d01b279c82fc7d64dd35176de08bc9afd374a50835bd704f7c185532fea                       │
+│  │ Version: 2927                                                                                │
+│  │ Digest: Ak36KwqNRvtMTYj2iDkjZM7ByPrtqhHWzJS9oHXRW1ME                                         │
+│  └──                                                                                            │
+│                                                                                                 │
+│ Transaction Kind: Programmable                                                                  │
+│ ╭─────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Input Objects                                                                               │ │
+│ ├─────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│ │ 0   Shared Object    ID: 0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34 │ │
+│ │ 1   Shared Object    ID: 0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985 │ │
+│ │ 2   Pure Arg: [0]                                                                           │ │
+│ ╰─────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│ ╭─────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Commands                                                                                    │ │
+│ ├─────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│ │ 0  MoveCall:                                                                                │ │
+│ │  ┌                                                                                          │ │
+│ │  │ Function:  collect_part                                                                  │ │
+│ │  │ Module:    testgame                                                                      │ │
+│ │  │ Package:   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f            │ │
+│ │  │ Arguments:                                                                               │ │
+│ │  │   Input  0                                                                               │ │
+│ │  │   Input  1                                                                               │ │
+│ │  └                                                                                          │ │
+│ │                                                                                             │ │
+│ │ 1  MoveCall:                                                                                │ │
+│ │  ┌                                                                                          │ │
+│ │  │ Function:  cancel                                                                        │ │
+│ │  │ Module:    duel                                                                          │ │
+│ │  │ Package:   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f            │ │
+│ │  │ Type Arguments:                                                                          │ │
+│ │  │   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame │ │
+│ │  │ Arguments:                                                                               │ │
+│ │  │   Input  0                                                                               │ │
+│ │  └                                                                                          │ │
+│ │                                                                                             │ │
+│ │ 2  MoveCall:                                                                                │ │
+│ │  ┌                                                                                          │ │
+│ │  │ Function:  pay_part                                                                      │ │
+│ │  │ Module:    testgame                                                                      │ │
+│ │  │ Package:   0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f            │ │
+│ │  │ Arguments:                                                                               │ │
+│ │  │   Input  0                                                                               │ │
+│ │  │   Result 0                                                                               │ │
+│ │  │   Input  2                                                                               │ │
+│ │  └                                                                                          │ │
+│ ╰─────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Transaction Effects                                                                                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Digest: 98cEYjnVuFtZ5NsHJjrparo3LaUSJ6QmxUYxyo4HhBnu                                                                       │
+│ Status: Failure { error: "CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1" } │
+│ Executed Epoch: 0                                                                                                          │
+│ Mutated Objects:                                                                                                           │
+│  ┌──                                                                                                                       │
+│  │ ID: 0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34                                                  │
+│  │ Owner: Shared( 2923 )                                                                                                   │
+│  │ Version: 2928                                                                                                           │
+│  │ Digest: 7a7v5YbqZ3NBcHYiKHPyuN417v5mXn4DrFYEhmKSxKYo                                                                    │
+│  └──                                                                                                                       │
+│  ┌──                                                                                                                       │
+│  │ ID: 0x38c41d01b279c82fc7d64dd35176de08bc9afd374a50835bd704f7c185532fea                                                  │
+│  │ Owner: Account Address ( B )                           │
+│  │ Version: 2928                                                                                                           │
+│  │ Digest: 5P2AEiJadnPx76KjYPkmLnahA6v7LVg9WmmVPEzqsZ6c                                                                    │
+│  └──                                                                                                                       │
+│  ┌──                                                                                                                       │
+│  │ ID: 0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985                                                  │
+│  │ Owner: Shared( 2 )                                                                                                      │
+│  │ Version: 2928                                                                                                           │
+│  │ Digest: BpU6wczKfGu9We93FyeWNrX6mzSphDPTsZEL3JMCRJMd                                                                    │
+│  └──                                                                                                                       │
+│ Shared Objects:                                                                                                            │
+│  ┌──                                                                                                                       │
+│  │ ID: 0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34                                                  │
+│  │ Version: 2927                                                                                                           │
+│  │ Digest: Acd99o2FBHRDPFsKtZUAUxsmDx2yxkhCoeoz4u223LLS                                                                    │
+│  └──                                                                                                                       │
+│  ┌──                                                                                                                       │
+│  │ ID: 0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985                                                  │
+│  │ Version: 2927                                                                                                           │
+│  │ Digest: HGxEVKpdVG94aroHiLC33h9Yz98FzedneAGbSv7HamBD                                                                    │
+│  └──                                                                                                                       │
+│ Gas Object:                                                                                                                │
+│  ┌──                                                                                                                       │
+│  │ ID: 0x38c41d01b279c82fc7d64dd35176de08bc9afd374a50835bd704f7c185532fea                                                  │
+│  │ Owner: Account Address ( B )                           │
+│  │ Version: 2928                                                                                                           │
+│  │ Digest: 5P2AEiJadnPx76KjYPkmLnahA6v7LVg9WmmVPEzqsZ6c                                                                    │
+│  └──                                                                                                                       │
+│ Gas Cost Summary:                                                                                                          │
+│    Storage Cost: 5236400 MIST                                                                                              │
+│    Computation Cost: 1000000 MIST                                                                                          │
+│    Storage Rebate: 5235876 MIST                                                                                            │
+│    Non-refundable Storage Fee: 524 MIST                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────╮
+│ No transaction block events │
+╰─────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Object Changes                                                                                                                                                                         │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Mutated Objects:                                                                                                                                                                       │
+│  ┌──                                                                                                                                                                                   │
+│  │ ObjectID: 0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34                                                                                                        │
+│  │ Sender: B                                                                                                          │
+│  │ Owner: Shared( 2923 )                                                                                                                                                               │
+│  │ ObjectType: 0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd::duel::Duel<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>  │
+│  │ Version: 2928                                                                                                                                                                       │
+│  │ Digest: 7a7v5YbqZ3NBcHYiKHPyuN417v5mXn4DrFYEhmKSxKYo                                                                                                                                │
+│  └──                                                                                                                                                                                   │
+│  ┌──                                                                                                                                                                                   │
+│  │ ObjectID: 0x38c41d01b279c82fc7d64dd35176de08bc9afd374a50835bd704f7c185532fea                                                                                                        │
+│  │ Sender: B                                                                                                          │
+│  │ Owner: Account Address ( B )                                                                                       │
+│  │ ObjectType: 0x2::coin::Coin<0x2::sui::SUI>                                                                                                                                          │
+│  │ Version: 2928                                                                                                                                                                       │
+│  │ Digest: 5P2AEiJadnPx76KjYPkmLnahA6v7LVg9WmmVPEzqsZ6c                                                                                                                                │
+│  └──                                                                                                                                                                                   │
+│  ┌──                                                                                                                                                                                   │
+│  │ ObjectID: 0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985                                                                                                        │
+│  │ Sender: B                                                                                                          │
+│  │ Owner: Shared( 2 )                                                                                                                                                                  │
+│  │ ObjectType: 0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b::house::House                                                                                        │
+│  │ Version: 2928                                                                                                                                                                       │
+│  │ Digest: BpU6wczKfGu9We93FyeWNrX6mzSphDPTsZEL3JMCRJMd                                                                                                                                │
+│  └──                                                                                                                                                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Balance Changes                                                                                   │
+├───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ┌──                                                                                              │
+│  │ Owner: Account Address ( B )  │
+│  │ CoinType: 0x2::sui::SUI                                                                        │
+│  │ Amount: -1000524                                                                               │
+│  └──                                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯
+Dry run completed, execution status: failure due to CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1
+Estimated gas cost (includes a small buffer): 2000524 MIST
+Execution error: CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction }
+
+
+{"at3_exit_de_la_cli":1}
+{"n":"at3","digest":"98cEYjnVuFtZ5NsHJjrparo3LaUSJ6QmxUYxyo4HhBnu","status":{"status":"failure","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1"},"gas":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"events":[],"ts":"1798499769715","cp":"10073"}
+{"duel":"D1","state":{"@variant":"Active","acceptor":"B","deadline_ms":"1799104512182","to_move":1.0},"stake":"20000000","bet":"10000000","fee_rate":500.0,"ver":2928}
+{"objver":2928,"fee_rate":500.0,"fees_collected":"26600000"}
+{"tx":"at1","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1","comandos":["MoveCall","MoveCall","MoveCall"],"eventos":0,"budget":"50000000"}
+{"tx":"at2","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1","comandos":["MoveCall","MoveCall","MoveCall"],"eventos":0,"budget":"50000000"}
+{"tx":"at3","error":"CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1","comandos":["MoveCall","MoveCall","MoveCall"],"eventos":0,"budget":"50000000"}
+{"moneda_B_antes_de_AT1":"29999999606335322","moneda_B_despues_de_AT3":"29999999603333750"}
+{"ct1_exit_de_la_cli":0}
+{"n":"ct1","digest":"J82SVMUz4tWf6WyBrxNsPwAWogjojTTPk6zpXfTFkGgw","status":{"status":"success"},"gas":{"computationCost":"1000000","storageCost":"9796400","storageRebate":"7644835","nonRefundableStorageFee":"765"},"events":["duel::DuelCancelled<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","duel::DuelResolved<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>"],"ts":"1798499782882","cp":"10133"}
+{"type":"duel::DuelCancelled<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"cancelled_by":"B","creator":"B","duel_id":"0xc34bced0877bf617f83ab90b74e23997e7420b09ce24e4cba2c4354c8a36036d","refund":"10000000"}}
+{"type":"duel::DuelResolved<0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f::testgame::Testgame>","pj":{"acceptor":"B","creator":"A","duel_id":"0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34","fee":"1000000","payout":"19000000","pot":"20000000","winner":"A"}}
+[{"who":"A","amount":"19000000"},{"who":"B","amount":"6848435"}]
+{"duel":"D1","state":{"@variant":"Resolved","acceptor":"B","winner":"A"},"stake":"0","bet":"10000000","fee_rate":500.0,"ver":2929}
+{"duel":"D2","state":{"@variant":"Cancelled"},"stake":"0","bet":"10000000","fee_rate":500.0,"ver":2929}
+{"objver":2929,"fee_rate":500.0,"fees_collected":"27600000"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && . "$SMOKE_DIR/steps-3b7.sh"
+{"tipo":"claimTimeoutByThirdParty","tx":"c2-claim","nuevo":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"5235876","nonRefundableStorageFee":"524"},"head":{"computationCost":"1000000","storageCost":"6399200","storageRebate":"5235876","nonRefundableStorageFee":"524"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"refundStalledOnePendingAfterGrace","tx":"c4-refund","nuevo":{"computationCost":"1000000","storageCost":"5616400","storageRebate":"3708429","nonRefundableStorageFee":"371"},"head":{"computationCost":"1000000","storageCost":"5616400","storageRebate":"3708429","nonRefundableStorageFee":"371"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"tipo":"activate","tx":"c2-accept","nuevo":{"computationCost":"1000000","storageCost":"3708800","storageRebate":"3396860","nonRefundableStorageFee":"340"},"head":{"computationCost":"1000000","storageCost":"3708800","storageRebate":"3396860","nonRefundableStorageFee":"340"},"igual_computo_y_storage":true,"igual_rebate":true}
+{"gasUsed_AT1":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"gasUsed_AT2":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"gasUsed_AT3":{"computationCost":"1000000","storageCost":"5236400","storageRebate":"5235876","nonRefundableStorageFee":"524"},"iguales_los_tres":true}
+{"control_anti_fuga":"3b.7"}
+0
+0
+{"git_diff_exit_code_sources_tests":0}
+0
+0
+localnet.json
+testnet.json
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && P=$(cat "$SMOKE_DIR/sui.pid") && jq -nc --arg p "$P" '{pid_de_sui_start_propio: $p}' && ls -l /proc/$P/exe | sed -E 's#.*-> ##' | sed -E 's#/home/[^/]+/#<HOME real>/#' && kill "$P" && jq -nc '{kill_enviado: true}'
+{"pid_de_sui_start_propio":"2322529"}
+<HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1
+{"kill_enviado":true}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && . "$SMOKE_DIR/steps-3.8.sh"
+{"kill_0_exit_distinto_de_0":true,"kill_0_exit":1}
+0
+2
+<SMOKE_DIR>/ss9000-despues-147-3.txt <scratchpad>/ss9000-antes-147-3.txt differ: byte 10, line 1
+{"localnet_json_movido":true}
+testnet.json
+0
+{"git_diff_exit_code":0}
+{"sin_pubfiles_en_contracts":true}
+0
+0
+ebeefc126abc1ca4c82e01c2c459e79e92cf904e
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1
+1
+ef12fd09615f
+229136	<HOME real>/.move
+exit=0
+$ bash -c ss -ltn | /usr/bin/grep -E ':9000 ' | diff - <scratchpad>/ss9000-antes-147-3.txt && jq -nc '{puerto_9000_ajeno_diff_vs_linea_base: "sin diferencias (2 lineas de escucha)"}'; ss -ltn | /usr/bin/grep -c ':19000 '; ps -eo pid,args | /usr/bin/grep -c '[s]ui-v1.86'; ps -eo pid,args | /usr/bin/grep -c '[s]ui-v1.83'
+{"puerto_9000_ajeno_diff_vs_linea_base":"sin diferencias (2 lineas de escucha)"}
+0
+0
+0
+exit=1
+$ bash -c /usr/bin/grep -o 'Terminated\|exited with code [0-9]*' /tmp/c*/-h*/fe30ad4e*/tasks/bqe73gt7h.output
+Terminated
+exited with code 143
+exit=0
+$ bash -c cd <SMOKE_DIR>/tx && for n in cf-DA2-create cf-DA2-accept cf-DA3-create cf-DA3-accept cf-DA4-create cf-DA4-accept $(for k in $(seq 5 20); do echo cf-DA$k-create cf-DA$k-lo cf-DA$k-hi; done); do jq -c --arg n $n '{n: $n, digest, status: .effects.status.status, error: (.effects.status.error // null), gas: (.effects.gasUsed | [.computationCost, .storageCost, .storageRebate, .nonRefundableStorageFee] | join("/")), budget: .transaction.data.gasData.budget}' $n.json; done
+{"n":"cf-DA2-create","digest":"BsVsoQxCfT98VkCYdvZxtJKpXLk7n5qEsbjRdueXehp5","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA2-accept","digest":"C7orSsRMrXbfSGYHycAMDLibqrACTgPSfyrruS8Dp68P","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"4462794"}
+{"n":"cf-DA3-create","digest":"Ak3eqfH9PWPjsEE5KDZEyGEXR9xCsExs9UAt3FvTEyyG","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA3-accept","digest":"PQvHbVfbFTFPND6zLkPSd6UWqJCv7Liv27NWCena3Gc","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"4462794"}
+{"n":"cf-DA4-create","digest":"ET8PxzTexMCpE8M7VmUSEhiuLji7zL5MrFgejULNJ9b4","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA4-accept","digest":"7ei5J2aG2PcZwNDwyEEyXcNs8EVenbQ7LjXnBPnMxRk1","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"4462794"}
+{"n":"cf-DA5-create","digest":"AQc1S8Qg4Z91ZyGCdg3we8FNUDhFP3ftGWfEind5LGso","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA5-lo","digest":"CHBm5gVM6UxRDhD8tKfkWNyoPYsVA2PjAFoNybsAfPus","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA5-hi","digest":"By4GZcnudAbyaEkKWcqYxDB8K1DvRNTYkQ7SvxQXHqCa","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA6-create","digest":"9vksrZ1G8ZWzhTugP2pqg4QJcgXMh5scSEpMXgRNUGVH","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA6-lo","digest":"DAooKPNAkuo8KVPjo6HrnKURtFkG1QnzxkqW6uuCMmU7","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA6-hi","digest":"CzKAwkVawZMvNKmzT77SzNeE2WDDm9XxYrtcrZkzTyag","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA7-create","digest":"2LNv4G4RQ2VNE5MQoaTnm2eEMnpropxdhE5FegsoJcBL","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA7-lo","digest":"AxuHeVMbcqtJ1uCLWyVydSPRXZgpfVhijE4KoeLbZTvS","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA7-hi","digest":"E463zNQMXUMqNN3ysZZiPR5Aap2Ckipct41z83K4d6H","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA8-create","digest":"GK9JUVEhyRRkjFoW6wGevAQYWDjgDXpriag5sHdQ8VSP","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA8-lo","digest":"6JJ8745P79wDtPDdp1v2ApdukSoxDANcMN46ZMwuzpFn","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA8-hi","digest":"9RQ7NihBcYEjB2xxJAuCESVWWuGRKCX5H5HU99tLyyf1","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA9-create","digest":"465PVfYMTNfSuXSGRdqQzyXzF9LNq12urMd8NhVRJRcj","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA9-lo","digest":"3Dcwz7VdD8gUMMyJCjsLS4FCbgCYwAzvPim4qgZpgDFd","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA9-hi","digest":"BrjhxMXevfRYxLoPvDs5UNmUnEk9RUm3njiRkAsXHbsV","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA10-create","digest":"Cf1d9Jy95geJKESwU3wEZhw38g1YKGaxqdBdB9N2cbsB","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA10-lo","digest":"48Urfsdw3zwyHU3NUSNEJ595mnkjXQp5xgHDyiL6hpDL","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA10-hi","digest":"53ZB166pRNxoNwDtN8xcWZR1jSwoNjkbvQjxBF1o2594","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA11-create","digest":"FMyNwG7A2C5xUUmGZZKRPxH8ChUUDQ8ERivFgVFmGdz1","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA11-lo","digest":"AsJpc46JfcsAHD2gTaMn2LVaAMLDSSPubxHLk3NHj2XG","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA11-hi","digest":"ayYSrLECayzzxGedaM7doPs5zox1nkw7mjy1sQ77pGL","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA12-create","digest":"CG9PJW6nAkwmo6Kv3NFZtYJcUMRAYs4Ktfo3ugux4wvc","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA12-lo","digest":"2wqg3mLZJStpFxGtgYJoSK4djvjH7eL2ooUdTkugmu1a","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA12-hi","digest":"HUPFu8jV7cwqyGdgBn18ZafkxUfttq4uMw7ptXa49Qjw","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA13-create","digest":"AkVDPtDZbSeJV7DMdem6mLArwaBJjVrvoXjgKeikukjE","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA13-lo","digest":"GHmXho7K4SfUA8Hi4X32ZitaBsoRAVUVNSLVYZUfYVSk","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA13-hi","digest":"3rcNis7nTYWp1iTrudjki7CesVnAcRKtd2B443YM52y4","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA14-create","digest":"4DzGSw4fcVZySHNyJp9D2EU5zhq2WMUrwZBS37aZFJxV","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA14-lo","digest":"ENezB8gYn6WXMijrHMS93kWh66ycBcQQJ3GCE3fKeRg7","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA14-hi","digest":"2LoMgAJ66C2zJ39cjp9cmCiiiDtiMS99vHecHjd8UwCM","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA15-create","digest":"2RW3BEZKmSeQ5BnYtM947yhXtTeh9LjAJcXyJARcGGTB","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA15-lo","digest":"7iZxEJ24ghMx41sX3gfWgP9Jn21HTQctBiCPTNDZVr3s","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA15-hi","digest":"GNqnNmKJodzrnWxRNnPf5SaHU3mam9wdrztgZ3sQAYa8","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA16-create","digest":"Ah34E7j9kWfK4VgvFYWAG4EDkhrk61M3GR2BZz865dot","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA16-lo","digest":"B8aPftDCfAaWRA3SvDBTDVZPAFqMB33mMdGYLabRuJeA","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA16-hi","digest":"GLMobk47BPRFTTa4CoAchCSiRC2ZeABkFHVYSs2hLevW","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA17-create","digest":"967L9LVR6zyZMi2mT5ujVszKKAseyJ7jjFQfSkqcJppJ","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA17-lo","digest":"9xGNZqo8XsGeYQu9bMsRRK3Me2uiUzGRRRjV6pcY3GvM","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA17-hi","digest":"AFrkKpgn4PiNp4QGoBj7K5ZjyhUV83bgKpMF7caq6s57","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA18-create","digest":"HwWGjkYpisuew1WAY5fRnaCruui4ftg6oNHHgZnATRK5","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA18-lo","digest":"FmZeoEUEZXijSrajnuT8pqqActDo2LqmPNtqZQCHwgnE","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA18-hi","digest":"FQXX2kTVyuUpKfXMtAd5XBoBYkw2JskDARxY72ZZZadm","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA19-create","digest":"5yid65fAuPxpWr9v1zbRWhunu2ycsH4kVUDbiiG9xWqX","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA19-lo","digest":"BFA2WpW8Kj5DanzrASwqCTbVG5rN1ryhs9hTHxG4Vrrs","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA19-hi","digest":"25jG55TpcQskv2jfJnf1AsFze5PNrUrZvf684ZNxZ8pE","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+{"n":"cf-DA20-create","digest":"6u1qaWLxTPE5xgevcJ9DGDqn3WTksYatZZaGf1XeiFyx","status":"success","error":null,"gas":"1000000/3397200/987901/99","budget":"5397200"}
+{"n":"cf-DA20-lo","digest":"Duf7VG67zhLN6MDJLfj7agYqLV5MFXptmo9tdiQvgFs1","status":"failure","error":"InsufficientGas","gas":"1000000/4924800/4924308/492","budget":"2474891"}
+{"n":"cf-DA20-hi","digest":"3KB2EYTC2W9iVWqmJbbu9K5UMQu3p8FrbThtLa79Sjaz","status":"success","error":null,"gas":"1000000/6399200/4924308/492","budget":"2474892"}
+exit=0
+$ bash <scratchpad>/r6-147-3.sh <scratchpad>/REPORTE_MULTIGAME_147_parte3.txt
+{"grep1_40_a_64_hex":"lineas y valores distintos"}
+129
+33
+{"grep2_0x_8_o_mas_hex":"lineas y valores distintos"}
+107
+25
+{"grep3_claves_rutas_usuario":"lineas que acierta (se listan abajo)"}
+1707:$ bash -c . <SMOKE_DIR>/env.sh && . "$SMOKE_DIR/ids.env" && smoke_guard && P=$(cat "$SMOKE_DIR/sui.pid") && jq -nc --arg p "$P" '{pid_de_sui_start_propio: $p}' && ls -l /proc/
+{"grep4_hash_abreviado":"lineas"}
+0
+{"rastros_de_ejecucion_accidental":"command not found (lineas); Cannot run genesis|sui_config|Address already in use (lineas, listadas)"}
+1
+136:- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls`, 12 hex de `sha256sum`; nunca `cat`): al empezar (anexo 3.1), **tras la génesis**, t
+172:- `~/.sui/sui_config/`: solo `client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`: **idéntico**. `du -sk <H
+179:- Guardas sobre este borrador: `grep -c 'command not found'` y `/usr/bin/grep -nE 'Cannot run genesis|sui_config|Address already in use'
+196:$ bash -c sha256sum <scratchpad>/capture.sh <scratchpad>/forma.sh <scratchpad>/audit_dev.sh; git -C <repo> rev-parse HEAD; git -C <repo>
+222:2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1725:2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+{"control_de_direcciones_C7":"solo conteos; conjuntos G-2 (5) y G-2+anteriores (20)"}
+5
+20
+0
+0
+     13 0
+13
+0
+0
+0
+0
+{"guarda_de_sui":"stat, ls, 12 hex de client.yaml, du de .move"}
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1
+1
+ef12fd09615f
+229136	<HOME real>/.move
+0
+{"puerto_9000_ajeno":"igual que al empezar"}
+exit=0
