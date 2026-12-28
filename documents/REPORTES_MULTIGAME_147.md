@@ -1987,3 +1987,1638 @@ $ git -C <repo> status -sb
 exit=0
 $ git -C <repo> stash list
 exit=0
+
+
+---
+
+## Parte 2 — TASK-2 (punto de control 2): nota del orquestador
+
+**Verificaciones del orquestador (2026-12-28; todas de solo lectura salvo los dos gates baratos del punto 3, que no escriben en el árbol).**
+
+1. *Auditoría mecánica de la transcripción del DEV* (`audit_dev.sh`; acumulada de la TASK-1 y la TASK-2, deduplicada por id: 182 comandos Bash distintos y 61 Write/Edit; la TASK-1 ya estaba auditada con 63 y 16). Heredoc 0, `sed -i` 0, `node -e`/`python3 -c` 0, `awk` con redirección 0, `pkill` 0, `docker` 0, `rm` 0, faucet/`new-address`/regenesis 0, `gh api -f`/`-X` 0, `suiup` 0, Railway/Chrome/`sudo`/segundo plano 0, `sui` sin `printf 'n\n' |` delante 0, git que modifica 0 (solo `status` y `stash list`). Lo que el auditor marca y es excepción permitida o desvío menor declarado: `echo $$ > "$SMOKE_DIR/sui.pid"` (excepción (i)); `printf 'n\n' |` de `suic`/`suic_v1`/`sui --version` (excepción (iii)); `cat <anexo> >> <reporte>` (armado); un `curl` GET a una URL pública de `raw.githubusercontent.com`; `sleep 3` tras el `kill`; los `:9000` de `ss -ltn` para anotar el servicio ajeno. **Desvíos menores de C-13, todos declarados por el DEV y sin efecto:** un `| tee house.v1.fields.json` (salida de `jq` hacia un archivo nuevo de `<SMOKE_DIR>`), un `printf "%s\n" "$ADMIN"` dentro de `<( … )` para comparar con `cmp` sin imprimir la cuenta, y un `echo "SIN-FUENTE …"` a pantalla dentro de un bucle de comprobación de hashes (no escribe nada). Las 28 líneas con `sui client` son todas `suic`/`suic_v1`, funciones de `<SMOKE_DIR>/env.sh` (escrito con Write y leído entero por el orquestador): fijan `SUI_CONFIG_DIR` y `HOME` de la génesis aislada, comprueban el sha256 completo del binario en cada llamada y `smoke_guard` exige que el env activo sea `localnet` con el RPC exactamente `http://127.0.0.1:19000`; ninguna corrió contra testnet ni contra la config por defecto. `test-publish`, `test-upgrade` y `sui start` solo sobre esa localnet. Los únicos archivos del repo editados con Edit son `deployment.test.mjs` (8 ediciones) y `publish.test.mjs` (5); las fixtures se copiaron con `cp`/`jq` (Q-10).
+2. *Cierre*: ningún proceso `sui`, 19000 libre, el 9000 ajeno con las mismas dos líneas de escucha, `~/.sui` con una sola entrada (`client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`), `~/.move` 229136, sin stash, HEAD `61a5225`, y `git status` con exactamente los 7 archivos de la TASK-2 y ningún archivo nuevo.
+3. *Comprobaciones propias sobre el árbol*: `git diff --stat` idéntico al del reporte (7 archivos, +150/−150). Las fixtures son coherentes entre sí: el `chainId` `75c818c8` es el mismo en `localnet-upgrade-base.deployment.json`, `localnet.upgraded.deployment.json` y `Published.upgrade-base.localnet.toml`; el paquete v1, el del upgrade y el `UpgradeCap` coinciden entre las cuatro; el json del upgrade trae `packageVersion` 2, `suiCliVersion` `1.86.1-a303423c9359`, `frameworkRev` del piso de la 146, el `sourceCommit` fijo de test y 24 `typeOrigins`; `localnet-upgrade-duel-coinflip.json` trae `success` y el `gasUsed` 1 061 000 000 / 87 301 200 / 2 621 738; `localnet-object-package.json` trae la versión 2 y `content.Package` con solo `id`, `linkage_table`, `type_origin_table` y `version`. Los literales de los dos tests son los valores de esas fixtures. **`node --test scripts/*.test.mjs` = 173 tests, 173 pasan, 0 fallan y `node scripts/publish.mjs check` = `1 despliegue(s) válidos y coherentes con Published.toml`**, corridos por el orquestador (el árbol sigue con los mismos 7 archivos).
+4. *§R-6 y control de direcciones sobre el diff*: grep 3 (rutas, claves, usuario) y grep 4 (abreviaturas con puntos suspensivos): 0 y 0. Los IDs de 64 hex que el diff agrega son 7, todos de la génesis desechable de G-1: seis IDs de objeto o paquete y **una dirección de cuenta de esa génesis** (la del firmante, `ADMIN`), que aparece en 10 líneas `+` de `localnet-upgrade-duel-coinflip.json` (6 `AddressOwner`, 1 `owner`, 3 `sender`): es la salida cruda de la CLI, igual que la de `HEAD` con la génesis anterior. El control de C-7 excluye las fixtures por diseño (handoff, C-7 (i)); sobre el diff **sin** fixtures es 0 con el conjunto combinado de 15 y sobre las otras cuatro fixtures es 0 con el conjunto de G-1 (5). Esa dirección es de una cuenta efímera que nace y muere con la localnet aislada, no de una cuenta del dueño.
+
+**Decisiones del orquestador sobre lo que pide el DEV (no hay STOP levantado).**
+
+- **(a)** El **commit 1** (las cinco fixtures y los literales de los dos tests: los 7 archivos) se hace después de la revisión del MID de esta parte y antes de la TASK-3 (H-14).
+- **(b)** Las dos rutas `effects.created.*.owner` de las fixtures de TASK-1a de upgrade (por el **largo** del arreglo `effects.created`: 2 contra 1) **no son S-8b**, igual que en 146 (`REPORTES_MULTIGAME_146.md`, revisión del MID y decisión del orquestador); la posición de la entrada `published` en `objectChanges` es un índice de arreglo, no una clave.
+- **(c)** Upgrade pagado desde el saldo de dirección (2.8c): se acepta la forma distinta (`effects.accumulatorEvents`, `gasData.payment` vacío) y **no se pide otra corrida de `publish.mjs upgrade`**: la función pura `parseUpgradeOutput` lee bien las dos salidas reales (versión 3 y mismo `UpgradeCap`) y, si algo fallara después de un upgrade irreversible, el mensaje del script ya da la receta `record --upgrade`. La confirma el MAYOR en su revisión de la evidencia; si la objeta, es una corrida extra de G-2, no un cambio de script.
+- **(d)** Costo y saldo (se le avisa al dueño en el chat): publicar 1 087 246 000 MIST; upgrade `E` 1 146 667 363, `R` 1 145 679 462, `B` 1 147 667 363, **idénticos a la PV 146**; desde el saldo de dirección `R` 1 145 679 363; preliminar `S1` 1,40 SUI y `S2` 2,55 SUI (el cálculo oficial es de 4.4).
+- **(e)** Lo medido en 2.5b y 2.8 sobre el cobro de un upgrade que falla (1 061 000 262 MIST, no el presupuesto entero) y sobre la frase de `contracts/README.md:1500` queda para 4.1 (c) de la TASK-4 (el MAYOR esperaba ≈ 1 061 000 000 más el almacenamiento: se cumple).
+- **(f)** El `<SMOKE_DIR>` de G-1 y los dos directorios `bc147-*` de la parte 1 se borran (ruta literal) solo con la autorización del dueño, después de guardar esta parte.
+
+---
+
+## Parte 2 — reporte del DEV (transcrito sin editar)
+
+## Task completado: HANDOFF_MULTIGAME_147 — TASK-2 (punto de control 2, parte 2 de 4). TASK-3 (con 3b o 3b-min) y TASK-4: pendiente
+
+**Diferencia de cómputo o `storageCost` respecto de la PV 146: NO.** Publicar (1.83.0) y upgrade real (1.86.1) dieron, cifra por cifra, las de la PV 146: publicar cómputo 1 041 000 000 / storage 46 246 000 / rebate 0 / presupuesto 1 088 246 000; upgrade cómputo 1 061 000 000 / storage 87 301 200 / rebate 2 621 738 / `E` 1 146 667 363 / `R` 1 145 679 462 / `B` 1 147 667 363 (`B − E` = 1 000 000). Las únicas cifras de storage distintas de esas son las del upgrade pagado desde el saldo de dirección (2.8c: storage 86 313 200, −988 000; rebate 1 633 837, −987 901), que no es una diferencia con la PV 146 (esa corrida no midió esa forma) sino la predicción de la regla 2.8c (7), cumplida. Detalle en "Costos y saldo".
+
+> Fecha de la corrida: 2026-12-28. Alcance de esta sesión: solo la TASK-2 (pasos 2.1 a 2.10, G-1); no se abrió la TASK-3. Las salidas de cada comando están en los anexos que siguen a este texto (cada una lleva su línea `$ <comando>` y `exit=<código>`); rutas y usuario sustituidos por `<repo>`, `<HOME real>`, `<scratchpad>`, `<SMOKE_DIR>` (= `<scratchpad>/g1-147`), `<usuario>` y `<login GitHub>`. Las cuentas de la génesis se nombran solo por su rol (`ADMIN`, `A`, `B`, `C`); ninguna dirección de cuenta aparece en el texto ni en los anexos (control de C-7 más abajo).
+
+### Lo que el orquestador tiene que leer primero
+
+1. **G-1 completo, sin ningún STOP.** Localnet aislada del 19000 con la CLI 1.86.1 (hash comprobado en cada llamada), **PV de la localnet medida por gRPC = 147** (al abrir, `checkpointHeight` 201, y otra vez antes de cerrar, 3934), chain id corto `75c818c8`. El cliente 1.83.0 contra el nodo 1.86.1 / PV 147 **anda** (2.2 y 2.3): solo el aviso `[warning] CLI's protocol version is 140, but the active network's protocol version is 147`; ningún error de decodificación ni de versión de API (S-4 no se levanta).
+2. **Costos de publicar y de upgradear: idénticos a la PV 146** (tabla "PV 146 → PV 147" en "Costos y saldo"): la predicción del MAYOR se cumple exacta. `computationCost − (1 000 000 + P)` = 0 con `P` = 1 060 000 000 (4 módulos + 2 dependencias leídos de `object-output.json` y del comando `Upgrade`).
+3. **Dos mediciones nuevas del cobro de un upgrade que no llega a ejecutarse bien** (primeras de #73; "Costos y saldo"): (a) la sonda 2.5b con presupuesto 1 060 000 000 es **rechazada antes de ejecutar** (`Gas budget: 1060000000 is lower than min: 1061000000`; sin digest; saldo idéntico antes y después); (b) con 1 100 000 000 se **envía y falla con `InsufficientGas`**, con digest, y cobra **1 061 000 262 MIST** (cómputo 1 061 000 000 + storage 2 622 000 − rebate 2 621 738), **no** el presupuesto entero; (c) el reintento con el pubfile viejo (`PackageIDDoesNotMatch` en el comando 1) deja digest y cobra **los mismos 1 061 000 262 MIST** (`P` + 1 000 000 + 262). No S-5 (ninguna de las dos sondas tuvo éxito). Lo que `contracts/README.md:1500` dice ("se pierde el presupuesto entero") no es lo medido para este caso: queda para 4.1 (c), no se editó.
+4. **Upgrade pagado desde el saldo de dirección (2.8c): éxito y todas las cifras de la regla (7) se cumplen** → no hay S-14. `gasData.payment` = `[]`; `E` = `E_ctl` = 1 146 667 363; `B` = 1 147 667 363; `computationCost` 1 061 000 000; `R` = 1 145 679 363 = `R` de 2.6 − 99; la baja del saldo de dirección (5 000 000 000 → 3 854 320 637) = `R`. **Para el orquestador, sin editar ningún script (2.8c (6)):** la salida cruda de ese upgrade difiere en forma de la pagada con moneda: **clave nueva `effects.accumulatorEvents`** (arreglo de objetos con `accumulatorObj`, `address`, `operation`, `ty`, `value.integer`), `transaction.data.gasData.payment` vacío (desaparecen las claves de sus elementos) y largos de array menores (`effects.mutated` 2→1, `effects.modifiedAtVersions` 2→1, `objectChanges` 3→2); `objectChanges` trae **un solo `published`** y el `UpgradeCap` como `mutated`. **La función pura `parseUpgradeOutput` de `deployment.mjs` (la que usa `publish.mjs`) la lee bien** (probada sobre las dos salidas con una sonda de solo lectura; anexo 2.8c): devuelve paquete v3, versión 3 y el mismo `UpgradeCap`. El JSON de `tx-block` **no trae** campo de expiración (ni en `.transaction.data` ni en `.transaction`): no es STOP.
+5. **Juntar monedas, las dos formas (2.8b), medidas:** `merge-coin` con una tercera moneda de gas: éxito, `gasUsed` 1 000 000 + 1 976 000 = 2 976 000; PTB `--merge-coins gas "[@<ID>]" --gas-coin @<ID>`: éxito, 1 000 000 + 988 000 = 1 988 000 (dry run previo: estimado 2 988 000 con el colchón de la CLI). La sintaxis del PTB pide `@` también en `--gas-coin` (el primer intento sin `@` falló en el parser del PTB, sin transacción: no es STOP).
+6. **Fixtures del grupo R recapturadas (Q-10 = recaptura real) y literales editados; los 7 rojos pasan a verde por la causa real:** `node --test scripts/*.test.mjs` = **173 tests, 173 pasan, 0 fallan**; `check` = `1 despliegue(s)…`; `npm test -w app` = **97 archivos, 2138 tests, 0 fallos** con las fixtures nuevas. Árbol: **7 archivos modificados** (las 5 fixtures y los dos tests), nada más. H-A resuelta: `deployment.test.mjs:568` editado como un literal más; el digest viejo completo no aparece en ningún otro archivo fuera de `documents/`.
+7. **Formas (2.8 (2) y 2.9 (1)):** sin claves distintas, salvo lo que 146 ya declaró (2 rutas `effects.created.*.owner` de `localnet-upgrade-dry-run.json` y de `localnet-upgrade.json`, por el **largo** del arreglo `effects.created`: 2 en la fixture de TASK-1a, 1 en el upgrade real; **no las traté como S-8b**, igual que en 146; pido que lo confirmen) y la posición de la entrada `published` en `objectChanges` de `localnet-upgrade-duel-coinflip.json` (índice 1 en `HEAD`, 2 ahora; es un índice de arreglo, no una clave).
+8. **Observación para que la tenga el orquestador (sin explicar, no concluyo causa):** la publicación del v1 con el cliente 1.83.0 usó las **5 monedas** de `ADMIN` como pago de gas (`gasData.payment` de 5) y dejó una sola moneda; el upgrade de 2.6, la sonda 2.5b (b), el reintento y las dos formas de juntar monedas usaron 1 moneda (`gasData.payment` de 1), y el upgrade de 2.8c ninguna. Dato para U2.5, no para el costo.
+9. **Sin STOPs.** Decisiones que pido: ver "STOPs levantados y decisiones".
+
+### Branch (con SHA corto del HEAD) y árbol de partida
+
+- Worktree `<repo>`, rama `feature/issue-73-multigame`, **HEAD `61a5225`** (`61a52250beca76b6e4e94d558a39abcc2842fedd`) = `093353b` + dos commits **solo de docs** (`dd0628a`: D-20261228-01/02 en `DECISIONES.md`; `61a5225`: la parte 1 en `documents/REPORTES_MULTIGAME_147.md`; `git diff --stat 093353b 61a5225` en el anexo 2.0: dos archivos de `documents/`). C-2 cumplido.
+- `git status -sb` limpio al arrancar (lo vi en la primera llamada de la sesión, que no pasó por `capture.sh`; no se pega) y, **al entregar, solo los 7 archivos de la TASK-2** (anexo 2.10).
+- Scripts auxiliares verificados con `sha256sum` contra el mensaje de reanudación antes de usarlos y vueltos a verificar al armar este reporte (anexo 2.0): `capture.sh` `a60728ef3ca450ef67fdbab7b3c9723c0bae65a22f16192efe43467bbb23e396`, `forma.sh` `1f367e0b8341964ecea9163e37985e6d000ff0c410dce5952738d9c4612a7e7d`, `audit_dev.sh` `dff8ab1afa2d028547da1e06ca14ff5c8fcf302dc8a804919cc18e9e1f83697c` (coinciden; S-10 no se levanta).
+- Node `v26.13.0`; CLI de la red y del upgrade `sui 1.86.1-a303423c9359` (sha256 `2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c`); cliente de v1 `sui 1.83.0-16d2dc1e05ed` (sha256 `29e1beb96434d0d2e00642929dbab1d8813039b80c3eb514bbae2751fb2648fa`); los dos hashes se comprueban **dentro de las funciones** `sui_ok`/`sui_v1_ok` de `env.sh` en cada llamada (C-3); `sui --version` de los dos en el anexo 2.2.
+
+### Archivos modificados/creados
+
+`git status --short` al entregar (anexo 2.10) y `git diff --stat` (anexo 2.9-check):
+
+```
+ contracts/scripts/deployment.test.mjs              |  24 ++---
+ .../fixtures/Published.upgrade-base.localnet.toml  |   8 +-
+ .../scripts/fixtures/localnet-object-package.json  |  56 +++++------
+ .../fixtures/localnet-upgrade-base.deployment.json |  16 ++--
+ .../fixtures/localnet-upgrade-duel-coinflip.json   | 106 ++++++++++-----------
+ .../fixtures/localnet.upgraded.deployment.json     |  70 +++++++-------
+ contracts/scripts/publish.test.mjs                 |  20 ++--
+ 7 files changed, 150 insertions(+), 150 deletions(-)
+```
+
+(Copia de la salida real del anexo 2.9-check.) `git diff --numstat` de los dos tests: `deployment.test.mjs` +12/−12 y `publish.test.mjs` +10/−10. Sin archivos nuevos en el repo. **No se tocó** `contracts/README.md`, `documents/` (ni `REPORTES_MULTIGAME_147.md` ni `STATUS.md:203`), `contracts/sources`, `contracts/tests`, `Move.toml`, `Move.lock`, `Published.toml`, `deployments/testnet.json` (`cmp` con las copias de 1.0: iguales tras 2.6), `publish.mjs`, `deployment.mjs`, las fixtures de forma de TASK-1a, `localnet.deployment.json`, `Published.localnet.toml`, `contracts/fixtures/*`, `app/**`, `ci.yml`.
+
+### Qué se implementó (3 líneas máx)
+
+- G-1 sobre la PV 147: v1 con el cliente 1.83.0, upgrade con la 1.86.1, costo (publicar, dry run, real, sonda de presupuesto bajo, reintento, juntar monedas, upgrade pagado desde el saldo de dirección) y formas de todas las salidas.
+- Recaptura real de las 5 fixtures del grupo R y edición de los literales de `deployment.test.mjs` y `publish.test.mjs` (ninguna aserción, matcher ni fórmula cambió): 173/173/0 y `app` 97/2138/0.
+
+### Tests y gates (output pegado COMPLETO en los anexos; paths con placeholders)
+
+- **Tabla `ruta → viejo → nuevo` de cada literal cambiado.** Los valores nuevos salen de `jq`/`grep` sobre las fixtures nuevas (anexo 2.9-tabla; el comando que la armó, en 2.9-tabla-comando; el diff real de los dos tests en 2.9-difftests). Los valores viejos son los de `viejo-g1.txt` (1.7).
+
+| Archivo:línea | Qué | Viejo | Nuevo | Fuente (`jq`) |
+|---|---|---|---|---|
+| `deployment.test.mjs:356` | comentario | `CLI 1.86.0 sobre un v1 compilado con la 1.83.0; …` | `CLI 1.86.1 sobre un v1 compilado con la 1.83.0; …` | — |
+| `deployment.test.mjs:371` `ORIGINAL_PKG` | `.originalPackageId` | `0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672` | `0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c` | `localnet-upgrade-base.deployment.json` |
+| `deployment.test.mjs:372` `UPGRADED_PKG` | `.packageId` | `0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0` | `0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036` | `localnet.upgraded.deployment.json` |
+| `deployment.test.mjs:373` `UPGRADED_CAP` | `.upgradeCapId` | `0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2` | `0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054` | `localnet.upgraded.deployment.json` |
+| `deployment.test.mjs:374` `UPGRADED_DIGEST` | `.upgrades[0].txDigest` | `PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv` | `3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E` | `localnet.upgraded.deployment.json` |
+| `deployment.test.mjs:377` `UPGRADE_META.suiCliVersion` | `.suiCliVersion` | `1.86.0-dea419e6261a` | `1.86.1-a303423c9359` | `localnet.upgraded.deployment.json` |
+| `deployment.test.mjs:407` | `.timestampMs` | `1797291066337` | `1798494669229` | `localnet-upgrade-duel-coinflip.json` |
+| `deployment.test.mjs:568` | `.publishTxDigest` (H-A) | `BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF` | `D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14` | `localnet-upgrade-base.deployment.json` |
+| `deployment.test.mjs:706` | prefijo del regex de `PKG` del upgrade | `0x5fc4` | `0x8645` | 6 primeros caracteres de `UPGRADED_PKG` |
+| `deployment.test.mjs:743, :749, :792` | `chainId` | `29e4faac` | `75c818c8` | `.chainId` de las dos fixtures |
+| `publish.test.mjs:1045` `ORIGINAL_PKG` | idem `:371` | `0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672` | `0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c` | idem |
+| `publish.test.mjs:1046` `UPGRADED_PKG` | idem `:372` | `0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0` | `0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036` | idem |
+| `publish.test.mjs:1047` `UPGRADE_CAP` | idem `:373` | `0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2` | `0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054` | idem |
+| `publish.test.mjs:1048` `UPGRADE_DIGEST` | idem `:374` | `PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv` | `3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E` | idem |
+| `publish.test.mjs:1049` `UPGRADE_LOCALNET_CHAIN_ID` | `.chainId` | `29e4faac` | `75c818c8` | idem |
+| `publish.test.mjs:1050` `REAL_SUI_VERSION_OUTPUT` | `sui --version` de la CLI de `ci.yml` | `'sui 1.86.0-dea419e6261a\n'` | `'sui 1.86.1-a303423c9359\n'` | `ci.yml:18-25` (1.1c de la parte 1) |
+| `publish.test.mjs:1475, :1849, :1887` | `suiCliVersion` del meta / flag `sui-cli-version` | `1.86.0-dea419e6261a` | `1.86.1-a303423c9359` | `localnet.upgraded.deployment.json` |
+| `publish.test.mjs:1564` | **solo el primer argumento** del `.replace` | `'chain-id = "29e4faac"'` | `'chain-id = "75c818c8"'` | `.chainId` (H-D: el segundo argumento y los demás `cb1e492c` de `:1379, :1381, :1565, :1571, :1915` no cambian) |
+
+  **No cambiaron, como dice el mapa de 1.6:** `deployment.test.mjs:1, :41, :43, :44-45, :257, :400, :750` y `publish.test.mjs:69, :1090, :1786` (`SUI_CLI_VERSION`/`N`/`toolchain` de fixtures de forma de TASK-1a o de la fila de `HEAD` que no es de G-1). `publish.test.mjs:1051` (`HEAD_SHA`) tampoco.
+
+- **H-A, la lista que pidió el orquestador (grep mecánico del digest viejo completo en los dos tests, anexo 2.9-digest):** el literal `BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF` aparece **solo en `deployment.test.mjs:568`** (no hay copia en `publish.test.mjs`). Las líneas que **leen o comparan** el `publishTxDigest` del v1 **sin literal** (lo toman de la fixture, así que se actualizan solas): `deployment.test.mjs:565-566` (el bucle `for (const key of ['originalPackageId', … 'publishTxDigest', …])` que compara `deployment[key]`, el json del upgrade, con `UPGRADE_BASE[key]`) y `publish.test.mjs:1504-1506` (el mismo bucle, sobre el json que escribe `commandUpgrade`). `deployment.test.mjs:186` usa `DIGEST` (un literal de test sin relación con G-1). Tras la edición, el mismo grep sobre el repo (fuera de `documents/`) no da ningún acierto del digest viejo (anexo 2.9-busqueda-despues).
+- **Los 7 rojos de la parte 1 pasan a verde por la causa real** (`REAL_SUI_VERSION_OUTPUT` = la CLI de `ci.yml`): variante A `:1450` y las seis "en testnet" `:1671, 1690, 1720, 1766, 1806, 1822`, cada una con `✔` por nombre (anexo 2.9-siete).
+- **`node --test scripts/*.test.mjs` (Node `v26.13.0`): `tests 173`, `pass 173`, `fail 0`, `cancelled 0`** (salida completa en el anexo 2.9-tests). **`node scripts/publish.mjs check` = `1 despliegue(s) válidos y coherentes con Published.toml`** (con `contracts/deployments/localnet.json` movido, `ls deployments` = `testnet.json`; anexo 2.9-check).
+- **`npm test -w app` con las fixtures nuevas de G-1 ya escritas:** `Test Files 97 passed (97)`, `Tests 2138 passed (2138)` (anexo 2.9-app); `app/src/sui/config.test.ts` lee entera `localnet.upgraded.deployment.json`.
+- **Contracts (build/lint/test de Move):** no se corrieron en la TASK-2 (no hay cambio de fuentes ni de `Move.lock`); `Move.lock`, `Published.toml` y `deployments/testnet.json` con `cmp` contra las copias de 1.0 después de 2.6: **iguales** (anexo 2.6), y `git status` limpio en `contracts/` salvo lo de arriba.
+
+### Verificación manual / smoke 🧪 (G-1, pasos 2.1 a 2.10)
+
+**2.1 Localnet (Receta P).** `ss -ltn`: 9000 ajeno escuchando (2 líneas de escucha, línea base guardada), 19000 libre (conteo 0). `env.sh` escrito con Write (con `sui_ok`, `sui_v1_ok`, `smoke_guard_pre`, `smoke_guard`, `smoke_guard_v1`, `suic`, `suic_v1`, `act_as`). Génesis con `sui_ok &&` delante y sin ningún `suic` (exit 0); `~/.sui` idéntico justo después (12 hex `ef12fd09615f`, solo `client.yaml`; esa guarda se corrió sin `capture.sh`). `exec "$SUI" start --network.config … --fullnode-rpc-port 19000` como comando en segundo plano del harness con `sui_ok &&` delante. **Dueño del puerto:** `kill -0` del PID de `sui.pid` OK y `ss -ltnp 'sport = :19000'` con `sui-v1.86.1` y **el mismo PID** (conteo `pid=<PID>,` = 1; anexo 2.1). `smoke_guard` en verde (alias `localnet` = `http://127.0.0.1:19000`), `active-env` `localnet`, chain id Base58 `8vmfhiCh5x1WJBQiZspN2esVxQWJ9eJYYhLSqyUEHoU1`, hex `75c818c8`. **`addresses.json` con 5 entradas (`jq '.addresses | length'` = 5)**, sin imprimirlo; `ids.env` con `ADMIN` (entrada 1), `A`, `B`, `C` (entradas 2, 3, 4) generado con `jq` desde `addresses.json`; el conjunto de direcciones de G-1 (`direcciones-g1.txt`, tamaño **5**) con `jq -r '.addresses[][1]' | sort -u`. **PV de la localnet MEDIDA por gRPC (`getServiceInfo` + `getEpoch` con la máscara `protocol_config.protocol_version`; sonda `probe/pv.mjs` escrita con Write, `node_modules` enlazado): `{"chainId":"75c818c8","epoch":"0","checkpointHeight":"201","server":"sui-node/unknown","protocolVersion":"147"}`** (anexo 2.1); otra vez al final, con altura 3934: también 147.
+
+**2.2 Sonda de viabilidad del cliente 1.83.0 contra el nodo 1.86.1 / PV 147 (anexo 2.2): ANDA.** Los cuatro pasos en orden: `smoke_guard_v1` y `suic_v1 --json active-address` (= `ADMIN`, comparado sin imprimirlo); `suic_v1 --json gas` (misma forma que con la 1.86.1: `addressMistBalance`, `addressSuiBalance`, `gasCoins`; 5 monedas de 30 000 000 000 000 000 MIST); `chain-identifier` (hex `75c818c8`, igual al de la 1.86.1); dry run de `test-publish --build-env testnet --pubfile-path <SMOKE_DIR>/Pub.v1.dry.toml --dry-run` desde `<SMOKE_DIR>/v1/contracts` (`git archive 26f2676 contracts`): `effects.status` `success`, cómputo 1 041 000 000, storage 46 246 000, rebate 0; después `test ! -e <SMOKE_DIR>/Pub.v1.toml` OK. Avisos del cliente (no son STOP, se declaran): `[warning] CLI's protocol version is 140, but the active network's protocol version is 147. … If publishing/upgrading returns a dependency verification error, then install the latest CLI version.` (sin error de verificación de dependencias después). Dos ruidos míos en el anexo: un filtro de `jq` mal escapado (`\.` dentro de un `-c` entre comillas) falló al compilar y el cliente 1.83.0, al escribir en una tubería cuyo lector ya había salido, imprimió `Broken pipe … Aborted (core dumped)` y `exit=3`; no es una falla del cliente contra el nodo, y el mismo paso se repitió bien en el comando siguiente.
+
+**2.3 v1 con la 1.83.0 y su costo (anexos 2.3 y 2.3b).** `act_as "$ADMIN"`, `test-publish --build-env testnet --pubfile-path <SMOKE_DIR>/Pub.v1.toml` (exit 0): digest `D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14`, `timestampMs` `1798494513902` (`2026-12-28T21:48:33.902Z`), paquete `0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c` versión 1, módulos `game` y `house`; creados `UpgradeCap`, `House`, `Publisher` y `HouseCap`. **Medida 1:** `gasUsed` cómputo 1 041 000 000, storage 46 246 000, rebate 0 → neto **1 087 246 000**; `gasData.price` 1000, `gasData.budget` **1 088 246 000**. **Igual que la PV 146** (§1: 1 041 000 000 / 46 246 000 / `B_pub` 1 088 246 000). `record` **sin `--out`** con `test ! -e <SMOKE_DIR>/meta.json` antes, `--chain-id 75c818c8 --source-commit 26f267626d797f3b2b1939c0fec496103b6d135f --sui-cli-version 1.83.0-16d2dc1e05ed --framework-rev 05ad86a3e86c522deea116f80dc2bf2309a53363`; escribió `contracts/deployments/localnet.json` (ignorado por git), copiado a `<SMOKE_DIR>/base.deployment.json` **antes** de upgradear (`schemaVersion 1`, `packageVersion 1`, `sourceCommit` = `26f2676`, `suiCliVersion` `1.83.0-16d2dc1e05ed`, `frameworkRev` `05ad86a3e86c522deea116f80dc2bf2309a53363`). `House` leída antes (`suic --json object`): `version` 1, `fee_rate` 0.0, `fees_collected` "0", `min_bet` 1000000, `max_bet` 50000000000. Pago de gas del publish: **5 monedas** (`gasData.payment` de 5), una sola moneda después (149 999 998 912 754 000 MIST = 150 000 000 000 000 000 − 1 087 246 000).
+
+**2.4 Pubfiles (Receta U; anexo 2.4).** Cuatro copias de `Pub.v1.toml` hechas con `cp` y con Edit **solo en la línea `source`** (`diff` contra el original: 2 líneas, la de `source`): `Pub.v1.repo.toml` y `Pub.v1.retry.toml` (`source.local` = `<repo>/contracts`), `Pub.v1.fixture.toml` (`<REPO>/contracts`) y **`Pub.v1.probe.toml`** (nueva, `<repo>/contracts`).
+
+**2.5 Dry run del upgrade por el script (medida 2: `E`; anexo 2.5).** `sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path <SMOKE_DIR>/Pub.v1.repo.toml --out <SMOKE_DIR>/upgraded.A.json --dry-run` desde `<repo>/contracts`: **`Dry run ok. Gas estimado: 1146667363 MIST.`**, exit 0, `git status` sin cambios. Crudo (`dry-run-output.json`): `status` `success`, `computationCost` 1 061 000 000, `storageCost` 87 301 200, `storageRebate` 1 633 837, `nonRefundableStorageFee` 163 → **`E` = 1 146 667 363 = la `E` de la PV 146** (§1).
+
+**2.5b Sonda de presupuesto bajo, dos presupuestos (informativa; antes de 2.6; anexo 2.5b).** `suic test-upgrade --help` confirma `--gas-budget <GAS_BUDGET>` (en MIST). Con `Pub.v1.probe.toml`, desde `<repo>/contracts`, `act_as "$ADMIN"`:
+
+| Punto | `--gas-budget` | Resultado | Digest | Saldo de la moneda de gas de `ADMIN` antes → después |
+|---|---|---|---|---|
+| (a) | 1 060 000 000 (= `P`) | **rechazado antes de ejecutar:** `Gas selection failed … Error checking transaction input objects: Gas budget: 1060000000 is lower than min: 1061000000` | **sin digest** | 149 999 998 912 754 000 → 149 999 998 912 754 000 (**idéntico**) |
+| (b) | 1 100 000 000 | **enviado y fallido:** `Error executing transaction 'AK9fHbGELBfimXcfAfoe9trEhE8oJZesxhV8eXmiqj6N': InsufficientGas`; `tx-block`: `status` `failure`, `error` `InsufficientGas` | `AK9fHbGELBfimXcfAfoe9trEhE8oJZesxhV8eXmiqj6N` | 149 999 998 912 754 000 → 149 999 997 851 753 738 (**−1 061 000 262**) |
+
+`gasUsed` de (b) (`jq` solo de `.effects.gasUsed` y `.effects.status`): cómputo **1 061 000 000**, storage **2 622 000**, rebate **2 621 738**, `nonRefundableStorageFee` 262 → **neto 1 061 000 262**, que coincide con la baja del saldo; `gasData.budget` de la transacción 1 100 000 000, `price` 1000. **El mínimo que informa el nodo en (a) es 1 061 000 000** = `P` + 1 000 000, como predijo el MAYOR. **Contra lo que esperaba el MAYOR (no medido):** "≈ 1 061 000 000 más el almacenamiento de los objetos mutados, y no 1 100 000 000" → **medido 1 061 000 262** (cargo + cómputo + un storage neto de 262 MIST). Ninguno de los dos tuvo éxito: **S-5 no se levanta**. `git status` sin cambios tras las dos. El cobro de (b) bajó el saldo de `ADMIN` (se releyó antes de 2.6: S-12 no aplica, el saldo es de ~1,5 × 10^17 MIST).
+
+**2.6 Upgrade real, variante A (medidas 3 y 4; anexos 2.6 y 2.7).** `sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path <SMOKE_DIR>/Pub.v1.repo.toml --out <SMOKE_DIR>/upgraded.A.json` (exit 0): digest `3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E`, `timestampMs` `1798494669229`, `packageVersion` 1 → **2**, paquete nuevo `0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036`, `typeOrigins` 24 (11 definidos en un upgrade), `sourceCommit` `61a52250beca76b6e4e94d558a39abcc2842fedd` (árbol limpio, HEAD real), `suiCliVersion` `1.86.1-a303423c9359`, `frameworkRev` `2177079a531428cdd05fc726d1fe539ea82ca34c`.
+- **Costos:** `gasUsed` cómputo 1 061 000 000, storage 87 301 200, rebate 2 621 738, `nonRefundableStorageFee` 262 → **`R` = 1 145 679 462**; `gasData.budget` **`B` = 1 147 667 363**, `price` 1000; **`B − E` = 1 000 000** (= 1000 × el precio de gas). Baja del saldo de `ADMIN`: 149 999 997 851 753 738 → 149 999 996 706 074 276 = **1 145 679 462** (= `R`).
+- **`P` con el recuento leído:** `object-output.json` crudo trae `module_map` con 4 módulos (`coinflip`, `duel`, `game`, `house`), `linkage_table` de 2, `type_origin_table` de 24 y `version` 2; el comando `Upgrade` de `upgrade-output.json` lista 2 dependencias (`jq` `.Upgrade[0] | length` = 2); el PTB son tres comandos (`MoveCall`, `Upgrade`, `MoveCall`). `P` = 1 000 000 000 + 10 000 000 × (4 + 2) = **1 060 000 000**; **`computationCost − (1 000 000 + P)` = 0**: la regla de la PV 143 se confirma para la PV 147.
+- **Cadena:** `typeOrigins` **24 (13 del ID original + 11 del upgrade)** iguales entre `upgraded.A.json`, `object-output.json` (CLI) y `SuiGrpcClient` (sonda `probe/origins.mjs`, `getObject` con máscara `package`): `cmp` de las tres tablas ordenadas sin diferencias; 11 con `definingId` = el paquete nuevo. `UpgradeCap` leído con `suic --json object`: `version` 2, `package` = el ID nuevo, `policy` 0.0; **mismo `UpgradeCap`** (`0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054`). **`House` intacta:** `version` 1, `fee_rate` 0.0, `fees_collected` "0", `min_bet` 1000000, `max_bet` 50000000000 (`cmp` del recorte con el de 2.3: idéntico).
+- **Pubfile reescrito por la CLI** (`Pub.v1.repo.toml`): `published-at` = el ID nuevo, **`version = 2`**, **`toolchain-version = "1.86.1"`**, `original-id` y `upgrade-capability` iguales. `git status` vacío; `cmp` de `Move.lock`, `Published.toml` y `deployments/testnet.json` con las copias de 1.0: iguales.
+
+**Medida 5, comparación `PV 146 → PV 147` (todas las cifras en MIST; la columna PV 146 es `REPORTES_MULTIGAME_146.md:110-111` y §1 del handoff):**
+
+| Cifra | PV 146 | PV 147 | Diferencia |
+|---|---|---|---|
+| Publicar: cómputo / storage / rebate | 1 041 000 000 / 46 246 000 / 0 | 1 041 000 000 / 46 246 000 / 0 | ninguna |
+| Publicar: neto / presupuesto `B_pub` | 1 087 246 000 / 1 088 246 000 | 1 087 246 000 / 1 088 246 000 | ninguna |
+| Upgrade dry run: cómputo / storage / rebate | 1 061 000 000 / 87 301 200 / 1 633 837 | 1 061 000 000 / 87 301 200 / 1 633 837 | ninguna |
+| `E` (estimado de la CLI) | 1 146 667 363 | 1 146 667 363 | ninguna |
+| Upgrade real: cómputo / storage / rebate | 1 061 000 000 / 87 301 200 / 2 621 738 | 1 061 000 000 / 87 301 200 / 2 621 738 | ninguna |
+| `R` (neto real) | 1 145 679 462 | 1 145 679 462 | ninguna |
+| `B` (presupuesto) / `B − E` | 1 147 667 363 / 1 000 000 | 1 147 667 363 / 1 000 000 | ninguna |
+| `P` / `computationCost − (1 000 000 + P)` | 1 060 000 000 / 0 | 1 060 000 000 / 0 | ninguna |
+| `gasData.price` | 1000 (= `referenceGasPrice` de testnet) | 1000 (= `referenceGasPrice` 1000, época 1327, parte 1) | ninguna; relación de precios 1 |
+
+**2.7 `record --upgrade` y la fixture del json (anexo 2.7).** Con `--meta` (el `meta.json` que dejó `upgrade`): `cmp upgraded.A.json upgraded.record.json` **idénticos** (exit 0). Variante de fixture: `fx/` con **solo** `upgrade-output.json` y `object-output.json` (`test ! -e <SMOKE_DIR>/fx/meta.json`), `--chain-id 75c818c8 --source-commit ab61256275c31ba3d4050bed1e33c695159ca92a` (el de `git show HEAD:…/localnet.upgraded.deployment.json | jq -r .sourceCommit`) `--sui-cli-version 1.86.1-a303423c9359 --framework-rev 2177079a531428cdd05fc726d1fe539ea82ca34c`: `diff` contra la variante A = **solo `sourceCommit`** (`61a52250beca76b6e4e94d558a39abcc2842fedd` contra `ab61256275c31ba3d4050bed1e33c695159ca92a`; **no** vacío: sin S-9). `check` con la variante A copiada a `contracts/deployments/localnet.json`: **`2 despliegue(s) válidos y coherentes con Published.toml`**, y **enseguida** `test ! -e <SMOKE_DIR>/localnet.g1.json && mv contracts/deployments/localnet.json <SMOKE_DIR>/localnet.g1.json` (`cmp` con `upgraded.A.json`: idéntico; `ls deployments` = `testnet.json`).
+
+**2.8 Reintento, su `gasUsed` y formas (anexos 2.8 y 2.8-formas).** (1) `suic --json test-upgrade --build-env testnet --pubfile-path <SMOKE_DIR>/Pub.v1.retry.toml` desde `<repo>/contracts` ⇒ `Error executing transaction '5mUmAzLut4zxvRibWGAVUGT4qzPuz3oeGSiSRFDA6yNw': PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch { package_id: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c, ticket_id: 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036 } } in command 1` (no hubo éxito: S-5 no aplica; el error sale por la salida del comando y deja digest). **`tx-block` del digest, solo `jq` de `status`, `gasUsed` y `gasData.budget`:** `status` `failure` con el mismo error, cómputo **1 061 000 000**, storage **2 622 000**, rebate **2 621 738**, `nonRefundableStorageFee` 262 → **neto 1 061 000 262** (baja del saldo de `ADMIN`: 149 999 996 706 074 276 → 149 999 995 645 074 014 = 1 061 000 262), `gasData.budget` 1 062 988 163 (el que armó la CLI al no recibir `--gas-budget`). **Contra `P`:** `P` + 1 000 000 de cómputo + 262 de storage neto. Es la **primera medición** de "un upgrade enviado que falla durante la ejecución paga el cargo" (`contracts/README.md:1501, 1566, 1619` lo dan por "≈ 1,06 SUI, no medido"); **lo que el reintento no mide (H-1):** el error temprano, que desde la PV 147 también paga el cargo previo, **no se midió**: queda "según el fuente del tag, no medido". `Pub.v1.retry.toml` quedó sin reescribir (`version = 1`). (2) **Formas por formato** (la fixture de `HEAD` contra la salida real de G-1, antes de recapturar, con `forma.sh`):
+
+| Fixture de `HEAD` ↔ salida real de G-1 | Resultado |
+|---|---|
+| `localnet-upgrade-dry-run.json` ↔ dry run crudo del script | **igual salvo 2 rutas** (`effects.created.*.owner` y `effects.created.*.owner.AddressOwner`): `effects.created` tiene **2** elementos en la fixture de TASK-1a (módulo de ensayo) y **1** en el upgrade real (el paquete); `objectChanges` 4 → 3 y el índice de `modules` 2 → 1. Es un **largo de arreglo**, no una clave distinta: declarado, **no tratado como S-8b** (igual que en 146; pido confirmación) |
+| `localnet-upgrade.json` ↔ `upgrade-output.json` | lo mismo (2 rutas, `created` 2 → 1, `objectChanges` 4 → 3, índice de `modules` 3 → 2) |
+| `localnet-upgrade-duel-coinflip.json` ↔ `upgrade-output.json` | **0 claves distintas**; en `arrays` solo el índice de la entrada `published` (`objectChanges.1.modules` → `objectChanges.2.modules`) |
+| `localnet-object-package.json` ↔ `object-output.json` sin `module_map` | igual (0) |
+| `Published.upgrade-before.localnet.toml` ↔ `Pub.v1.toml` | mismas claves (0 líneas de diferencia) |
+| `Published.upgrade.localnet.toml` ↔ `Pub.v1.repo.toml` reescrito | mismas claves (0); `toolchain-version` pasa de `1.84.0` (fixture de TASK-1a, no se toca) a `1.86.1` (valor) |
+| `Published.upgrade-base.localnet.toml` ↔ `Pub.v1.fixture.toml` | mismas claves (0) |
+| `localnet-upgrade-retry-error.txt` ↔ texto del reintento | `grep -c "PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch {"` = 1 en los dos |
+| `localnet-type-origins-upgraded.json` | **N** (la fixture de TASK-1b es un objeto, no un arreglo: mi `jq 'length'` sobre ella dio error, anexo 2.8-formas; su forma la cubre 3.6 (2)) |
+
+Las fixtures de forma de TASK-1a **no se tocaron**; no hay clave distinta en ninguna: S-8b no se levanta (con la lectura de arriba).
+
+**2.8b Juntar monedas, las dos formas (anexos 2.8b-ayuda y 2.8b).** Con las 5 monedas de **`C`** (cada una de 30 000 000 000 000 000 MIST; `suic merge-coin --help` y `suic ptb --help` leídos antes).
+- (1) `suic --json merge-coin --primary-coin <ID0> --coin-to-merge <ID1> --gas <ID2>` (una tercera moneda para el gas): digest `9VGttbVNXuAn2bTSkhbvgrpbdnGhxFXRY7vMrYF5EdEn`, `status` `success`, `gasUsed` cómputo 1 000 000, storage 1 976 000, rebate 0 → **2 976 000**. Saldos (solo `gasCoinId` y `mistBalance`): la primaria 30 000 000 000 000 000 → **60 000 000 000 000 000**; la juntada ya no existe; la de gas 30 000 000 000 000 000 → 29 999 999 997 024 000 (−2 976 000).
+- (2) `suic --json ptb --merge-coins gas "[@<ID4>]" --gas-coin "@<ID3>"`: **dry run** primero (la salida es texto, no JSON, aun con `--json`; solo se pegaron las líneas sin cuentas: `Dry run completed, execution status: success`, storage 988 000, cómputo 1 000 000, rebate 0, `Estimated gas cost (includes a small buffer): 2988000 MIST`); **real** con `--summary` (para no traer cuentas): digest `CQJ1DYBiBCgwnvSmNYhQNuoESKcbQJsCLTpFoagqS8ks`, `status` success; `tx-block`: `gasUsed` cómputo 1 000 000, storage 988 000, rebate 0 → **1 988 000**. Saldos: la moneda de gas 30 000 000 000 000 000 + 30 000 000 000 000 000 − 1 988 000 = **59 999 999 998 012 000** (exacto); la juntada ya no existe. Sintaxis: `--gas-coin` pide `@` (el primer intento sin `@` no armó el PTB: `Expected an address … Addresses or object IDs require the character '@'`; sin transacción).
+- Es lo único que 4.1 (c) puede afirmar sobre `contracts/README.md:1503-1510`.
+
+**2.8c Upgrade pagado desde el saldo de dirección (H-15, M-13; anexo 2.8c).** Todo vive en `<SMOKE_DIR>/addr`; el repo y las fixtures no se tocaron (`git status` igual).
+1. **Fuente y pubfile:** `test ! -e <SMOKE_DIR>/addr`, `mkdir`, `git archive HEAD contracts | tar -x -C <SMOKE_DIR>/addr`; `Pub.addr.toml` = copia de `Pub.v1.repo.toml` (**versión 2**, avanzado por 2.6) con Edit **solo** en `source` → `<SMOKE_DIR>/addr/contracts`.
+2. **Antes y control (A-1):** `ADMIN`: 1 moneda de 149 999 995 645 074 014 MIST, saldo de dirección `addressMistBalance` = 0 (`addressSuiBalance` "0.00"). **Dry run de control** (con moneda) desde `<SMOKE_DIR>/addr/contracts`: `status` success, cómputo 1 061 000 000, storage 87 301 200, rebate 1 633 837 → **`E_ctl` = 1 146 667 363**.
+3. **Dejar a `ADMIN` sin monedas y con poco saldo de dirección:** `suic send-funds --help` confirma `--to`, `--amount` y `--all-coins`. (a) `act_as "$ADMIN"`, `suic --json send-funds --to "$C" --all-coins`: digest `9M18qzJvM6kz9qLbjKihezNSscyZBcTY7VcwNfvfeuiE`, `status` success, `gasUsed` cómputo 1 000 000, storage 0, rebate 987 901 (`nonRefundableStorageFee` 99). Después: `ADMIN` con **0 monedas** y saldo de dirección 0. (b) `act_as "$C"`, `suic --json send-funds --to "$ADMIN" --amount 5000000000`: digest `GRjrj6XqcoztJbGADTPWwULqvPbs1iEZMkQZy8eahx5c`, `status` success, `gasUsed` cómputo 1 000 000, storage 0, rebate 2 963 704 (`nonRefundableStorageFee` 296). (c) `act_as "$ADMIN"`, `suic --json gas`: **0 monedas y saldo de dirección = 5 000 000 000** (= 0 + 5 000 000 000 exacto). Sin repetir (a): no quedaron monedas.
+4. **Dry run y upgrade real** desde `<SMOKE_DIR>/addr/contracts`, **sin `--gas` ni `--gas-budget`**, como los lanza `publish.mjs:259`: dry run `status` success, cómputo 1 061 000 000, storage 87 301 200, rebate 1 633 837 → **`E` = 1 146 667 363 (= `E_ctl`)**. Real (salida JSON guardada con la redirección del propio comando en `<SMOKE_DIR>/addr/upgrade-output.addr.json`): digest **`T7kVALmhmyoDhZVxyvx98zsXMfe3FCgrTk7jAJCWNfL`**, éxito, paquete nuevo `0x49e4f95fbc35c709b736155444cc7536f9720e1f099e2aa4f96eaca898fe7497` **versión 3**; `Pub.addr.toml` reescrito con `version = 3`, `toolchain-version = "1.86.1"`, mismo `original-id` y mismo `upgrade-capability`; `UpgradeCap` leído: `version` 3, `package` = el ID nuevo, `policy` 0.0; `House` intacta (idéntica a la de 2.3).
+5. **Evidencia sin cuentas (C-6), de `suic --json tx-block <digest>` con `jq` solo de estos campos:** `gasData.payment` = **`[]`** (largo 0: **lo paga el nodo desde el saldo de dirección**); `gasData.budget` **1 147 667 363** (= `E` + 1 000 000); `gasData.price` 1000; **expiración: no aparece** (ni `.transaction.data` ni `.transaction` traen el campo; no es STOP); `effects.status` success; `effects.gasUsed` cómputo 1 061 000 000, storage **86 313 200**, rebate **1 633 837**, `nonRefundableStorageFee` 163. Saldo de dirección **antes 5 000 000 000, después 3 854 320 637**: baja de **1 145 679 363**.
+6. **Forma de la salida (A-6), `upgrade-output.addr.json` contra `upgrade-output.json` de 2.6 con `forma.sh`:** claves nuevas en `effects.accumulatorEvents` (`.*.accumulatorObj`, `.*.address`, `.*.operation`, `.*.ty`, `.*.value`, `.*.value.integer`) y ausentes las de los elementos de `transaction.data.gasData.payment` (`.*.digest`, `.*.objectId`, `.*.version`, `.*`), porque `payment` está vacío; largos: `payment` 1 → 0, `effects.mutated` 2 → 1, `effects.modifiedAtVersions` 2 → 1, `objectChanges` 3 → 2, `effects.accumulatorEvents` (nuevo) 1, e índice de `published` 2 → 1. **`objectChanges` trae un solo `published` y el `UpgradeCap` (`0x2::package::UpgradeCap`) como `mutated`** (en 2.6: 2 `mutated` —la moneda de gas y el `UpgradeCap`— y 1 `published`; ahora 1 y 1). **Se declara al orquestador (arriba) y no se edita ningún script.** Prueba extra de solo lectura: `parseUpgradeOutput` de `deployment.mjs` (importada por una sonda `probe/parse-upgrade.mjs`, sin tocar el repo ni la red) sobre las dos salidas: la de 2.6 da paquete v2 / versión 2 y la de 2.8c paquete v3 / versión 3, las dos con el mismo `upgradeCapId`.
+7. **Tabla `E` / `R` / `B` de 2.8c contra la de 2.5/2.6 (con moneda) y la regla (A-2; predicción del MAYOR, no medición):**
+
+| | 2.5 / 2.6 (moneda de gas) | 2.8c (saldo de dirección) | Regla (7) | ¿Se cumple? |
+|---|---|---|---|---|
+| `E` | 1 146 667 363 | 1 146 667 363 (`E_ctl` = 1 146 667 363) | `E` de 2.8c = `E_ctl` = `E` de 2.5 | sí |
+| `B` | 1 147 667 363 | 1 147 667 363 | `E` + 1 000 000 | sí (`B − E` = 1 000 000) |
+| `computationCost` | 1 061 000 000 | 1 061 000 000 | el de 2.6 | sí |
+| storage | 87 301 200 | 86 313 200 | (baja 988 000) | −988 000 |
+| rebate | 2 621 738 | 1 633 837 | (baja 987 901) | −987 901 |
+| `R` | 1 145 679 462 | 1 145 679 363 | `R` de 2.6 − 99 | sí (diferencia 99) |
+| baja del saldo de dirección | — | 1 145 679 363 | = `R` | sí |
+
+   **Todo se cumple: no hay S-14.** Aritmética con `jq -n` en el anexo 2.8c (`R_diff` 99, `drop` 1 145 679 363).
+
+**2.9 Recaptura del grupo R y literales (anexos 2.9a, 2.9-tabla, 2.9-difftests, 2.9-busqueda-*, 2.9-digest, 2.9-siete, 2.9-tests, 2.9-check, 2.9-app, 2.9-c7).**
+1. **Las cinco fixtures con `cp`/`jq`** (nunca a mano): `localnet-upgrade-base.deployment.json` ← `<SMOKE_DIR>/base.deployment.json`; `localnet-upgrade-duel-coinflip.json` ← `<SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json` (la salida cruda de 2.6); `localnet-object-package.json` ← `jq 'del(.content.Package.module_map)' object-output.json` (conserva `content.Package` con exactamente `id`, `linkage_table`, `type_origin_table` y `version`); `localnet.upgraded.deployment.json` ← `<SMOKE_DIR>/upgraded.fixture.json`; `Published.upgrade-base.localnet.toml` ← `Pub.v1.fixture.toml`. Formato idéntico a las viejas (`jq . archivo | cmp - archivo` sin diferencias en las 4 viejas y en las 4 nuevas; `\n` final `0a`). **Forma contra `HEAD` (`shapeN`/`arrays`): igual** en las cuatro JSON salvo el índice de `published` en `localnet-upgrade-duel-coinflip.json` (`objectChanges.1.modules : 4` → `objectChanges.2.modules : 4`), y 0 diferencias de claves del `.toml`.
+2. **Tabla `ruta → viejo → nuevo`:** la de arriba, de `jq` sobre las fixtures nuevas; las 39 filas fixture/ruta del anexo 2.9-tabla (viejo ↔ nuevo; `packageVersion`, `sourceCommit` del base y `frameworkRev` no cambian, y el `sourceCommit` de `localnet.upgraded.deployment.json` queda en el valor fijo de test `ab61256275c31ba3d4050bed1e33c695159ca92a`).
+3. **Edit de los literales** (los de la tabla): ningún matcher, aserción ni fórmula cambió (anexo 2.9-difftests: las 12 líneas cambiadas de `deployment.test.mjs` y las 10 de `publish.test.mjs` son literales, un comentario y el primer argumento del `.replace` de `:1564`); los casos con `1.83.0` y las fixtures de forma no se tocan.
+4. **Búsqueda mecánica de cada valor viejo y de los 6 primeros caracteres de cada ID viejo** (`viejo-g1-patrones.txt`: los 17 patrones, incluidos `0x1a15`, `0x5fc4`, `0x9904`, `0xc598`, `0xcc02`) con `git grep -nI -F -f`: **antes de editar** (con las fixtures ya nuevas) daba hits en los dos tests; **después** (anexo 2.9-busqueda-despues) quedan solo: `contracts/fixtures/*.localnet.json` (6 archivos de grupo D: `suiCliVersion` `1.86.0-dea419e6261a`, de la TASK-3), `deployment.test.mjs:43` (`SUI_CLI_VERSION`), `publish.test.mjs:69` (`N`), `contracts/scripts/fixtures/localnet.deployment.json:14` (fixture de forma de TASK-1a): **los mismos que el mapa de 1.6 permite**; y, en `documents/`, solo historia y los hits ya clasificados en la parte 1 (`COMPUERTA_PREUPGRADE_MULTIGAME.md`, `HANDOFF_MULTIGAME_146.md`, `REPORTES_MULTIGAME_146.md`, `REVISION_*`, `SMOKE_MULTIGAME.md:112` y `STATUS.md`, que son de la TASK-4 o del orquestador). **Ninguna afirmación vigente fuera del mapa: S-9 no se levanta.** Ningún ID, digest ni chain id viejo de G-1 queda fuera de `documents/`.
+5. **`node --test`: 173/173/0** (anexo 2.9-tests; los 7 por nombre en 2.9-siete); **`check` = `1 despliegue(s)…`; `git diff --stat`** (anexo 2.9-check); **`npm test -w app` = 97 archivos / 2138 tests / 0 fallos** (anexo 2.9-app).
+6. **Control de C-7 con el conjunto de G-1 (tamaño 5; anexo 2.9-c7):** conjuntos: `direcciones-g1.txt` 5, `direcciones-todas-147-2.txt` 15 (los 3 de las fixtures de `scripts`, los 7 de `contracts/fixtures` y los 5 de G-1; sin imprimirlos). Sobre `git diff -- . ':(exclude)contracts/fixtures' ':(exclude)contracts/scripts/fixtures'` (el diff sin fixtures) = **0**. Dentro de las fixtures: **10** líneas `+` con direcciones de G-1, todas en `localnet-upgrade-duel-coinflip.json` (la salida cruda de la CLI trae `sender` y `owner` de la génesis desechable, como en `HEAD`), y **0** en cada una de las otras cuatro fixtures.
+
+**2.10 Cierre de G-1 (anexo 2.10):** ver "Cierre (C-14)".
+
+### Costos y saldo (datos para 4.1 (c), 4.4 y Q-5; el cálculo de `S1`/`S2` es de la TASK-4)
+
+- **Saldos de `ADMIN` en G-1 (una génesis desechable, no el saldo del owner):** inicio 5 monedas × 30 000 000 000 000 000 = 150 000 000 000 000 000 MIST; tras publicar 149 999 998 912 754 000; tras 2.5b (b) 149 999 997 851 753 738; tras 2.6 149 999 996 706 074 276; tras el reintento 149 999 995 645 074 014. S-12 (costo mayor que el saldo): no aplica.
+- **Resumen por operación (neto = cómputo + storage − rebate; MIST):** publicar v1 1 087 246 000 (`B_pub` 1 088 246 000); dry run del upgrade `E` 1 146 667 363; upgrade real `R` 1 145 679 462 (`B` 1 147 667 363); upgrade real pagado desde el saldo de dirección 1 145 679 363 (`B` 1 147 667 363); sonda 2.5b (b) y reintento (fallo durante la ejecución, comando 1): **1 061 000 262** cada uno; rechazo al firmar (2.5b (a)): 0; `merge-coin` 2 976 000; PTB que junta sobre la moneda de gas 1 988 000.
+- **Los tres tramos del presupuesto de un upgrade (para 4.1 (c), medidos):** (i) por debajo de `P` + 1 000 000 = 1 061 000 000: rechazo al firmar, sin digest, sin cobro; (ii) entre ese mínimo y el neto (1 145 679 462): enviado, `InsufficientGas`, cobra 1 061 000 262 (no el presupuesto entero); (iii) al neto o más: éxito. El "se pierde el presupuesto entero" de `contracts/README.md:1500` no se confirma para este caso.
+- **Dato preliminar para Q-5 (el cálculo oficial lo hace la TASK-4; sin cifra de faucet ni saldo del owner):** `max(B, E, R)` = 1 147 667 363 → × 1,2 = 1 377 200 836 → redondeado hacia arriba a 0,05 SUI = **1,40 SUI** (`S1`); `S1` + `max(B, retry medido 1 061 000 262)` = 1,40 + 1,147667363 → **2,55 SUI** (`S2`). Coinciden con los de la PV 146 (1,40 y 2,55).
+- **Sin explicar / "según el fuente del tag, no medido":** el error temprano que desde la PV 147 paga el cargo previo no se midió. No hay diferencia de cómputo ni de `storageCost` con la PV 146 que explicar.
+
+### Control de direcciones de cuenta, solo conteos, y guardas
+
+- `addresses.json` de G-1: **5** entradas (`jq '.addresses | length'` = 5; anexo 2.1); `direcciones-g1.txt`: 5; contra el diff sin fixtures: **0** (anexo 2.9-c7). Contra **este reporte** y contra **cada anexo `anexo-147-2.*`**: ver la sección §R-6 (se corre sobre el reporte armado).
+- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls -la`, 12 hex de `sha256sum`; nunca `cat`): al arrancar la sesión (anexo 2.0 re-corre solo lo de los scripts; la guarda inicial la vi en la primera llamada), **tras la génesis** (`client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, único archivo; llamada sin `capture.sh`), tras cerrar la red y al final (anexo 2.10): **idéntica en todas**. `du -sk <HOME real>/.move` = **229136** (igual que en la parte 1).
+
+### Desviaciones del handoff
+
+- **Qué cambió:** (1) las llamadas de arranque de la sesión (hashes de scripts, `git status`, guarda de `~/.sui`, puertos, `node --version`) no pasaron por `capture.sh`; el anexo 2.0 re-corre lo que se podía repetir (hashes, HEAD, `git diff --stat 093353b 61a5225`); (2) la guarda de `~/.sui` tras la génesis se corrió sin `capture.sh` (resultado idéntico, declarado arriba); (3) el PTB de 2.8b imprime texto y no JSON (aun con `--json`), así que se usó `--summary` en el real y, del dry run, solo líneas sin cuentas (`sed -n` a otro archivo, excepción (ii)); (4) la sonda de 2.8c incluye una verificación extra no pedida: `parseUpgradeOutput` sobre las dos salidas; (5) el arreglo del primer intento del PTB (`--gas-coin` sin `@`); (6) un filtro de `jq` mal escapado en 2.2 (ver arriba).
+- **Por qué (motivo técnico):** (1)-(2) eran verificaciones de arranque donde el valor útil es el resultado y los anexos 2.0 y 2.10 las repiten; (3) comportamiento de la CLI; (4) A-6 dice que el error de lectura llegaría después de lo irreversible: la función es pura y la prueba no toca nada; (5)-(6) errores de sintaxis míos o de la CLI, sin efecto en la cadena.
+- **Verificación extra realizada:** `typeOrigins` por `SuiGrpcClient` (sonda `probe/origins.mjs`) contra el json y contra la CLI; PV de la localnet al abrir y al cerrar; recuento de monedas de pago por transacción (`gasData.payment`); `House` y `UpgradeCap` releídos después de 2.6 y de 2.8c; nombres de los 7 tests (2.9-siete).
+- **Lo que el auditor mecánico va a marcar y por qué (no afirmo ningún recuento):** (a) `printf "%s\n" "$ADMIN"` dentro de `<( … )` en 2.2, para comparar la dirección activa con `ADMIN` con `cmp` sin imprimirla (un `printf` que no es la entrada de `sui`); (b) un `| tee house.v1.fields.json` en 2.3 para guardar y mostrar una salida de `jq` (contenido que produjo el comando, no texto a mano); (c) variables con prefijo `echo_` que escribí de más y no hacen nada (`echo_code=$?` en 2.2; `echo_unused=` y `echo_unused=0` en 2.8-formas y 2.9; `echo_skip=1` en una consulta sin captura; `echo_n=`), más un `cp /dev/null /dev/null` sin efecto que falló con "same file"; no son llamadas a `echo` pero el patrón de `audit_dev.sh` puede rozarlas; (d) `echo $$ > "$SMOKE_DIR/sui.pid"` (excepción (i)) y los `printf 'n\n' |` de `suic`/`suic_v1`/`sui --version` (excepción (iii)); (e) los `cat <anexo> >> <reporte>` de armado y `cat` de archivos del scratchpad solo para leer (`sui.pid`, un archivo de salida); (f) los `sed` sin `-i` hacia archivos nuevos (sustitución de rutas de los anexos y `sed -n` de extracción) y el `sed -E` dentro de un bucle de lectura que armó `nuevo-g1.txt`; (g) los `cp` de fixtures, `mkdir`, un `ln -s` del `node_modules` para la sonda (lo manda 2.1), un `mv contracts/deployments/localnet.json …` (lo manda 2.7), un `kill <PID de sui.pid>` (propio); (h) `:9000` de `ss -ltn` para anotar el servicio ajeno; (i) `sleep 3` tras el `kill`. **Los `echo GUARD-FAIL` de `env.sh`** están en un archivo escrito con Write (la plantilla de `agents.md` §3), no en un comando. No escribí ningún texto a mano con heredoc, `sed -i`, `node -e`, `python3 -c`, `tee` hacia un archivo de texto ni `awk` con redirección.
+
+### Riesgos / pendientes
+
+- Las 2 rutas `effects.created.*.owner` de las fixtures de TASK-1a de upgrade (largo del arreglo) siguen declaradas, no S-8b; si el orquestador las lee como S-8b, la decisión es suya (igual que en 146).
+- Lo medido en 2.8c cambia la forma de la salida del upgrade (`effects.accumulatorEvents`, `payment` vacío); `parseUpgradeOutput` la lee bien, pero **`publish.mjs` no se corrió** con ese upgrade (la receta manda `suic` directo): si el orquestador quiere evidencia de punta a punta del script, sería otra corrida (decisión suya).
+- `contracts/README.md:1500` ("se pierde el presupuesto entero") y `:1497-1503, :1501, :1566, :1619, :1503-1510`: lo medido está arriba; la edición es de 4.1 (c), no de esta TASK.
+- **P-1:** el texto aprobado va en el mensaje de la TASK-4; aquí no se tocó `contracts/README.md`. H-B (localizador `grep -n 'debe ser la PV del framework'`) anotada para la TASK-4. H-C (`STATUS.md:203`) es del orquestador.
+- La **TASK-3 no se abrió.** La localnet de G-1 está cerrada; `<SMOKE_DIR>` queda en el scratchpad hasta que el orquestador lo borre (necesita `base.deployment.json`, `upgraded.*.json` y `localnet.g1.json` solo para consulta; las fixtures ya están recapturadas).
+
+### STOPs levantados y decisiones que pide al orquestador
+
+- STOPs levantados: **ninguno** (revisados sin disparo: S-1 (PV de la localnet 147), S-4 (el cliente 1.83.0 anda contra el nodo 1.86.1), S-5 (el upgrade salió bien y las dos sondas no tuvieron éxito), S-7 (`~/.sui` idéntico), S-8 (la forma del `--json` no obliga a cambiar scripts), S-8b (sin claves distintas en las fixtures de forma, salvo el largo de arreglo ya declarado), S-9 (los tests fallaron solo por literales y se arreglaron con ellos), S-10 (hashes de scripts y del binario, dueño del puerto por PID, guardas), S-12 (saldo suficiente), S-14 (2.8c cumple la regla (7))).
+- Decisiones: (a) revisar y guardar esta parte y hacer el **commit 1** (fixtures de G-1 y literales: los 7 archivos de arriba) antes de la TASK-3; (b) confirmar que las 2 rutas de largo de arreglo de TASK-1a no son S-8b (igual que 146); (c) tomar nota de las diferencias de forma de 2.8c y decidir si hace falta correr `publish.mjs upgrade` con el saldo de dirección más adelante (no se pidió aquí); (d) avisar al owner el saldo con las cifras de arriba (el cálculo de `S1`/`S2` queda para la TASK-4) y decidir sobre la frase de `contracts/README.md:1500` en 4.1 (c); (e) que el orquestador borre `<SMOKE_DIR>` de G-1 (ruta literal en mi respuesta; M-10: yo no borro) cuando haya guardado esta parte.
+
+### §R-6: los 4 greps sobre este reporte y sus anexos, y control de direcciones
+
+Corridos con `/usr/bin/grep -nE` sobre el **reporte armado** (texto y anexos 2.0 a 2.11) y sobre `git diff -U0` (líneas `+`); los comandos y sus salidas del diff y de las guardas están en el anexo 2.11. No hay archivos nuevos del repo (lo nuevo está en el scratchpad: anexos, sondas de `<SMOKE_DIR>/probe/`, copias).
+
+| Grep | Sobre el reporte armado | Sobre el diff (`+`) | Clasificación |
+|---|---|---|---|
+| 1. `[0-9a-fA-F]{40,64}` | 111 líneas, 27 valores distintos | 92 líneas | **Todos públicos**: (a) IDs de objeto/paquete de la génesis desechable de G-1: paquete v1, v2 y v3, `UpgradeCap`, `House`, `HouseCap` y cinco monedas de la cuenta `C` (objetos, no direcciones de cuenta); (b) IDs de la génesis anterior, ya commiteados en las fixtures de `HEAD` (paquete original, paquete del upgrade, `UpgradeCap`, `House`, `HouseCap`), en la tabla `viejo → nuevo`; (c) sha256 de `capture.sh`, `forma.sh`, `audit_dev.sh` y de los binarios 1.83.0 y 1.86.1 (y de `forma.sh` en la tabla de 2.0); (d) SHAs de commit (HEAD, `26f2676`, el `sourceCommit` fijo de test) y revisiones del framework (`2177079a531428cdd05fc726d1fe539ea82ca34c`, `05ad86a3e86c522deea116f80dc2bf2309a53363`); (e) el SHA de `rustc` `48a229ceaefd4985c50990b14116b6d856af0985`, de la ruta de la biblioteca estándar en el mensaje de pánico del cliente 1.83.0 del anexo 2.2. Ninguno es clave ni dirección de cuenta |
+| 2. `0x[0-9a-fA-F]{8,}` | 81 líneas, 17 valores distintos | 92 líneas | los 16 IDs de objeto/paquete de (a) y (b) (también salen en el grep 1) y un prefijo truncado de 10 caracteres de una moneda dentro de un mensaje de error de `jq` (anexo 2.8b) |
+| 3. `suiprivkey\|mnemonic\|seed phrase\|/home/\|/Users/\|claude-[0-9]+\|-home-` | 2 aciertos | 0 | solo **citas del propio patrón**: esta fila y las líneas `$` del anexo 2.11 que lo corren (sin ellas, 0); rutas, usuario y login ya sustituidos en los anexos |
+| 4. `[0-9a-fA-F]{4}(…\|\.\.\.)[0-9a-fA-F]{4}` | **vacío (0)** | 0 | ninguna abreviatura de hash o ID: todos van completos |
+
+- **Por archivo del diff** (líneas `+` con un ID o hash de 40+ hex; anexo 2.11): `deployment.test.mjs` 3 y `publish.test.mjs` 3 (los tres IDs de cada test: paquete original, paquete del upgrade, `UpgradeCap`); fixtures: `Published.upgrade-base.localnet.toml` 3, `localnet-upgrade-base.deployment.json` 5, `localnet-upgrade-duel-coinflip.json` 22, `localnet-object-package.json` 26, `localnet.upgraded.deployment.json` 30. Todos son IDs/digests de objetos y paquetes de la génesis desechable (y, en `localnet-upgrade-duel-coinflip.json`, las direcciones de las cuentas de esa génesis que trae la salida cruda de la CLI: ver abajo).
+- **Control de direcciones de cuenta (C-7), solo conteos; los conjuntos no se imprimen:** `addresses.json` de G-1 con **5** entradas (`jq '.addresses | length'` = 5; anexo 2.1); `direcciones-g1.txt` de tamaño **5**; `direcciones-todas-147-2.txt` de tamaño **15** (3 de las fixtures de `scripts` de `HEAD`, 7 de `contracts/fixtures` de `HEAD`, 5 de G-1). `grep -cFf` sobre (i) **el diff sin fixtures** (`git diff -- . ':(exclude)contracts/fixtures' ':(exclude)contracts/scripts/fixtures'`) = **0** (anexo 2.9-c7); (ii) **este reporte** = **0** (anexo 2.11, corrido antes de anexar 2.11; el final se repite abajo); (iii) **cada uno de los anexos `anexo-147-2.*`** = **0** (28 de 28 en 2.11 antes de 2.11 y 29 de 29 en la verificación final de abajo). En las fixtures, las únicas líneas `+` con direcciones del conjunto de G-1 son **10, todas en `localnet-upgrade-duel-coinflip.json`** (la salida cruda de la CLI trae `sender` y `owner` de la génesis desechable, como la de `HEAD`); en las otras cuatro fixtures, 0.
+- **Rastros de ejecución accidental sobre este borrador (anexo 2.11):** `grep -c 'command not found'` sobre el reporte armado = 4 líneas, **todas citas del propio patrón** (esta línea, "Auditoría de C-13" y las dos del anexo 2.11 que lo corren); ninguna salida de shell con ese error; `Cannot run genesis|sui_config|Address already in use` acierta solo por la ruta `~/.sui/sui_config/` de las guardas (`stat`, `ls`, `sha256sum` de `client.yaml`: "Control de direcciones y guardas", "Cierre" y los anexos 2.10 y 2.11) y por la cita del patrón; **ninguno por una ejecución accidental de `sui`**. Guarda de `~/.sui` tras escribir este borrador (anexo 2.11): `client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, único archivo; `~/.move` 229136 KB; 19000 libre; 9000 ajeno igual; `git status` con los 7 archivos de la TASK-2.
+
+### Cierre (C-14), guardas y lo que el orquestador debe borrar
+
+- **Lanzado en segundo plano:** un solo proceso, `sui start` (CLI 1.86.1) de la localnet de G-1, con `exec`, PID guardado en `<SMOKE_DIR>/sui.pid`. **Cierre:** `kill <PID de sui.pid>` (por PID, nunca por patrón); en otra llamada, `kill -0 <PID>` **falla**; el comando en segundo plano terminó con **código 144** (esperado ante SIGTERM; el harness lo marcó como fallido); `ss -ltn | grep -c ':19000 '` = **0** (19000 libre); el 9000 ajeno **igual que al empezar** (`diff` de `ss -ltn | grep ':9000 '` contra la línea base guardada: sin diferencias; 2 líneas de escucha); `ps` de procesos `sui-v1.86.1` propios = 0 (anexo 2.10). No quedan monitores ni procesos propios.
+- `~/.sui/sui_config/`: solo `client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`: **idéntico**. `du -sk <HOME real>/.move` = 229136.
+- `contracts/deployments/localnet.json`: **inexistente** (`test ! -e`; se movió en 2.7 a `<SMOKE_DIR>/localnet.g1.json`; `ls contracts/deployments` = `testnet.json`); `! compgen -G 'contracts/Pub.*.toml'` OK; `git status` solo con las 5 fixtures y los 2 tests; `git stash list` no se usó.
+- **El DEV no borró nada** (ni `rm`, ni `rmdir`, ni `docker`). Para el orquestador, con ruta literal en mi respuesta (no aquí, porque el reporte va a un archivo versionado): el `<SMOKE_DIR>` de G-1 (`<scratchpad>/g1-147`, con la génesis y sus claves desechables, `v1/`, `addr/`, `tmp/battleship-upgrade-*`, `probe/` con el enlace a `node_modules`) y, de la parte 1, `<scratchpad>/bc147-1861` y `<scratchpad>/bc147-1860` si no los borró ya. Se **conservan** para las TASK siguientes: `capture.sh`, `forma.sh`, `audit_dev.sh`, las copias `*.antes`, `viejo-g1*.txt`, `direcciones-*.txt` (incluido el nuevo `direcciones-g1.txt` y `direcciones-todas-147-2.txt`), `lib147.rs`, `manifest147.json`, `nuevo-g1.txt` y los `anexo-147-*`/`raw-147-*`.
+
+### Auditoría de C-13
+
+- Ningún `echo` ni `printf` a pantalla fuera de las excepciones (i) y (iii); **el recuento lo da el orquestador con `audit_dev.sh`** (no afirmo un total). Los desvíos que conozco están en "Desviaciones" (el `printf` de `<( … )` de 2.2, el `tee`, las variables `echo_*` y el `cp /dev/null /dev/null`, los `cat … >> …` de armado).
+- Guardas sobre este borrador: `grep -c 'command not found'` y `/usr/bin/grep -nE 'Cannot run genesis|sui_config|Address already in use'` (resultado en §R-6).
+
+### Documentación
+
+- READMEs / `agents.md` / `contracts/README.md` / `STATUS.md` actualizados: **no aplica** en la TASK-2 (las ediciones de documentos son de la TASK-4: 4.1, 4.2, 4.8; `STATUS.md:203` es del orquestador por M-12).
+- **Snippet para `documents/STATUS.md` (parcial; lo completa la TASK-4 con G-2):** fila de G-1: CLI `1.86.1-a303423c9359` (PV 147 medida), v1 con `1.83.0-16d2dc1e05ed`, 2026-12-28; cliente 1.83.0 contra el nodo 1.86.1: **anda** (solo el aviso de la PV 140); costo del upgrade estimado **1 146 667 363**, real **1 145 679 462**, presupuesto **1 147 667 363** MIST (publicar 1 087 246 000); reintento fallido cobra **1 061 000 262**; presupuesto bajo: 1 060 000 000 **rechazado al firmar, sin cobro**, 1 100 000 000 **falla con `InsufficientGas` y cobra 1 061 000 262**; upgrade pagado desde el saldo de dirección: **con éxito, `payment` vacío, cifras según la regla de 2.8c (7)** (`R` 1 145 679 363); saldo propuesto `S1` 1,40 / `S2` 2,55 SUI (preliminar); `node --test` **173/173**; `app` **2138 tests en 97 archivos**; puerto 19000, 9000 ajeno intacto; cierre limpio. El resto del snippet (reglas del nodo, SEG-5, clique caliente, grupo D, `sui start` sale con 144 en G-2) queda "no medido" hasta la TASK-3.
+
+### Datos para la compuerta que ya existen (M-11; el resto lo completa la TASK-4)
+
+Upgrade de G-1 sobre la PV 147: versión 2, `typeOrigins` 24 (13 + 11) iguales a la cadena (CLI y gRPC), `House` intacta, `UpgradeCap` mismo y con `version` 2, pubfile reescrito con `toolchain-version = "1.86.1"`, `check` = `2 despliegue(s)…` con la variante A; costos idénticos a la PV 146; sondas de presupuesto y reintento medidos; upgrade desde el saldo de dirección con éxito. Pendiente: SEG-5, reglas del nodo, clique caliente, C2 y C4, costo de G-2 y del sandbox, `S1`/`S2` definitivos, qué no se re-midió, P-1.
+
+---
+
+## Anexos (salidas completas, en el orden de los pasos)
+
+Índice: 2.0 hashes de scripts, HEAD y diff de docs · 2.1 dueño del puerto, guardas, chain id, `addresses.json` y PV · 2.2 sonda de viabilidad del cliente 1.83.0 · 2.3 publicar el v1, `record` y `House` · 2.3b monedas de pago por transacción · 2.4 pubfiles · 2.5 dry run del upgrade · 2.5b sonda de presupuesto bajo (dos presupuestos) · 2.6 upgrade real, `typeOrigins`, `UpgradeCap`, `House`, `cmp` y `git status` · 2.7 `record --upgrade`, fixture y `check` · 2.8 reintento y su `gasUsed` · 2.8-formas formas de las fixtures · 2.8b-ayuda y 2.8b juntar monedas · 2.8c upgrade pagado desde el saldo de dirección · 2.9a recaptura y formas · 2.9-tabla-comando y 2.9-tabla tabla `viejo → nuevo` · 2.9-difftests diff de los tests · 2.9-busqueda-antes y 2.9-busqueda-despues búsqueda mecánica · 2.9-digest H-A · 2.9-siete los 7 tests · 2.9-tests `node --test` · 2.9-check `check` y `git diff --stat` · 2.9-app `npm test -w app` · 2.9-c7 control de direcciones · 2.10 cierre · 2.11 guardas tras el borrador, greps §R-6 sobre el diff y control de direcciones.
+
+$ bash -c sha256sum <scratchpad>/capture.sh <scratchpad>/forma.sh <scratchpad>/audit_dev.sh; git -C <repo> rev-parse HEAD; git -C <repo> log --oneline -4; git -C <repo> branch --show-current; git -C <repo> diff --stat 093353b 61a5225
+a60728ef3ca450ef67fdbab7b3c9723c0bae65a22f16192efe43467bbb23e396  <scratchpad>/capture.sh
+1f367e0b8341964ecea9163e37985e6d000ff0c410dce5952738d9c4612a7e7d  <scratchpad>/forma.sh
+dff8ab1afa2d028547da1e06ca14ff5c8fcf302dc8a804919cc18e9e1f83697c  <scratchpad>/audit_dev.sh
+61a52250beca76b6e4e94d558a39abcc2842fedd
+61a5225 docs: add the #73 PV 147 DEV report, part 1 (#73)
+dd0628a docs: record the 2026-12-28 owner decisions: P-1 text approved and PR #98 order (#73)
+093353b docs: add the #73 PV 147 re-measurement handoff and its MAYOR reviews (#73)
+3720b44 Merge master (11dc6bf) into feature/issue-73-multigame: CLI 1.86.1 and PV 147 (#94)
+feature/issue-73-multigame
+ documents/DECISIONES.md             |   14 +
+ documents/REPORTES_MULTIGAME_147.md | 1989 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 2003 insertions(+)
+exit=0
+$ bash -c D=<SMOKE_DIR>; P=$(cat $D/sui.pid); kill -0 "$P" && ss -ltnp "sport = :19000" | /usr/bin/grep -c "pid=$P,"; ss -ltn | /usr/bin/grep -c ":19000 "; ss -ltn | /usr/bin/grep -c ":9000 "; ps -o pid,comm -p "$P"
+1
+1
+2
+    PID COMMAND
+2190254 sui-v1.86.1
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && suic active-env && suic chain-identifier && suic --json envs | jq -c "[.[0][] | {alias, rpc}], .[1]" && suic addresses --json > "$SMOKE_DIR/addresses.json" && jq ".addresses | length" "$SMOKE_DIR/addresses.json"
+localnet
+Base58: 8vmfhiCh5x1WJBQiZspN2esVxQWJ9eJYYhLSqyUEHoU1
+Hex: 75c818c8
+[{"alias":"localnet","rpc":"http://127.0.0.1:19000"},{"alias":"devnet","rpc":"https://fullnode.devnet.sui.io:443"}]
+"localnet"
+5
+exit=0
+$ bash -c cd <SMOKE_DIR>/probe && <HOME real>/.nvm/versions/node/v26.13.0/bin/node pv.mjs http://127.0.0.1:19000
+{"chainId":"75c818c8","epoch":"0","checkpointHeight":"201","server":"sui-node/unknown","protocolVersion":"147"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && cd "$SMOKE_DIR/probe" && "$NODE" pv.mjs "$RPC_URL"
+{"chainId":"75c818c8","epoch":"0","checkpointHeight":"3934","server":"sui-node/unknown","protocolVersion":"147"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && smoke_guard_v1 && sui_v1_ok && printf "n\n" | "$SUI_V1" --version && sui_ok && printf "n\n" | "$SUI" --version && act_as "$ADMIN" && suic_v1 --json active-address | jq -r . | cmp - <(printf "%s\n" "$ADMIN") && suic_v1 --json gas | jq -c "paths | map(tostring) | join(\".\")" | head -20
+sui 1.83.0-16d2dc1e05ed
+sui 1.86.1-a303423c9359
+"gasCoins"
+"gasCoins.0"
+"gasCoins.0.gasCoinId"
+"gasCoins.0.mistBalance"
+"gasCoins.0.suiBalance"
+"gasCoins.1"
+"gasCoins.1.gasCoinId"
+"gasCoins.1.mistBalance"
+"gasCoins.1.suiBalance"
+"gasCoins.2"
+"gasCoins.2.gasCoinId"
+"gasCoins.2.mistBalance"
+"gasCoins.2.suiBalance"
+"gasCoins.3"
+"gasCoins.3.gasCoinId"
+"gasCoins.3.mistBalance"
+"gasCoins.3.suiBalance"
+"gasCoins.4"
+"gasCoins.4.gasCoinId"
+"gasCoins.4.mistBalance"
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && smoke_guard_v1 && suic_v1 --json gas | jq -c "{paths: [paths | map(tostring) | join(\".\") | select(test(\"^gasCoins\\.0\\.|^address\"))], nCoins: (.gasCoins | length), balances: [.gasCoins[].mistBalance], addressMist: .addressMistBalance, addressSui: .addressSuiBalance}" && suic_v1 chain-identifier
+jq: error: Invalid escape at line 1, column 4 (while parsing '"\."') at <top-level>, line 1, column 68:
+    {paths: [paths | map(tostring) | join(".") | select(test("^gasCoins\.0\.|^address"))], nCoins: (.gasCoins | length), balances: [.gasCoins[].mistBalance], addressMist: .addressMistBalance, addressSui: .addressSuiBalance}
+                                                                       ^^
+jq: error: Invalid escape at line 1, column 4 (while parsing '"\."') at <top-level>, line 1, column 71:
+    {paths: [paths | map(tostring) | join(".") | select(test("^gasCoins\.0\.|^address"))], nCoins: (.gasCoins | length), balances: [.gasCoins[].mistBalance], addressMist: .addressMistBalance, addressSui: .addressSuiBalance}
+                                                                          ^^
+jq: 2 compile errors
+
+thread 'main' (2195231) panicked at /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/stdio.rs:1166:9:
+failed printing to stdout: Broken pipe (os error 32)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-28T21:47:35.826886Z ERROR telemetry_subscribers: panicked at /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/stdio.rs:1166:9:
+failed printing to stdout: Broken pipe (os error 32) panic.file="/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/stdio.rs" panic.line=1166 panic.column=9
+<SMOKE_DIR>/env.sh: line 40: 2195230 Done                       printf 'n\n'
+     2195231 Aborted                    (core dumped) | "$SUI_V1" client "$@"
+exit=3
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && smoke_guard_v1 && suic_v1 --json gas > "$SMOKE_DIR/gas.v1.json" && jq -c "keys, (.gasCoins | length), [.gasCoins[].mistBalance], .addressMistBalance, .addressSuiBalance" "$SMOKE_DIR/gas.v1.json" && suic_v1 chain-identifier
+["addressMistBalance","addressSuiBalance","gasCoins"]
+5
+[30000000000000000,30000000000000000,30000000000000000,30000000000000000,30000000000000000]
+0
+"0.00"
+Base58: 8vmfhiCh5x1WJBQiZspN2esVxQWJ9eJYYhLSqyUEHoU1
+Hex: 75c818c8
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && smoke_guard_v1 && act_as "$ADMIN" && cd "$SMOKE_DIR/v1/contracts" && test ! -e "$SMOKE_DIR/Pub.v1.dry.toml" && suic_v1 --json test-publish --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.dry.toml" --dry-run > "$SMOKE_DIR/v1-dry.json"; echo_code=$?; test ! -e "$SMOKE_DIR/Pub.v1.toml" && jq -c ".effects.status, .effects.gasUsed" "$SMOKE_DIR/v1-dry.json"
+[warning] CLI's protocol version is 140, but the active network's protocol version is 147. 
+ Consider installing the latest version of the CLI - https://docs.sui.io/guides/developer/getting-started/sui-install 
+
+ If publishing/upgrading returns a dependency verification error, then install the latest CLI version.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+{"status":"success"}
+{"computationCost":"1041000000","storageCost":"46246000","storageRebate":"0","nonRefundableStorageFee":"0"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && smoke_guard_v1 && act_as "$ADMIN" && cd "$SMOKE_DIR/v1/contracts" && test ! -e "$SMOKE_DIR/Pub.v1.toml" && suic_v1 --json test-publish --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.toml" > "$SMOKE_DIR/v1-publish.json" && test -s "$SMOKE_DIR/Pub.v1.toml" && jq -c "keys" "$SMOKE_DIR/v1-publish.json"
+[warning] CLI's protocol version is 140, but the active network's protocol version is 147. 
+ Consider installing the latest version of the CLI - https://docs.sui.io/guides/developer/getting-started/sui-install 
+
+ If publishing/upgrading returns a dependency verification error, then install the latest CLI version.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+["balanceChanges","checkpoint","digest","effects","objectChanges","timestampMs","transaction"]
+exit=0
+$ bash -c cd <SMOKE_DIR> && jq -c ".digest, .timestampMs, .effects.status, .effects.gasUsed, (.transaction.data.gasData | keys), .transaction.data.gasData.price, .transaction.data.gasData.budget, ([.objectChanges[] | select(.type==\"published\") | {packageId, version, modules}]), ([.objectChanges[] | select(.type==\"created\") | .objectType])" v1-publish.json
+"D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14"
+"1798494513902"
+{"status":"success"}
+{"computationCost":"1041000000","storageCost":"46246000","storageRebate":"0","nonRefundableStorageFee":"0"}
+["budget","owner","payment","price"]
+"1000"
+"1088246000"
+[{"packageId":"0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c","version":"1","modules":["game","house"]}]
+["0x2::package::UpgradeCap","0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c::house::House","0x2::package::Publisher","0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c::house::HouseCap"]
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && cd <repo>/contracts && test ! -e "$SMOKE_DIR/meta.json" && test ! -e deployments/localnet.json && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs record --network localnet --from "$SMOKE_DIR/v1-publish.json" --chain-id 75c818c8 --source-commit "$(git rev-parse 26f2676)" --sui-cli-version 1.83.0-16d2dc1e05ed --framework-rev 05ad86a3e86c522deea116f80dc2bf2309a53363 && ls deployments && cp deployments/localnet.json "$SMOKE_DIR/base.deployment.json" && jq -c "del(.houseId, .houseCapId, .upgradeCapId, .packageId, .originalPackageId, .publishTxDigest) | del(.typeOrigins)" "$SMOKE_DIR/base.deployment.json" && git status --short | wc -l
+Despliegue escrito en <repo>/contracts/deployments/localnet.json:
+  schemaVersion: 1
+  network: localnet
+  chainId: 75c818c8
+  packageId: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+  originalPackageId: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+  packageVersion: 1
+  upgradeCapId: 0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054
+  houseId: 0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c
+  houseCapId: 0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336
+  publishTxDigest: D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14
+  publishTimestamp: 2026-12-28T21:48:33.902Z
+  sourceCommit: 26f267626d797f3b2b1939c0fec496103b6d135f
+  suiCliVersion: 1.83.0-16d2dc1e05ed
+  frameworkRev: 05ad86a3e86c522deea116f80dc2bf2309a53363
+Siguiente paso obligatorio (#8), no lo ejecuta este script. En la shell donde exportaste tu SUI_CONFIG_DIR
+(README → "Uso en testnet", pasos 6-10):
+  printf 'n\n' | SUI_CONFIG_DIR="${SUI_CONFIG_DIR:?exporta tu SUI_CONFIG_DIR}" sui client call --package 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c --module house --function update_fee_rate --args 0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c 0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336 <bps>
+Verificación:
+  printf 'n\n' | SUI_CONFIG_DIR="${SUI_CONFIG_DIR:?exporta tu SUI_CONFIG_DIR}" sui client object 0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c --json   # campo content.fee_rate
+localnet.json
+testnet.json
+{"schemaVersion":1,"network":"localnet","chainId":"75c818c8","packageVersion":1,"publishTimestamp":"2026-12-28T21:48:33.902Z","sourceCommit":"26f267626d797f3b2b1939c0fec496103b6d135f","suiCliVersion":"1.83.0-16d2dc1e05ed","frameworkRev":"05ad86a3e86c522deea116f80dc2bf2309a53363"}
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && suic --json object "$HOUSE" > "$SMOKE_DIR/house.v1.json" && jq -c "keys, (.content | keys)" "$SMOKE_DIR/house.v1.json"
+["content","digest","objType","objectId","owner","prevTx","storageRebate","version"]
+["fee_rate","fees_collected","id","max_bet","min_bet","version"]
+exit=0
+$ bash -c cd <SMOKE_DIR> && jq -c ".content | {version, fee_rate, fees_collected, min_bet, max_bet}" house.v1.json | tee house.v1.fields.json
+{"version":"1","fee_rate":0.0,"fees_collected":"0","min_bet":"1000000","max_bet":"50000000000"}
+exit=0
+$ bash -c cd <SMOKE_DIR> && jq -c "(.transaction.data.gasData.payment | length)" v1-publish.json tmp/battleship-upgrade-02F5sc/upgrade-output.json addr/upgrade-output.addr.json probe-b.tx.json retry.tx.json merge1.tx.json merge2.tx.json
+5
+1
+0
+1
+1
+1
+1
+exit=0
+$ bash -c cd <SMOKE_DIR> && for s in repo retry fixture probe; do diff Pub.v1.toml Pub.v1.$s.toml | /usr/bin/grep -c "^[<>]"; done; diff Pub.v1.toml Pub.v1.fixture.toml
+2
+2
+2
+2
+9c9
+< source = { local = "<SMOKE_DIR>/v1/contracts" }
+---
+> source = { local = "<REPO>/contracts" }
+exit=1
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo>/contracts && git status --short | wc -l && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path "$SMOKE_DIR/Pub.v1.repo.toml" --out "$SMOKE_DIR/upgraded.A.json" --dry-run
+[149999998912754000]
+0
+0
+Dry run ok. Gas estimado: 1146667363 MIST.
+Directorio temporal: <SMOKE_DIR>/tmp/battleship-upgrade-nsNRG5 (bórralo cuando termines)
+exit=0
+$ bash -c cd <SMOKE_DIR>/tmp/battleship-upgrade-nsNRG5 && jq -c ".effects.status, .effects.gasUsed" dry-run-output.json && ls <SMOKE_DIR>/upgraded.A.json 2>&1 | head -1; cd <repo> && git status --short | wc -l
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+ls: cannot access '<SMOKE_DIR>/upgraded.A.json': No such file or directory
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && suic test-upgrade --help | /usr/bin/grep -n -B1 -A3 "gas-budget\|gas-price\|dry-run\|--gas "
+82-
+83:      --gas <GAS>...
+84-          IDs of gas objects to be used for gas payment. If none are provided, coins are selected
+85-          automatically to cover the gas budget
+86-
+87:      --gas-budget <GAS_BUDGET>
+88-          An optional gas budget for this transaction (in MIST). If gas budget is not provided, the
+89-          tool will first perform a dry run to estimate the gas cost, and then it will execute the
+90-          transaction. Please note that this incurs a small cost in performance due to the
+--
+92-
+93:      --gas-price <GAS_PRICE>
+94-          An optional gas price for this transaction (in MIST). If gas price is not provided, the
+95-          tool will use the current reference gas price from RPC.
+96-          
+--
+111-
+112:      --dry-run
+113-          Perform a dry run of the transaction, without executing it
+114-
+115-      --dev-inspect
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo>/contracts && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.probe.toml" --gas-budget 1060000000 > "$SMOKE_DIR/probe-a.out" 2>&1; ec=$?; /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt "$SMOKE_DIR/probe-a.out"; wc -l "$SMOKE_DIR/probe-a.out"; suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance"; git status --short | wc -l; test "$ec" -ne 0
+[149999998912754000]
+0
+0
+8 <SMOKE_DIR>/probe-a.out
+[149999998912754000]
+0
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo>/contracts && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.probe.toml" --gas-budget 1100000000 > "$SMOKE_DIR/probe-b.out" 2>&1; ec=$?; /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt "$SMOKE_DIR/probe-b.out"; wc -l "$SMOKE_DIR/probe-b.out"; suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance"; git status --short | wc -l; test "$ec" -ne 0
+[149999998912754000]
+0
+0
+5 <SMOKE_DIR>/probe-b.out
+[149999997851753738]
+0
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && D=$(/usr/bin/grep -oE "transaction .[1-9A-HJ-NP-Za-km-z]{43,44}." "$SMOKE_DIR/probe-b.out" | /usr/bin/grep -oE "[1-9A-HJ-NP-Za-km-z]{43,44}") && suic --json tx-block "$D" > "$SMOKE_DIR/probe-b.tx.json" && jq -c ".digest, .effects.status, .effects.gasUsed, .transaction.data.gasData.budget, .transaction.data.gasData.price" "$SMOKE_DIR/probe-b.tx.json"
+"AK9fHbGELBfimXcfAfoe9trEhE8oJZesxhV8eXmiqj6N"
+{"status":"failure","error":"InsufficientGas"}
+{"computationCost":"1061000000","storageCost":"2622000","storageRebate":"2621738","nonRefundableStorageFee":"262"}
+"1100000000"
+"1000"
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo>/contracts && sui_ok && SUI_BIN="$SUI" "$NODE" scripts/publish.mjs upgrade --network localnet --pubfile-path "$SMOKE_DIR/Pub.v1.repo.toml" --out "$SMOKE_DIR/upgraded.A.json"
+[149999997851753738]
+0
+Upgrade registrado en <SMOKE_DIR>/upgraded.A.json:
+  packageVersion: 1 → 2
+  packageId: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c → 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+  upgrades[0]: version 2, packageId 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036, txDigest 3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+  typeOrigins: 24 tipos, 11 definidos en un upgrade
+  sourceCommit: 61a52250beca76b6e4e94d558a39abcc2842fedd
+  suiCliVersion: 1.86.1-a303423c9359
+  frameworkRev: 2177079a531428cdd05fc726d1fe539ea82ca34c
+Directorio temporal con la salida cruda: <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc (bórralo cuando termines)
+Siguiente (no lo ejecuta este script; README → Upgrade, pasos de registro y verificación):
+  git diff -- contracts/Published.toml   # solo published-at, version y toolchain-version; si no, STOP
+  node scripts/publish.mjs check
+  verificación independiente de typeOrigins por gRPC o GraphQL público (no con la CLI que la produjo)
+exit=0
+$ bash -c cd <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc && jq -c ".digest, .timestampMs, .effects.status, .effects.gasUsed, .transaction.data.gasData.budget, .transaction.data.gasData.price" upgrade-output.json && jq -c "(.transaction.data.transaction.transactions | map(keys[0])), ([.transaction.data.transaction.transactions[] | select(has(\"Upgrade\")) | .Upgrade[0] | length]), (.content.Package | keys), (.content.Package.module_map | keys), (.content.Package.linkage_table | length), (.content.Package.type_origin_table | length), .content.Package.version" upgrade-output.json object-output.json 2>&1 | head -20
+"3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E"
+"1798494669229"
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"2621738","nonRefundableStorageFee":"262"}
+"1147667363"
+"1000"
+jq: error (at upgrade-output.json:244): null (null) has no keys
+jq: error (at object-output.json:9918): Cannot iterate over null (null)
+["MoveCall","Upgrade","MoveCall"]
+[2]
+exit=0
+$ bash -c cd <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc && jq -c "keys, (.content | keys)" object-output.json
+["content","digest","objType","objectId","owner","prevTx","storageRebate","version"]
+["Package"]
+exit=0
+$ bash -c cd <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc && jq -c "(.content.Package | keys), (.content.Package.module_map | keys), (.content.Package.linkage_table | length), (.content.Package.type_origin_table | length), .content.Package.version, .version, .objectId, .digest" object-output.json
+["id","linkage_table","module_map","type_origin_table","version"]
+["coinflip","duel","game","house"]
+2
+24
+2
+2
+"0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+"EHntFAYbZ8VqHW2mHGfCkTARmdcdvXiAptsD41dEVksv"
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && cd "$SMOKE_DIR" && suic --json object "$UPCAP" > upcap.v2.json && jq -c ".content | keys" upcap.v2.json && jq -c ".content | {version, package, policy}" upcap.v2.json && test "$(jq -r .content.package upcap.v2.json)" = "$PKG2" && suic --json object "$HOUSE" > house.v2.json && jq -c ".content | {version, fee_rate, fees_collected, min_bet, max_bet}" house.v2.json > house.v2.fields.json && cmp house.v1.fields.json house.v2.fields.json && jq -c . house.v2.fields.json && cd probe && "$NODE" origins.mjs "$RPC_URL" "$PKG2" | jq -c "sort_by(.module, .name)" > "$SMOKE_DIR/origins.grpc.json" && jq -c "[.typeOrigins[] | {module, name, definingId}] | sort_by(.module, .name)" "$SMOKE_DIR/upgraded.A.json" > "$SMOKE_DIR/origins.json.json" && jq -c "[.content.Package.type_origin_table[] | {module: .module_name, name: .datatype_name, definingId: .package}] | sort_by(.module, .name)" "$SMOKE_DIR/tmp/battleship-upgrade-02F5sc/object-output.json" > "$SMOKE_DIR/origins.cli.json" && cmp "$SMOKE_DIR/origins.grpc.json" "$SMOKE_DIR/origins.json.json" && cmp "$SMOKE_DIR/origins.grpc.json" "$SMOKE_DIR/origins.cli.json" && jq -c "length, (group_by(.definingId) | map(length))" "$SMOKE_DIR/origins.grpc.json" && jq -r "[.[] | .definingId] | map(select(. == \"$PKG2\")) | length" "$SMOKE_DIR/origins.grpc.json"
+["id","package","policy","version"]
+{"version":"2","package":"0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036","policy":0.0}
+{"version":"1","fee_rate":0.0,"fees_collected":"0","min_bet":"1000000","max_bet":"50000000000"}
+24
+[13,11]
+11
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo> && git status --short | wc -l && git status --short --untracked-files=all | wc -l && cmp contracts/Move.lock <scratchpad>/Move.lock.antes && cmp contracts/Published.toml <scratchpad>/Published.toml.antes && cmp contracts/deployments/testnet.json <scratchpad>/testnet.json.antes && git diff --stat | wc -l && ls contracts/deployments && /usr/bin/grep -c "" "$SMOKE_DIR/Pub.v1.repo.toml" && /usr/bin/grep -E "^(published-at|version|toolchain-version|original-id|upgrade-capability) =" "$SMOKE_DIR/Pub.v1.repo.toml"
+[149999996706074276]
+0
+0
+0
+0
+localnet.json
+testnet.json
+15
+published-at = "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+original-id = "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+version = 2
+toolchain-version = "1.86.1"
+upgrade-capability = "0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054"
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && DIR="$SMOKE_DIR/tmp/battleship-upgrade-02F5sc" && cd <repo>/contracts && test ! -e "$SMOKE_DIR/upgraded.record.json" && "$NODE" scripts/publish.mjs record --upgrade --network localnet --from "$DIR/upgrade-output.json" --type-origins "$DIR/object-output.json" --meta "$DIR/meta.json" --out "$SMOKE_DIR/upgraded.record.json" && cmp "$SMOKE_DIR/upgraded.A.json" "$SMOKE_DIR/upgraded.record.json" && test ! -e "$SMOKE_DIR/fx" && mkdir "$SMOKE_DIR/fx" && cp "$DIR/upgrade-output.json" "$DIR/object-output.json" "$SMOKE_DIR/fx/" && test ! -e "$SMOKE_DIR/fx/meta.json" && test ! -e "$SMOKE_DIR/upgraded.fixture.json" && "$NODE" scripts/publish.mjs record --upgrade --network localnet --from "$SMOKE_DIR/fx/upgrade-output.json" --type-origins "$SMOKE_DIR/fx/object-output.json" --chain-id 75c818c8 --source-commit "$(git show HEAD:contracts/scripts/fixtures/localnet.upgraded.deployment.json | jq -r .sourceCommit)" --sui-cli-version 1.86.1-a303423c9359 --framework-rev 2177079a531428cdd05fc726d1fe539ea82ca34c --out "$SMOKE_DIR/upgraded.fixture.json"; diff "$SMOKE_DIR/upgraded.A.json" "$SMOKE_DIR/upgraded.fixture.json"; ls "$SMOKE_DIR/fx"
+Upgrade registrado en <SMOKE_DIR>/upgraded.record.json:
+  packageVersion: 1 → 2
+  packageId: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c → 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+  upgrades[0]: version 2, packageId 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036, txDigest 3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+  typeOrigins: 24 tipos, 11 definidos en un upgrade
+  sourceCommit: 61a52250beca76b6e4e94d558a39abcc2842fedd
+  suiCliVersion: 1.86.1-a303423c9359
+  frameworkRev: 2177079a531428cdd05fc726d1fe539ea82ca34c
+Siguiente (no lo ejecuta este script; README → Upgrade, pasos de registro y verificación):
+  git diff -- contracts/Published.toml   # solo published-at, version y toolchain-version; si no, STOP
+  node scripts/publish.mjs check
+  verificación independiente de typeOrigins por gRPC o GraphQL público (no con la CLI que la produjo)
+Upgrade registrado en <SMOKE_DIR>/upgraded.fixture.json:
+  packageVersion: 1 → 2
+  packageId: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c → 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+  upgrades[0]: version 2, packageId 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036, txDigest 3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+  typeOrigins: 24 tipos, 11 definidos en un upgrade
+  sourceCommit: ab61256275c31ba3d4050bed1e33c695159ca92a
+  suiCliVersion: 1.86.1-a303423c9359
+  frameworkRev: 2177079a531428cdd05fc726d1fe539ea82ca34c
+Siguiente (no lo ejecuta este script; README → Upgrade, pasos de registro y verificación):
+  git diff -- contracts/Published.toml   # solo published-at, version y toolchain-version; si no, STOP
+  node scripts/publish.mjs check
+  verificación independiente de typeOrigins por gRPC o GraphQL público (no con la CLI que la produjo)
+13c13
+<   "sourceCommit": "61a52250beca76b6e4e94d558a39abcc2842fedd",
+---
+>   "sourceCommit": "ab61256275c31ba3d4050bed1e33c695159ca92a",
+object-output.json
+upgrade-output.json
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && cd <repo>/contracts && cmp deployments/localnet.json "$SMOKE_DIR/base.deployment.json" && cp "$SMOKE_DIR/upgraded.A.json" deployments/localnet.json && "$NODE" scripts/publish.mjs check; ec=$?; test ! -e "$SMOKE_DIR/localnet.g1.json" && mv deployments/localnet.json "$SMOKE_DIR/localnet.g1.json" && ls deployments && cmp "$SMOKE_DIR/localnet.g1.json" "$SMOKE_DIR/upgraded.A.json" && cd .. && git status --short | wc -l && git status --short --untracked-files=all --ignored | /usr/bin/grep -c "deployments/localnet.json"; test "$ec" -eq 0
+2 despliegue(s) válidos y coherentes con Published.toml
+testnet.json
+0
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance" && cd <repo>/contracts && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.v1.retry.toml" > "$SMOKE_DIR/retry.out" 2>&1; ec=$?; /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt "$SMOKE_DIR/retry.out"; wc -l "$SMOKE_DIR/retry.out"; suic --json gas | jq -c "[.gasCoins[].mistBalance], .addressMistBalance"; git status --short | wc -l; test "$ec" -ne 0 -o "$ec" -eq 0
+[149999996706074276]
+0
+0
+5 <SMOKE_DIR>/retry.out
+[149999995645074014]
+0
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && D=$(/usr/bin/grep -oE "transaction .[1-9A-HJ-NP-Za-km-z]{43,44}." "$SMOKE_DIR/retry.out" | /usr/bin/grep -oE "[1-9A-HJ-NP-Za-km-z]{43,44}") && suic --json tx-block "$D" > "$SMOKE_DIR/retry.tx.json" && jq -c ".digest, .effects.status, .effects.gasUsed, .transaction.data.gasData.budget" "$SMOKE_DIR/retry.tx.json" && /usr/bin/grep -c "PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch {" "$SMOKE_DIR/retry.out"
+"5mUmAzLut4zxvRibWGAVUGT4qzPuz3oeGSiSRFDA6yNw"
+{"status":"failure","error":"PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch { package_id: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c, ticket_id: 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036 } } in command 1"}
+{"computationCost":"1061000000","storageCost":"2622000","storageRebate":"2621738","nonRefundableStorageFee":"262"}
+"1062988163"
+1
+exit=0
+$ bash -c . <scratchpad>/forma.sh && echo_unused= ; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade-dry-run.json) <(shapeN <SMOKE_DIR>/dry-run-output.json) | /usr/bin/grep -c '^[<>]'; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade-dry-run.json) <(shapeN <SMOKE_DIR>/dry-run-output.json); diff <(arrays <repo>/contracts/scripts/fixtures/localnet-upgrade-dry-run.json) <(arrays <SMOKE_DIR>/dry-run-output.json)
+2
+9,10d8
+< effects.created.*.owner.AddressOwner : string
+< effects.created.*.owner : object
+2c2
+< effects.created : 2
+---
+> effects.created : 1
+5,6c5,6
+< objectChanges : 4
+< objectChanges.2.modules : 3
+---
+> objectChanges : 3
+> objectChanges.1.modules : 4
+exit=1
+$ bash -c . <scratchpad>/forma.sh && echo_unused= ; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade.json) <(shapeN <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json) | /usr/bin/grep -c '^[<>]'; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade.json) <(shapeN <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json); diff <(arrays <repo>/contracts/scripts/fixtures/localnet-upgrade.json) <(arrays <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json)
+2
+11,12d10
+< effects.created.*.owner.AddressOwner : string
+< effects.created.*.owner : object
+12c12
+< effects.created : 2
+---
+> effects.created : 1
+14,15c14,15
+< objectChanges : 4
+< objectChanges.3.modules : 3
+---
+> objectChanges : 3
+> objectChanges.2.modules : 4
+exit=1
+$ bash -c . <scratchpad>/forma.sh && echo_unused= ; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json) <(shapeN <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json) | /usr/bin/grep -c '^[<>]'; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json) <(shapeN <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json); diff <(arrays <repo>/contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json) <(arrays <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json)
+0
+15c15
+< objectChanges.1.modules : 4
+---
+> objectChanges.2.modules : 4
+exit=1
+$ bash -c . <scratchpad>/forma.sh && echo_unused= ; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-object-package.json) <(shapeN <SMOKE_DIR>/object-nomap.json) | /usr/bin/grep -c '^[<>]'; diff <(shapeN <repo>/contracts/scripts/fixtures/localnet-object-package.json) <(shapeN <SMOKE_DIR>/object-nomap.json); diff <(arrays <repo>/contracts/scripts/fixtures/localnet-object-package.json) <(arrays <SMOKE_DIR>/object-nomap.json)
+0
+exit=0
+$ bash -c diff <(/usr/bin/grep -oE '^[a-z-]+ =' <repo>/contracts/scripts/fixtures/Published.upgrade-before.localnet.toml | sort) <(/usr/bin/grep -oE '^[a-z-]+ =' <SMOKE_DIR>/Pub.v1.toml | sort) | /usr/bin/grep -c '^[<>]'
+0
+exit=1
+$ bash -c diff <(/usr/bin/grep -oE '^[a-z-]+ =' <repo>/contracts/scripts/fixtures/Published.upgrade.localnet.toml | sort) <(/usr/bin/grep -oE '^[a-z-]+ =' <SMOKE_DIR>/Pub.v1.repo.toml | sort) | /usr/bin/grep -c '^[<>]'
+0
+exit=1
+$ bash -c diff <(/usr/bin/grep -oE '^[a-z-]+ =' <repo>/contracts/scripts/fixtures/Published.upgrade-base.localnet.toml | sort) <(/usr/bin/grep -oE '^[a-z-]+ =' <SMOKE_DIR>/Pub.v1.fixture.toml | sort) | /usr/bin/grep -c '^[<>]'
+0
+exit=1
+$ bash -c /usr/bin/grep -c 'PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch {' <repo>/contracts/scripts/fixtures/localnet-upgrade-retry-error.txt <SMOKE_DIR>/retry.out
+<repo>/contracts/scripts/fixtures/localnet-upgrade-retry-error.txt:1
+<SMOKE_DIR>/retry.out:1
+exit=0
+$ bash -c /usr/bin/grep -E '^(version|toolchain-version) =' <repo>/contracts/scripts/fixtures/Published.upgrade.localnet.toml <SMOKE_DIR>/Pub.v1.repo.toml
+<repo>/contracts/scripts/fixtures/Published.upgrade.localnet.toml:version = 2
+<repo>/contracts/scripts/fixtures/Published.upgrade.localnet.toml:toolchain-version = "1.84.0"
+<SMOKE_DIR>/Pub.v1.repo.toml:version = 2
+<SMOKE_DIR>/Pub.v1.repo.toml:toolchain-version = "1.86.1"
+exit=0
+$ bash -c jq -c 'length, (.[0] | keys)' <repo>/contracts/scripts/fixtures/localnet-type-origins-upgraded.json; /usr/bin/grep -E '^(version|published-at) =' <SMOKE_DIR>/Pub.v1.retry.toml | wc -l; /usr/bin/grep -E '^version =' <SMOKE_DIR>/Pub.v1.retry.toml
+jq: error (at <repo>/contracts/scripts/fixtures/localnet-type-origins-upgraded.json:160): Cannot index object with number
+4
+2
+version = 1
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && suic merge-coin --help; suic ptb --help | /usr/bin/grep -n -A6 -- "--merge-coins\|--gas-coin\|--gas-budget\|--dry-run\|--json\|--summary"
+Merge two coin objects into one coin
+
+Usage: sui-v1.86.1 client merge-coin [OPTIONS] --primary-coin <PRIMARY_COIN> --coin-to-merge <COIN_TO_MERGE>
+
+Options:
+      --primary-coin <PRIMARY_COIN>
+          The address of the coin to merge into
+
+      --coin-to-merge <COIN_TO_MERGE>
+          The address of the coin to be merged
+
+      --gas <GAS>...
+          IDs of gas objects to be used for gas payment. If none are provided, coins are selected
+          automatically to cover the gas budget
+
+      --gas-budget <GAS_BUDGET>
+          An optional gas budget for this transaction (in MIST). If gas budget is not provided, the
+          tool will first perform a dry run to estimate the gas cost, and then it will execute the
+          transaction. Please note that this incurs a small cost in performance due to the
+          additional dry run call
+
+      --gas-price <GAS_PRICE>
+          An optional gas price for this transaction (in MIST). If gas price is not provided, the
+          tool will use the current reference gas price from RPC.
+          
+          Transactions with a gas price lower than the reference will not be signed by enough
+          validators to execute. Transactions accessing congested shared objects are prioritized by
+          gas price, so setting a higher gas price higher than the reference can ensure the
+          transaction accesses the shared object sooner.
+
+      --gas-sponsor <GAS_SPONSOR>
+          An optional field to specify a gas sponsor address. If provided, the gas owner is set to
+          this address, rather than the transaction's sender.
+          
+          Note that if the CLI does not have access to the sponsor's keys, it will not be able to
+          sign and execute transactions that have a sponsor set.
+
+      --tx-digest
+          Compute the transaction digest and print it out, but do not execute the transaction
+
+      --dry-run
+          Perform a dry run of the transaction, without executing it
+
+      --dev-inspect
+          Perform a dev inspect
+
+      --serialize-unsigned-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the unsigned transaction
+          data (TransactionData) using base64 encoding, and print out the string <TX_BYTES>. The
+          string can be used to execute transaction with `sui client execute-signed-tx --tx-bytes
+          <TX_BYTES>`
+
+      --serialize-signed-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the signed transaction
+          data (SenderSignedData) using base64 encoding, and print out the string <SIGNED_TX_BYTES>.
+          The string can be used to execute transaction with `sui client execute-combined-signed-tx
+          --signed-tx-bytes <SIGNED_TX_BYTES>`
+
+      --sender <SENDER>
+          Set the transaction sender to this address. When not specified, the sender is inferred by
+          finding the owner of the gas payment. Note that when setting this field, the transaction
+          will fail to execute if the sender's private key is not in the keystore; similarly, it
+          will fail when using this with `--serialize-signed-transaction` flag if the private key
+          corresponding to this address is not in keystore
+
+      --skip-signing
+          Do not sign the transaction. This is only intended for local forked networks that support
+          sender impersonation
+
+  -q, --quiet
+          Display less output
+
+      --json
+          Return command outputs in json format
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+19:      --dry-run
+20-          Perform a dry run of the PTB instead of executing it.
+21-
+22-      --dev-inspect
+23-          Perform a dev-inspect of the PTB instead of executing it.
+24-
+25:      --gas-coin <ID>
+26-          The object ID of the gas coin to use. If not specified, it will try to use the first gas
+27-          coin that it finds that has at least the requested gas-budget balance.
+28-
+29:      --gas-budget <MIST>
+30-          An optional gas budget for this PTB (in MIST). If gas budget is not provided, the tool
+31-          will first perform a dry run to estimate the gas cost, and then it will execute the
+32-          transaction. Please note that this incurs a small cost in performance due to the
+33-          additional dry run call.
+34-
+35-      --gas-price <MIST>
+--
+53:      --merge-coins <INTO_COIN> <[COIN OBJECTS]>
+54-          Merge N coins into the provided coin.
+55-          
+56-          Examples:
+57:           --merge-coins @coin_object_id [@coin_obj_id1, @coin_obj_id2]
+58-
+59-      --move-call <PACKAGE::MODULE::FUNCTION> <TYPE_ARGS> <FUNCTION_ARGS>
+60-          Make a move call to a function.
+61-          
+62-          Examples:
+63-           --move-call std::option::is_none <u64> none
+--
+115:      --summary
+116-          Show only a short summary (digest, execution status, gas cost). Do not use this flag when
+117-          you need all the transaction data and the execution effects.
+118-
+119-      --warn-shadows
+120-          Enable shadow warning when the same variable name is declared multiple times. Off by
+121-          default.
+--
+123:      --json
+124-          Return command outputs in json format.
+125-
+126-  -h, --help
+127-          Print help (see a summary with '-h')
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && suic --json gas > "$SMOKE_DIR/c.gas.before.json" && jq -r ".gasCoins[] | .gasCoinId + \" \" + .mistBalance" "$SMOKE_DIR/c.gas.before.json" && jq -c ".addressMistBalance" "$SMOKE_DIR/c.gas.before.json"
+jq: error (at <SMOKE_DIR>/c.gas.before.json:31): string ("0x01790952...) and number (30000000000...) cannot be added
+exit=5
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && jq -r ".gasCoins[] | .gasCoinId + \" \" + (.mistBalance | tostring)" "$SMOKE_DIR/c.gas.before.json" && jq -c ".addressMistBalance" "$SMOKE_DIR/c.gas.before.json"
+0x01790952c0d1f3090594388e3c9b1b0e234e9150011e04ababdd5eb93f06798d 30000000000000000
+0x26184af749e5a72939a1f16c4ffab8681b0509a78a741e2bfd94b08ebf9c322e 30000000000000000
+0x521115d2e9a52a4dfb17190ec0e31a3b2fb3f8a427d16dac2a39e257347459e4 30000000000000000
+0x71bb88e873f047a3c4cfa135e29e0cb35b4a03c0e7df1746fd70ebffc0cd3267 30000000000000000
+0x85fdd0d8d517a03a5bfaa215ebf03e8c4b3c7f252b6be6e94f1ad9117c33df4a 30000000000000000
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && P=$(jq -r ".gasCoins[0].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && M=$(jq -r ".gasCoins[1].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && G=$(jq -r ".gasCoins[2].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && suic --json merge-coin --primary-coin "$P" --coin-to-merge "$M" --gas "$G" > "$SMOKE_DIR/merge1.json" && D=$(jq -r .digest "$SMOKE_DIR/merge1.json") && suic --json tx-block "$D" > "$SMOKE_DIR/merge1.tx.json" && jq -c ".digest, .effects.status, .effects.gasUsed" "$SMOKE_DIR/merge1.tx.json" && suic --json gas > "$SMOKE_DIR/c.gas.after1.json" && jq -r ".gasCoins[] | .gasCoinId + \" \" + (.mistBalance | tostring)" "$SMOKE_DIR/c.gas.after1.json"
+"9VGttbVNXuAn2bTSkhbvgrpbdnGhxFXRY7vMrYF5EdEn"
+{"status":"success"}
+{"computationCost":"1000000","storageCost":"1976000","storageRebate":"0","nonRefundableStorageFee":"0"}
+0x01790952c0d1f3090594388e3c9b1b0e234e9150011e04ababdd5eb93f06798d 60000000000000000
+0x71bb88e873f047a3c4cfa135e29e0cb35b4a03c0e7df1746fd70ebffc0cd3267 30000000000000000
+0x85fdd0d8d517a03a5bfaa215ebf03e8c4b3c7f252b6be6e94f1ad9117c33df4a 30000000000000000
+0x521115d2e9a52a4dfb17190ec0e31a3b2fb3f8a427d16dac2a39e257347459e4 29999999997024000
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && X=$(jq -r ".gasCoins[3].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && Y=$(jq -r ".gasCoins[4].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && suic --json ptb --merge-coins gas "[@$Y]" --gas-coin "$X" --dry-run > "$SMOKE_DIR/merge2.dry.json" 2>"$SMOKE_DIR/merge2.dry.err"; ec=$?; wc -c "$SMOKE_DIR/merge2.dry.json" "$SMOKE_DIR/merge2.dry.err"; jq -c "keys" "$SMOKE_DIR/merge2.dry.json"
+ 42 <SMOKE_DIR>/merge2.dry.json
+664 <SMOKE_DIR>/merge2.dry.err
+706 total
+jq: parse error: Invalid numeric literal at line 1, column 6
+exit=5
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && X=$(jq -r ".gasCoins[3].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && Y=$(jq -r ".gasCoins[4].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && suic --json ptb --merge-coins gas "[@$Y]" --gas-coin "@$X" --dry-run > "$SMOKE_DIR/merge2.dry.json" 2>"$SMOKE_DIR/merge2.dry.err"; wc -c "$SMOKE_DIR/merge2.dry.json" "$SMOKE_DIR/merge2.dry.err"; jq -c "keys, .effects.status, .effects.gasUsed" "$SMOKE_DIR/merge2.dry.json"
+13398 <SMOKE_DIR>/merge2.dry.json
+    0 <SMOKE_DIR>/merge2.dry.err
+13398 total
+jq: parse error: Invalid numeric literal at line 1, column 4
+exit=5
+$ bash -c sed -n "1p;60,64p;98,99p" <SMOKE_DIR>/merge2.dry.json
+Dry run completed, execution status: success
+│ Gas Cost Summary:                                                                                 │
+│    Storage Cost: 988000 MIST                                                                      │
+│    Computation Cost: 1000000 MIST                                                                 │
+│    Storage Rebate: 0 MIST                                                                         │
+│    Non-refundable Storage Fee: 0 MIST                                                             │
+Dry run completed, execution status: success
+Estimated gas cost (includes a small buffer): 2988000 MIST
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && X=$(jq -r ".gasCoins[3].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && Y=$(jq -r ".gasCoins[4].gasCoinId" "$SMOKE_DIR/c.gas.before.json") && suic --json ptb --merge-coins gas "[@$Y]" --gas-coin "@$X" --summary > "$SMOKE_DIR/merge2.real.txt" 2>&1; wc -l "$SMOKE_DIR/merge2.real.txt"; /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt "$SMOKE_DIR/merge2.real.txt"
+12 <SMOKE_DIR>/merge2.real.txt
+0
+exit=1
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$C" && suic --json tx-block CQJ1DYBiBCgwnvSmNYhQNuoESKcbQJsCLTpFoagqS8ks > "$SMOKE_DIR/merge2.tx.json" && jq -c ".digest, .effects.status, .effects.gasUsed" "$SMOKE_DIR/merge2.tx.json" && suic --json gas > "$SMOKE_DIR/c.gas.after2.json" && jq -r ".gasCoins[] | .gasCoinId + \" \" + (.mistBalance | tostring)" "$SMOKE_DIR/c.gas.after2.json" && jq -c ".addressMistBalance" "$SMOKE_DIR/c.gas.after2.json"
+"CQJ1DYBiBCgwnvSmNYhQNuoESKcbQJsCLTpFoagqS8ks"
+{"status":"success"}
+{"computationCost":"1000000","storageCost":"988000","storageRebate":"0","nonRefundableStorageFee":"0"}
+0x01790952c0d1f3090594388e3c9b1b0e234e9150011e04ababdd5eb93f06798d 60000000000000000
+0x71bb88e873f047a3c4cfa135e29e0cb35b4a03c0e7df1746fd70ebffc0cd3267 59999999998012000
+0x521115d2e9a52a4dfb17190ec0e31a3b2fb3f8a427d16dac2a39e257347459e4 29999999997024000
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && smoke_guard && suic send-funds --help
+Send funds to an address balance using the `sui::coin::send_funds` API. This sends funds to the
+recipient's address balance (not as a coin object)
+
+Usage: sui-v1.86.1 client send-funds [OPTIONS] --to <TO>
+
+Options:
+      --to <TO>
+          The recipient address (or its alias if it's an address in the keystore)
+
+      --amount <AMOUNT>
+          The amount to send (in MIST). Required unless --all-coins is specified
+
+      --all-coins
+          Send all coins of the specified type to the recipient's address balance. Conflicts with
+          --amount and --from-address-balance
+
+      --coin-type <COIN_TYPE>
+          The coin type to send (e.g., "0x2::sui::SUI"). Defaults to SUI
+
+      --from-address-balance
+          Draw the funds from the sender's address balance rather than from their coins. Without
+          this, coins are preferred and the address balance is only used if they cannot cover the
+          amount. Either way the recipient is paid into their address balance. Conflicts with
+          --all-coins
+
+      --gas-budget <GAS_BUDGET>
+          An optional gas budget for this transaction (in MIST). If gas budget is not provided, the
+          tool will first perform a dry run to estimate the gas cost, and then it will execute the
+          transaction. Please note that this incurs a small cost in performance due to the
+          additional dry run call
+
+      --gas-price <GAS_PRICE>
+          An optional gas price for this transaction (in MIST). If gas price is not provided, the
+          tool will use the current reference gas price from RPC.
+          
+          Transactions with a gas price lower than the reference will not be signed by enough
+          validators to execute. Transactions accessing congested shared objects are prioritized by
+          gas price, so setting a higher gas price higher than the reference can ensure the
+          transaction accesses the shared object sooner.
+
+      --gas-sponsor <GAS_SPONSOR>
+          An optional field to specify a gas sponsor address. If provided, the gas owner is set to
+          this address, rather than the transaction's sender.
+          
+          Note that if the CLI does not have access to the sponsor's keys, it will not be able to
+          sign and execute transactions that have a sponsor set.
+
+      --tx-digest
+          Compute the transaction digest and print it out, but do not execute the transaction
+
+      --dry-run
+          Perform a dry run of the transaction, without executing it
+
+      --dev-inspect
+          Perform a dev inspect
+
+      --serialize-unsigned-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the unsigned transaction
+          data (TransactionData) using base64 encoding, and print out the string <TX_BYTES>. The
+          string can be used to execute transaction with `sui client execute-signed-tx --tx-bytes
+          <TX_BYTES>`
+
+      --serialize-signed-transaction
+          Instead of executing the transaction, serialize the bcs bytes of the signed transaction
+          data (SenderSignedData) using base64 encoding, and print out the string <SIGNED_TX_BYTES>.
+          The string can be used to execute transaction with `sui client execute-combined-signed-tx
+          --signed-tx-bytes <SIGNED_TX_BYTES>`
+
+      --sender <SENDER>
+          Set the transaction sender to this address. When not specified, the sender is inferred by
+          finding the owner of the gas payment. Note that when setting this field, the transaction
+          will fail to execute if the sender's private key is not in the keystore; similarly, it
+          will fail when using this with `--serialize-signed-transaction` flag if the private key
+          corresponding to this address is not in keystore
+
+      --skip-signing
+          Do not sign the transaction. This is only intended for local forked networks that support
+          sender impersonation
+
+  -q, --quiet
+          Display less output
+
+      --json
+          Return command outputs in json format
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "keys, (.gasCoins | length), [.gasCoins[].mistBalance], .addressMistBalance, .addressSuiBalance" && cd "$SMOKE_DIR/addr/contracts" && test ! -e "$SMOKE_DIR/addr/dry-ctl.json" && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.addr.toml" --dry-run > "$SMOKE_DIR/addr/dry-ctl.json" 2>"$SMOKE_DIR/addr/dry-ctl.err"; jq -c ".effects.status, .effects.gasUsed" "$SMOKE_DIR/addr/dry-ctl.json"; cd <repo> && git status --short | wc -l
+["addressMistBalance","addressSuiBalance","gasCoins"]
+1
+[149999995645074014]
+0
+"0.00"
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+0
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json send-funds --to "$C" --all-coins > "$SMOKE_DIR/addr/send-a.json" 2>"$SMOKE_DIR/addr/send-a.err"; ec=$?; wc -c "$SMOKE_DIR/addr/send-a.json" "$SMOKE_DIR/addr/send-a.err"; jq -c ".digest, .effects.status, .effects.gasUsed" "$SMOKE_DIR/addr/send-a.json"; test "$ec" -eq 0
+4398 <SMOKE_DIR>/addr/send-a.json
+   0 <SMOKE_DIR>/addr/send-a.err
+4398 total
+"9M18qzJvM6kz9qLbjKihezNSscyZBcTY7VcwNfvfeuiE"
+{"status":"success"}
+{"computationCost":"1000000","storageCost":"0","storageRebate":"987901","nonRefundableStorageFee":"99"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "(.gasCoins | length), .addressMistBalance, .addressSuiBalance" && act_as "$C" && suic --json send-funds --to "$ADMIN" --amount 5000000000 > "$SMOKE_DIR/addr/send-b.json" 2>"$SMOKE_DIR/addr/send-b.err"; ec=$?; wc -c "$SMOKE_DIR/addr/send-b.json" "$SMOKE_DIR/addr/send-b.err"; jq -c ".digest, .effects.status, .effects.gasUsed" "$SMOKE_DIR/addr/send-b.json"; test "$ec" -eq 0
+0
+0
+"0.00"
+6945 <SMOKE_DIR>/addr/send-b.json
+   0 <SMOKE_DIR>/addr/send-b.err
+6945 total
+"GRjrj6XqcoztJbGADTPWwULqvPbs1iEZMkQZy8eahx5c"
+{"status":"success"}
+{"computationCost":"1000000","storageCost":"0","storageRebate":"2963704","nonRefundableStorageFee":"296"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "(.gasCoins | length), .addressMistBalance, .addressSuiBalance"
+0
+5000000000
+"5.00"
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && cd "$SMOKE_DIR/addr/contracts" && test ! -e "$SMOKE_DIR/addr/dry-addr.json" && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.addr.toml" --dry-run > "$SMOKE_DIR/addr/dry-addr.json" 2>"$SMOKE_DIR/addr/dry-addr.err"; ec=$?; wc -c "$SMOKE_DIR/addr/dry-addr.json" "$SMOKE_DIR/addr/dry-addr.err"; jq -c ".effects.status, .effects.gasUsed" "$SMOKE_DIR/addr/dry-addr.json"; test "$ec" -eq 0
+6371 <SMOKE_DIR>/addr/dry-addr.json
+ 281 <SMOKE_DIR>/addr/dry-addr.err
+6652 total
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"87301200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && act_as "$ADMIN" && suic --json gas | jq -c "(.gasCoins | length), .addressMistBalance" && cd "$SMOKE_DIR/addr/contracts" && test ! -e "$SMOKE_DIR/addr/upgrade-output.addr.json" && suic --json test-upgrade --build-env testnet --pubfile-path "$SMOKE_DIR/Pub.addr.toml" > "$SMOKE_DIR/addr/upgrade-output.addr.json" 2>"$SMOKE_DIR/addr/upgrade-addr.err"; ec=$?; wc -c "$SMOKE_DIR/addr/upgrade-output.addr.json" "$SMOKE_DIR/addr/upgrade-addr.err"; jq -c ".digest, .effects.status, .effects.gasUsed" "$SMOKE_DIR/addr/upgrade-output.addr.json"; cd "$SMOKE_DIR" && suic --json gas | jq -c "(.gasCoins | length), .addressMistBalance"; test "$ec" -eq 0
+0
+5000000000
+6230 <SMOKE_DIR>/addr/upgrade-output.addr.json
+ 281 <SMOKE_DIR>/addr/upgrade-addr.err
+6511 total
+"T7kVALmhmyoDhZVxyvx98zsXMfe3FCgrTk7jAJCWNfL"
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"86313200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+0
+3854320637
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && cd "$SMOKE_DIR/addr" && D=$(jq -r .digest upgrade-output.addr.json) && suic --json tx-block "$D" > upgrade-addr.tx.json && jq -c "keys, (.transaction | keys), (.transaction.data | keys), (.transaction.data.gasData | keys)" upgrade-addr.tx.json
+["balanceChanges","checkpoint","digest","effects","objectChanges","timestampMs","transaction"]
+["data","txSignatures"]
+["gasData","messageVersion","sender","transaction"]
+["budget","owner","payment","price"]
+exit=0
+$ bash -c cd <SMOKE_DIR>/addr && jq -c ".digest, .transaction.data.gasData.payment, (.transaction.data.gasData.payment | length), .transaction.data.gasData.budget, .transaction.data.gasData.price, .effects.status, .effects.gasUsed, (.transaction.data | has(\"expiration\")), (.transaction | has(\"expiration\")), (.effects | keys)" upgrade-addr.tx.json; jq -c ".effects.gasObject | type" upgrade-addr.tx.json
+"T7kVALmhmyoDhZVxyvx98zsXMfe3FCgrTk7jAJCWNfL"
+[]
+0
+"1147667363"
+"1000"
+{"status":"success"}
+{"computationCost":"1061000000","storageCost":"86313200","storageRebate":"1633837","nonRefundableStorageFee":"163"}
+false
+false
+["accumulatorEvents","created","executedEpoch","gasObject","gasUsed","messageVersion","modifiedAtVersions","mutated","status","transactionDigest"]
+"object"
+exit=0
+$ bash -c . <scratchpad>/forma.sh && diff <(shapeN <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json) <(shapeN <SMOKE_DIR>/addr/upgrade-output.addr.json); diff <(arrays <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json) <(arrays <SMOKE_DIR>/addr/upgrade-output.addr.json)
+8a9,16
+> effects.accumulatorEvents.*.accumulatorObj : string
+> effects.accumulatorEvents.*.address : string
+> effects.accumulatorEvents : array
+> effects.accumulatorEvents.* : object
+> effects.accumulatorEvents.*.operation : string
+> effects.accumulatorEvents.*.ty : string
+> effects.accumulatorEvents.*.value.integer : number
+> effects.accumulatorEvents.*.value : object
+65,68d72
+< transaction.data.gasData.payment.*.digest : string
+< transaction.data.gasData.payment.* : object
+< transaction.data.gasData.payment.*.objectId : string
+< transaction.data.gasData.payment.*.version : number
+9c9
+< transaction.data.gasData.payment : 1
+---
+> transaction.data.gasData.payment : 0
+11c11
+< effects.modifiedAtVersions : 2
+---
+> effects.modifiedAtVersions : 1
+13,15c13,16
+< effects.mutated : 2
+< objectChanges : 3
+< objectChanges.2.modules : 4
+---
+> effects.mutated : 1
+> effects.accumulatorEvents : 1
+> objectChanges : 2
+> objectChanges.1.modules : 4
+exit=1
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && for f in "<SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json" "$SMOKE_DIR/addr/upgrade-output.addr.json"; do jq -c '[.objectChanges[] | .type] | group_by(.) | map({t: .[0], n: length})' $f; jq -c --arg cap "$UPCAP" '[.objectChanges[] | select(.type=="mutated" and .objectId==$cap) | {type, version}]' $f; jq -c '[.objectChanges[] | select(.type=="published") | {packageId, version, modules}] | length' $f; done
+[{"t":"mutated","n":2},{"t":"published","n":1}]
+[{"type":"mutated","version":"4"}]
+1
+[{"t":"mutated","n":1},{"t":"published","n":1}]
+[{"type":"mutated","version":"6"}]
+1
+exit=0
+$ bash -c cd <SMOKE_DIR>/probe && N=<HOME real>/.nvm/versions/node/v26.13.0/bin/node && M=<repo>/contracts/scripts/deployment.mjs && $N parse-upgrade.mjs $M ../tmp/battleship-upgrade-02F5sc/upgrade-output.json && $N parse-upgrade.mjs $M ../addr/upgrade-output.addr.json
+{"digest":"3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E","timestampMs":"1798494669229","packageId":"0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036","packageVersion":2,"upgradeCapId":"0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054"}
+{"digest":"T7kVALmhmyoDhZVxyvx98zsXMfe3FCgrTk7jAJCWNfL","timestampMs":"1798495005382","packageId":"0x49e4f95fbc35c709b736155444cc7536f9720e1f099e2aa4f96eaca898fe7497","packageVersion":3,"upgradeCapId":"0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054"}
+exit=0
+$ bash -c . <SMOKE_DIR>/env.sh && { . "$SMOKE_DIR/ids.env" 2>/dev/null || true; } && smoke_guard && cd "$SMOKE_DIR" && suic --json object "$UPCAP" | jq -c ".content | {version, package, policy}" && suic --json object "$HOUSE" | jq -c ".content | {version, fee_rate, fees_collected, min_bet, max_bet}" | cmp - house.v1.fields.json && jq -n "{E_ctl: (1061000000+87301200-1633837), E_addr: (1061000000+87301200-1633837), R_2_6: (1061000000+87301200-2621738), R_2_8c: (1061000000+86313200-1633837), B_minus_E: (1147667363-1146667363), R_diff: ((1061000000+87301200-2621738) - (1061000000+86313200-1633837)), drop: (5000000000-3854320637)}" && cd <repo> && git status --short | wc -l && cmp contracts/Move.lock <scratchpad>/Move.lock.antes && cmp contracts/Published.toml <scratchpad>/Published.toml.antes
+{"version":"3","package":"0x49e4f95fbc35c709b736155444cc7536f9720e1f099e2aa4f96eaca898fe7497","policy":0.0}
+{
+  "E_ctl": 1146667363,
+  "E_addr": 1146667363,
+  "R_2_6": 1145679462,
+  "R_2_8c": 1145679363,
+  "B_minus_E": 1000000,
+  "R_diff": 99,
+  "drop": 1145679363
+}
+0
+exit=0
+$ bash -c for f in localnet-upgrade-base.deployment.json localnet-upgrade-duel-coinflip.json localnet-object-package.json localnet.upgraded.deployment.json; do jq . <repo>/contracts/scripts/fixtures/$f | cmp - <repo>/contracts/scripts/fixtures/$f && tail -c1 <repo>/contracts/scripts/fixtures/$f | xxd -p; done; for f in <SMOKE_DIR>/base.deployment.json <SMOKE_DIR>/tmp/battleship-upgrade-02F5sc/upgrade-output.json <SMOKE_DIR>/object-nomap.json <SMOKE_DIR>/upgraded.fixture.json; do jq . $f | cmp - $f && tail -c1 $f | xxd -p; done; wc -c <repo>/contracts/scripts/fixtures/localnet-upgrade-base.deployment.json <repo>/contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json <repo>/contracts/scripts/fixtures/localnet-object-package.json <repo>/contracts/scripts/fixtures/localnet.upgraded.deployment.json <repo>/contracts/scripts/fixtures/Published.upgrade-base.localnet.toml
+0a
+0a
+0a
+0a
+0a
+0a
+0a
+0a
+  818 <repo>/contracts/scripts/fixtures/localnet-upgrade-base.deployment.json
+ 7078 <repo>/contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json
+ 5413 <repo>/contracts/scripts/fixtures/localnet-object-package.json
+ 4767 <repo>/contracts/scripts/fixtures/localnet.upgraded.deployment.json
+  582 <repo>/contracts/scripts/fixtures/Published.upgrade-base.localnet.toml
+18658 total
+exit=0
+$ bash -c . <scratchpad>/forma.sh && cd <repo> && echo_unused=0; diff <(shapeN <(git show HEAD:contracts/scripts/fixtures/localnet-upgrade-base.deployment.json)) <(shapeN contracts/scripts/fixtures/localnet-upgrade-base.deployment.json); diff <(arrays <(git show HEAD:contracts/scripts/fixtures/localnet-upgrade-base.deployment.json)) <(arrays contracts/scripts/fixtures/localnet-upgrade-base.deployment.json)
+exit=0
+$ bash -c . <scratchpad>/forma.sh && cd <repo> && echo_unused=0; diff <(shapeN <(git show HEAD:contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json)) <(shapeN contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json); diff <(arrays <(git show HEAD:contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json)) <(arrays contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json)
+15c15
+< objectChanges.1.modules : 4
+---
+> objectChanges.2.modules : 4
+exit=1
+$ bash -c . <scratchpad>/forma.sh && cd <repo> && echo_unused=0; diff <(shapeN <(git show HEAD:contracts/scripts/fixtures/localnet-object-package.json)) <(shapeN contracts/scripts/fixtures/localnet-object-package.json); diff <(arrays <(git show HEAD:contracts/scripts/fixtures/localnet-object-package.json)) <(arrays contracts/scripts/fixtures/localnet-object-package.json)
+exit=0
+$ bash -c . <scratchpad>/forma.sh && cd <repo> && echo_unused=0; diff <(shapeN <(git show HEAD:contracts/scripts/fixtures/localnet.upgraded.deployment.json)) <(shapeN contracts/scripts/fixtures/localnet.upgraded.deployment.json); diff <(arrays <(git show HEAD:contracts/scripts/fixtures/localnet.upgraded.deployment.json)) <(arrays contracts/scripts/fixtures/localnet.upgraded.deployment.json)
+exit=0
+$ bash -c cd <repo> && diff <(git show HEAD:contracts/scripts/fixtures/Published.upgrade-base.localnet.toml | /usr/bin/grep -oE '^[a-z-]+ =' | sort) <(/usr/bin/grep -oE '^[a-z-]+ =' contracts/scripts/fixtures/Published.upgrade-base.localnet.toml | sort) | /usr/bin/grep -c '^[<>]'
+0
+exit=1
+$ bash -c cd <repo>/contracts/scripts/fixtures && SP=<scratchpad> && while IFS=$(jq -rn "\"\\t\"") read -r f p v; do case "$f" in *.json) n=$(jq -r "$p" "$f");; *.toml) n=$(/usr/bin/grep -E "^$p = " "$f" | sed -E "s/^[a-z-]+ = \"?([^\"]*)\"?\$/\1/");; esac; jq -nr --arg f "$f" --arg p "$p" --arg v "$v" --arg n "$n" "[\$f,\$p,\$v,\$n] | @tsv"; done < $SP/viejo-g1.txt > $SP/nuevo-g1.txt; wc -l $SP/nuevo-g1.txt
+39 <scratchpad>/nuevo-g1.txt
+exit=0
+$ cat <scratchpad>/nuevo-g1.txt   # columnas: fixture, ruta jq (o clave del .toml), valor viejo (viejo-g1.txt), valor nuevo (jq/grep de la fixture nueva)
+localnet-upgrade-base.deployment.json	.chainId	29e4faac	75c818c8
+localnet-upgrade-base.deployment.json	.packageId	0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672	0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+localnet-upgrade-base.deployment.json	.originalPackageId	0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672	0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+localnet-upgrade-base.deployment.json	.upgradeCapId	0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2	0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054
+localnet-upgrade-base.deployment.json	.houseId	0xc59847f9aace34acd8ee0b6e0a8a9eb207a957da4793f3fe3b357249336f97f4	0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c
+localnet-upgrade-base.deployment.json	.houseCapId	0x99044ff6b8a7867fe851db123d3f878cbfdf9c1cca4783af445ee8743b395487	0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336
+localnet-upgrade-base.deployment.json	.publishTxDigest	BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF	D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14
+localnet-upgrade-base.deployment.json	.publishTimestamp	2026-12-14T23:30:14.372Z	2026-12-28T21:48:33.902Z
+localnet-upgrade-base.deployment.json	.sourceCommit	26f267626d797f3b2b1939c0fec496103b6d135f	26f267626d797f3b2b1939c0fec496103b6d135f
+localnet-upgrade-base.deployment.json	.suiCliVersion	1.83.0-16d2dc1e05ed	1.83.0-16d2dc1e05ed
+localnet-upgrade-base.deployment.json	.frameworkRev	05ad86a3e86c522deea116f80dc2bf2309a53363	05ad86a3e86c522deea116f80dc2bf2309a53363
+localnet-upgrade-base.deployment.json	.packageVersion	1	1
+localnet.upgraded.deployment.json	.chainId	29e4faac	75c818c8
+localnet.upgraded.deployment.json	.packageId	0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0	0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+localnet.upgraded.deployment.json	.originalPackageId	0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672	0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+localnet.upgraded.deployment.json	.upgradeCapId	0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2	0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054
+localnet.upgraded.deployment.json	.houseId	0xc59847f9aace34acd8ee0b6e0a8a9eb207a957da4793f3fe3b357249336f97f4	0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c
+localnet.upgraded.deployment.json	.houseCapId	0x99044ff6b8a7867fe851db123d3f878cbfdf9c1cca4783af445ee8743b395487	0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336
+localnet.upgraded.deployment.json	.publishTxDigest	BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF	D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14
+localnet.upgraded.deployment.json	.publishTimestamp	2026-12-14T23:30:14.372Z	2026-12-28T21:48:33.902Z
+localnet.upgraded.deployment.json	.sourceCommit	ab61256275c31ba3d4050bed1e33c695159ca92a	ab61256275c31ba3d4050bed1e33c695159ca92a
+localnet.upgraded.deployment.json	.suiCliVersion	1.86.0-dea419e6261a	1.86.1-a303423c9359
+localnet.upgraded.deployment.json	.frameworkRev	2177079a531428cdd05fc726d1fe539ea82ca34c	2177079a531428cdd05fc726d1fe539ea82ca34c
+localnet.upgraded.deployment.json	.packageVersion	2	2
+localnet.upgraded.deployment.json	.upgrades[0].version	2	2
+localnet.upgraded.deployment.json	.upgrades[0].packageId	0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0	0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+localnet.upgraded.deployment.json	.upgrades[0].txDigest	PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv	3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+localnet-upgrade-duel-coinflip.json	.digest	PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv	3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+localnet-upgrade-duel-coinflip.json	.timestampMs	1797291066337	1798494669229
+localnet-object-package.json	.objectId	0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0	0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036
+localnet-object-package.json	.digest	BCVrL35mKrCeLdF8cgUbj2HiD27eAW3SkQCiewCEpPy4	EHntFAYbZ8VqHW2mHGfCkTARmdcdvXiAptsD41dEVksv
+localnet-object-package.json	.prevTx	PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv	3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E
+localnet-object-package.json	.version	2	2
+Published.upgrade-base.localnet.toml	chain-id	29e4faac	75c818c8
+Published.upgrade-base.localnet.toml	published-at	0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672	0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+Published.upgrade-base.localnet.toml	original-id	0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672	0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c
+Published.upgrade-base.localnet.toml	version	1	1
+Published.upgrade-base.localnet.toml	toolchain-version	1.83.0	1.83.0
+Published.upgrade-base.localnet.toml	upgrade-capability	0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2	0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054
+exit=0
+$ bash -c cd <repo> && git diff -U0 -- contracts/scripts/deployment.test.mjs contracts/scripts/publish.test.mjs
+diff --git a/contracts/scripts/deployment.test.mjs b/contracts/scripts/deployment.test.mjs
+index 2689e62..11b4b36 100644
+--- a/contracts/scripts/deployment.test.mjs
++++ b/contracts/scripts/deployment.test.mjs
+@@ -356 +356 @@ test('normalizeId rellena, pasa a minúsculas y rechaza lo que no es hex', () =>
+-// Fuentes reales (localnet aislada y desechable, CLI 1.86.0 sobre un v1 compilado con la 1.83.0; las de TASK-1a, con la 1.84.0):
++// Fuentes reales (localnet aislada y desechable, CLI 1.86.1 sobre un v1 compilado con la 1.83.0; las de TASK-1a, con la 1.84.0):
+@@ -371,4 +371,4 @@ const UPGRADED = JSON.parse(UPGRADED_TEXT);
+-const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
+-const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
+-const UPGRADED_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
+-const UPGRADED_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
++const ORIGINAL_PKG = '0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c';
++const UPGRADED_PKG = '0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036';
++const UPGRADED_CAP = '0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054';
++const UPGRADED_DIGEST = '3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E';
+@@ -377 +377 @@ const UPGRADE_META = Object.freeze({
+-  suiCliVersion: '1.86.0-dea419e6261a',
++  suiCliVersion: '1.86.1-a303423c9359',
+@@ -407 +407 @@ test('parseUpgradeOutput_with_the_test_upgrade_shape: ID nuevo, versión, digest
+-    timestampMs: '1797291066337',
++    timestampMs: '1798494669229',
+@@ -568 +568 @@ test('buildUpgradeDeployment: solo cambian los campos de "versión vigente"; la
+-  assert.equal(deployment.publishTxDigest, 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF');
++  assert.equal(deployment.publishTxDigest, 'D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14');
+@@ -706 +706 @@ test('validateDeployment: upgrades no consecutivo, último packageId ≠ package
+-  assert.match(errorsOf(withFields({ packageId: PKG_V3 })), /el último upgrade \(0x5fc4.*\) ≠ packageId/);
++  assert.match(errorsOf(withFields({ packageId: PKG_V3 })), /el último upgrade \(0x8645.*\) ≠ packageId/);
+@@ -743 +743 @@ test('checkConsistency_with_the_test_upgrade_shape: Published.toml de un upgrade
+-      network: 'localnet', chainId: '29e4faac', publishedAt: ORIGINAL_PKG, originalId: ORIGINAL_PKG,
++      network: 'localnet', chainId: '75c818c8', publishedAt: ORIGINAL_PKG, originalId: ORIGINAL_PKG,
+@@ -749 +749 @@ test('checkConsistency_with_the_test_upgrade_shape: Published.toml de un upgrade
+-      network: 'localnet', chainId: '29e4faac', publishedAt: UPGRADED_PKG, originalId: ORIGINAL_PKG,
++      network: 'localnet', chainId: '75c818c8', publishedAt: UPGRADED_PKG, originalId: ORIGINAL_PKG,
+@@ -792 +792 @@ test('parsePubfile rechaza una entrada incompleta o una línea que no entiende,
+-  assert.throws(() => parsePubfile(text.replace('chain-id = "29e4faac"', 'chain-id = 29e4faac')), /chain-id debe ser un texto/);
++  assert.throws(() => parsePubfile(text.replace('chain-id = "75c818c8"', 'chain-id = 75c818c8')), /chain-id debe ser un texto/);
+diff --git a/contracts/scripts/publish.test.mjs b/contracts/scripts/publish.test.mjs
+index ce43d1d..dbef839 100644
+--- a/contracts/scripts/publish.test.mjs
++++ b/contracts/scripts/publish.test.mjs
+@@ -1045,6 +1045,6 @@ const UPGRADED = JSON.parse(UPGRADED_TEXT);
+-const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
+-const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
+-const UPGRADE_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
+-const UPGRADE_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
+-const UPGRADE_LOCALNET_CHAIN_ID = '29e4faac';
+-const REAL_SUI_VERSION_OUTPUT = 'sui 1.86.0-dea419e6261a\n';
++const ORIGINAL_PKG = '0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c';
++const UPGRADED_PKG = '0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036';
++const UPGRADE_CAP = '0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054';
++const UPGRADE_DIGEST = '3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E';
++const UPGRADE_LOCALNET_CHAIN_ID = '75c818c8';
++const REAL_SUI_VERSION_OUTPUT = 'sui 1.86.1-a303423c9359\n';
+@@ -1475 +1475 @@ test('upgrade en localnet, variante A (--out): escribe solo ahí el json de la f
+-    suiCliVersion: '1.86.0-dea419e6261a',
++    suiCliVersion: '1.86.1-a303423c9359',
+@@ -1564 +1564 @@ test('upgrade: un pubfile ya avanzado (el json no registró el upgrade) o de otr
+-  const otherChain = upgradeHarness({ files: { [SMOKE_PUBFILE]: PUBFILE_TEXT.replace('chain-id = "29e4faac"', 'chain-id = "cb1e492c"') } });
++  const otherChain = upgradeHarness({ files: { [SMOKE_PUBFILE]: PUBFILE_TEXT.replace('chain-id = "75c818c8"', 'chain-id = "cb1e492c"') } });
+@@ -1849 +1849 @@ const RECORD_FLAGS = {
+-  'sui-cli-version': '1.86.0-dea419e6261a',
++  'sui-cli-version': '1.86.1-a303423c9359',
+@@ -1887 +1887 @@ test('record --upgrade usa el meta.json que dejó upgrade junto a la salida crud
+-    suiCliVersion: '1.86.0-dea419e6261a',
++    suiCliVersion: '1.86.1-a303423c9359',
+exit=0
+$ bash -c cd <repo> && git grep -nI -F -f <scratchpad>/viejo-g1-patrones.txt -- . ':(exclude)documents' | cut -c1-210
+contracts/fixtures/duel-clock.localnet.json:9:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/house-admin.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/deployment.test.mjs:43:const SUI_CLI_VERSION = '1.86.0-dea419e6261a';
+contracts/scripts/deployment.test.mjs:371:const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
+contracts/scripts/deployment.test.mjs:372:const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
+contracts/scripts/deployment.test.mjs:373:const UPGRADED_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
+contracts/scripts/deployment.test.mjs:374:const UPGRADED_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
+contracts/scripts/deployment.test.mjs:377:  suiCliVersion: '1.86.0-dea419e6261a',
+contracts/scripts/deployment.test.mjs:407:    timestampMs: '1797291066337',
+contracts/scripts/deployment.test.mjs:568:  assert.equal(deployment.publishTxDigest, 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF');
+contracts/scripts/deployment.test.mjs:706:  assert.match(errorsOf(withFields({ packageId: PKG_V3 })), /el último upgrade \(0x5fc4.*\) ≠ packageId/);
+contracts/scripts/deployment.test.mjs:743:      network: 'localnet', chainId: '29e4faac', publishedAt: ORIGINAL_PKG, originalId: ORIGINAL_PKG,
+contracts/scripts/deployment.test.mjs:749:      network: 'localnet', chainId: '29e4faac', publishedAt: UPGRADED_PKG, originalId: ORIGINAL_PKG,
+contracts/scripts/deployment.test.mjs:792:  assert.throws(() => parsePubfile(text.replace('chain-id = "29e4faac"', 'chain-id = 29e4faac')), /chain-id debe ser un texto/);
+contracts/scripts/fixtures/localnet.deployment.json:14:  "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/publish.test.mjs:69:  suiCliVersion: '1.86.0-dea419e6261a',
+contracts/scripts/publish.test.mjs:1045:const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
+contracts/scripts/publish.test.mjs:1046:const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
+contracts/scripts/publish.test.mjs:1047:const UPGRADE_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
+contracts/scripts/publish.test.mjs:1048:const UPGRADE_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
+contracts/scripts/publish.test.mjs:1049:const UPGRADE_LOCALNET_CHAIN_ID = '29e4faac';
+contracts/scripts/publish.test.mjs:1050:const REAL_SUI_VERSION_OUTPUT = 'sui 1.86.0-dea419e6261a\n';
+contracts/scripts/publish.test.mjs:1475:    suiCliVersion: '1.86.0-dea419e6261a',
+contracts/scripts/publish.test.mjs:1564:  const otherChain = upgradeHarness({ files: { [SMOKE_PUBFILE]: PUBFILE_TEXT.replace('chain-id = "29e4faac"', 'chain-id = "cb1e492c"') } });
+contracts/scripts/publish.test.mjs:1849:  'sui-cli-version': '1.86.0-dea419e6261a',
+contracts/scripts/publish.test.mjs:1887:    suiCliVersion: '1.86.0-dea419e6261a',
+exit=0
+$ bash -c cd <repo> && git grep -nI -F -f <scratchpad>/viejo-g1-patrones.txt -- . ':(exclude)documents' | cut -c1-200; git grep -nI -F -f <scratchpad>/viejo-g1-patrones.txt -- documents | cut -d: -f1 | sort | uniq -c
+contracts/fixtures/duel-clock.localnet.json:9:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/house-admin.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/deployment.test.mjs:43:const SUI_CLI_VERSION = '1.86.0-dea419e6261a';
+contracts/scripts/fixtures/localnet.deployment.json:14:  "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/publish.test.mjs:69:  suiCliVersion: '1.86.0-dea419e6261a',
+      6 documents/COMPUERTA_PREUPGRADE_MULTIGAME.md
+     10 documents/HANDOFF_MULTIGAME_146.md
+      7 documents/HANDOFF_MULTIGAME_147.md
+     62 documents/REPORTES_MULTIGAME_146.md
+    149 documents/REPORTES_MULTIGAME_147.md
+      2 documents/REVISION_HANDOFF_MULTIGAME_146_v1.md
+      1 documents/REVISION_HANDOFF_MULTIGAME_147_v1.md
+      1 documents/SMOKE_MULTIGAME.md
+      7 documents/STATUS.md
+exit=0
+$ bash -c cd <repo>/contracts/scripts && /usr/bin/grep -nF 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF' deployment.test.mjs publish.test.mjs; /usr/bin/grep -n 'publishTxDigest' deployment.test.mjs publish.test.mjs | cut -c1-200; /usr/bin/grep -nE 'localnet-upgrade-base|localnet.upgraded.deployment|readFixture|loadFixture' deployment.test.mjs publish.test.mjs | cut -c1-200
+deployment.test.mjs:568:  assert.equal(deployment.publishTxDigest, 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF');
+deployment.test.mjs:186:    publishTxDigest: DIGEST,
+deployment.test.mjs:565:  for (const key of ['originalPackageId', 'upgradeCapId', 'houseId', 'houseCapId', 'publishTxDigest', 'publishTimestamp', 'chainId']) {
+deployment.test.mjs:568:  assert.equal(deployment.publishTxDigest, 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF');
+publish.test.mjs:1504:  for (const key of ['originalPackageId', 'upgradeCapId', 'houseId', 'houseCapId', 'publishTxDigest', 'publishTimestamp', 'chainId']) {
+deployment.test.mjs:30:const readFixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+deployment.test.mjs:31:const PUBLISH = JSON.parse(readFixture('localnet-publish.json'));
+deployment.test.mjs:32:const DRY_RUN = JSON.parse(readFixture('localnet-publish-dry-run.json'));
+deployment.test.mjs:33:const PUBLISHED_TOML = readFixture('Published.localnet.toml');
+deployment.test.mjs:358:// - `localnet-upgrade-duel-coinflip.json` + `localnet-object-package.json` + `localnet-upgrade-base.deployment.json`
+deployment.test.mjs:360://   `record` del v1; `localnet.upgraded.deployment.json` es el json que arma el script con esas tres.
+deployment.test.mjs:363:const UPGRADE_TEST_SHAPE = JSON.parse(readFixture('localnet-upgrade.json'));
+deployment.test.mjs:364:const UPGRADE_DRY_RUN_TEST_SHAPE = JSON.parse(readFixture('localnet-upgrade-dry-run.json'));
+deployment.test.mjs:365:const UPGRADE_DUEL = JSON.parse(readFixture('localnet-upgrade-duel-coinflip.json'));
+deployment.test.mjs:366:const OBJECT_PACKAGE = JSON.parse(readFixture('localnet-object-package.json'));
+deployment.test.mjs:367:const UPGRADE_BASE = JSON.parse(readFixture('localnet-upgrade-base.deployment.json'));
+deployment.test.mjs:368:const UPGRADED_TEXT = readFixture('localnet.upgraded.deployment.json');
+deployment.test.mjs:763:  const before = parsePubfile(readFixture('Published.upgrade-before.localnet.toml'));
+deployment.test.mjs:774:  const after = parsePubfile(readFixture('Published.upgrade.localnet.toml'));
+deployment.test.mjs:778:  const copy = parsePubfile(readFixture('Published.upgrade-base.localnet.toml'));
+deployment.test.mjs:786:  const text = readFixture('Published.upgrade-base.localnet.toml');
+publish.test.mjs:1031:// `localnet-upgrade-*`, `localnet-object-package.json`, `localnet.upgraded.deployment.json`): la forma de la salida del
+publish.test.mjs:1038:const UPGRADE_BASE_TEXT = readRepoFile('./fixtures/localnet-upgrade-base.deployment.json');
+publish.test.mjs:1039:const UPGRADED_TEXT = readRepoFile('./fixtures/localnet.upgraded.deployment.json');
+exit=0
+$ bash -c cd <scratchpad> && /usr/bin/grep -n "^✔ upgrade en localnet, variante A (--out)\|^✔ upgrade en testnet con TTY\|^✔ upgrade en testnet: la transacción real va siempre\|^✔ upgrade en testnet con --dry-run\|^✔ upgrade en testnet: si Published.toml no cambió\|^✔ upgrade en testnet: un dry run que cambia Move.lock\|^✔ upgrade en testnet: un error del dry run" raw-147-2.9-tests.txt | cut -c1-170; /usr/bin/grep -c "^✖\|^✗" raw-147-2.9-tests.txt
+147:✔ upgrade en localnet, variante A (--out): escribe solo ahí el json de la fixture, con los vectores previstos y nada prohibido (3.82622ms)
+162:✔ upgrade en testnet con TTY y "testnet": dry run → confirmación → upgrade → lectura de orígenes → json coherente con Published.toml (2.924236ms)
+163:✔ upgrade en testnet: la transacción real va siempre después de la confirmación; sin TTY o con otra respuesta no se envía (10.506802ms)
+164:✔ upgrade en testnet con --dry-run: no pide confirmación, no envía el upgrade real y no escribe nada (1.228318ms)
+167:✔ upgrade en testnet: si Published.toml no cambió como se espera, el json NO se escribe y el mensaje dice STOP, el digest y record --upgrade (6.562308ms)
+168:✔ upgrade en testnet: un dry run que cambia Move.lock es error (repin pendiente, H13) y no se envía el upgrade (1.431392ms)
+169:✔ upgrade en testnet: un error del dry run (p. ej. compatibilidad) corta antes de la confirmación y del upgrade (2.52846ms)
+0
+exit=1
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo>/contracts && node --version && node --test scripts/*.test.mjs
+v26.13.0
+✔ parsePublishOutput extrae IDs, versión, digest y timestamp del fixture real (3.595161ms)
+✔ parsePublishOutput no depende de la posición en objectChanges (0.611759ms)
+✔ parsePublishOutput rechaza una transacción que no terminó en success (0.684158ms)
+✔ parsePublishOutput rechaza una salida sin objeto published (0.404002ms)
+✔ parsePublishOutput rechaza dos Houses creadas (0.545528ms)
+✔ parsePublishOutput rechaza una salida sin HouseCap (0.420957ms)
+✔ parsePublishOutput rechaza una salida sin UpgradeCap (0.403447ms)
+✔ parsePublishOutput rechaza una House de otro paquete (0.391778ms)
+✔ parsePublishOutput rechaza una House no compartida (0.45208ms)
+✔ parseDryRunOutput sobre el fixture real: ok, gas estimado y los cuatro IDs (0.611836ms)
+✔ parseDryRunOutput da ok = false si el status no es success o falta un objeto (0.506172ms)
+✔ buildDeployment arma los 14 campos en orden y validateDeployment lo acepta (1.713497ms)
+✔ SEG-3: ningún valor del json armado es una dirección de cuenta del fixture (0.765696ms)
+✔ validateDeployment: falta schemaVersion (0.317175ms)
+✔ validateDeployment: falta network (0.182808ms)
+✔ validateDeployment: falta chainId (0.20737ms)
+✔ validateDeployment: falta packageId (0.179264ms)
+✔ validateDeployment: falta originalPackageId (0.167883ms)
+✔ validateDeployment: falta packageVersion (0.172673ms)
+✔ validateDeployment: falta upgradeCapId (0.185253ms)
+✔ validateDeployment: falta houseId (0.161613ms)
+✔ validateDeployment: falta houseCapId (0.140296ms)
+✔ validateDeployment: falta publishTxDigest (0.14601ms)
+✔ validateDeployment: falta publishTimestamp (0.151074ms)
+✔ validateDeployment: falta sourceCommit (0.15827ms)
+✔ validateDeployment: falta suiCliVersion (0.1317ms)
+✔ validateDeployment: falta frameworkRev (0.129497ms)
+✔ validateDeployment rechaza: clave desconocida (0.287728ms)
+✔ validateDeployment rechaza: ID corto (0.202506ms)
+✔ validateDeployment rechaza: ID en mayúsculas (0.182256ms)
+✔ validateDeployment rechaza: testnet con chain id ajeno (1.01617ms)
+✔ validateDeployment rechaza: localnet con el chain id de testnet (0.180317ms)
+✔ validateDeployment rechaza: localnet con el chain id de mainnet (0.155821ms)
+✔ validateDeployment rechaza: sourceCommit null en testnet (0.150537ms)
+✔ validateDeployment rechaza: network mainnet (0.184556ms)
+✔ validateDeployment rechaza: publishTimestamp sin milisegundos (0.170533ms)
+✔ validateDeployment rechaza: publishTimestamp sin Z (0.150379ms)
+✔ validateDeployment: opcional registrado ausente es válido y con formato malo es error (0.505596ms)
+✔ parsePublishedToml lee cada campo del fixture real (0.832341ms)
+✔ parsePublishedToml rechaza una línea inesperada con su número (0.325403ms)
+✔ parsePublishedToml rechaza: clave desconocida, con su número de línea (0.288058ms)
+✔ parsePublishedToml rechaza: clave duplicada, con su número de línea (0.16591ms)
+✔ parsePublishedToml rechaza: sección duplicada, con su número de línea (0.166492ms)
+✔ parsePublishedToml rechaza: sección incompleta, con su número de línea (0.172467ms)
+✔ parsePublishedToml rechaza: build-config que no es tabla en línea, con su número de línea (0.159927ms)
+✔ parsePublishedToml rechaza: entero mal formado, con su número de línea (0.143209ms)
+✔ parsePublishedToml rechaza: texto sin comillas, con su número de línea (0.129364ms)
+✔ checkConsistency: igual ⇒ [] y cada campo distinto ⇒ una diferencia (0.591335ms)
+✔ readFrameworkRev lee el rev de [pinned.testnet.Sui] del Move.lock del repo (0.379489ms)
+✔ redactAddresses oculta direcciones y deja intactos digests y texto sin hex (0.239852ms)
+✔ normalizeId rellena, pasa a minúsculas y rechaza lo que no es hex (0.214007ms)
+✔ parseUpgradeOutput_with_the_test_upgrade_shape: ID nuevo, versión, digest, timestamp y UpgradeCap del upgrade real (0.410254ms)
+✔ parseUpgradeOutput_with_the_test_upgrade_shape no depende de la posición en objectChanges ni devuelve cuentas (0.541469ms)
+✔ parseUpgradeOutput rechaza lo que no es un upgrade registrable (sin success, sin published, dos, sin UpgradeCap mutado) (1.3583ms)
+✔ parseUpgradeOutput rechaza la salida de una publicación (versión 1 y sin UpgradeCap mutado) (0.270977ms)
+✔ parseUpgradeDryRunOutput_with_the_test_upgrade_shape: ok, gas estimado y los IDs simulados (1.021145ms)
+✔ parseTypeOriginsOutput (fixture real de object --json): 24 tipos con IDs a 64 hex, house y game en el original (1.648011ms)
+✔ parseTypeOriginsOutput: ordenado por (módulo, nombre) con texto plano y determinista (dos corridas, mismo resultado) (2.436812ms)
+✔ parseTypeOriginsOutput: un ID no normalizado (corto, mayúsculas) se normaliza a 0x + 64 hex (0.835175ms)
+✔ parseTypeOriginsOutput: tabla vacía, ausente, entrada mal formada, par repetido, paquete o versión ajenos ⇒ mensaje claro (1.840666ms)
+✔ parseTypeOriginsOutput: dos tipos del mismo módulo con definingId distintos se conservan (S-2) (0.568768ms)
+✔ buildUpgradeDeployment: el upgrade real sobre el despliegue base da exactamente el json de la fixture (1.20818ms)
+✔ buildUpgradeDeployment: solo cambian los campos de "versión vigente"; la publicación original no se toca (0.2381ms)
+✔ SEG-3: el json del upgrade no trae ninguna dirección de cuenta de la salida de la CLI (1.181138ms)
+✔ buildUpgradeDeployment: un segundo upgrade (v2 → v3) suma una entrada y reemplaza typeOrigins (0.577195ms)
+✔ buildUpgradeDeployment: versión que no es la siguiente (p. ej. registrar dos veces el mismo upgrade) o UpgradeCap ajeno ⇒ error (0.448735ms)
+✔ validateDeployment acepta el testnet.json actual (sin upgrades ni typeOrigins, packageVersion 1) y el json real del upgrade (0.800928ms)
+✔ validateDeployment: con packageVersion > 1, upgrades y typeOrigins son obligatorios (0.799399ms)
+✔ validateDeployment rechaza upgrades mal formado (2.316307ms)
+✔ validateDeployment rechaza typeOrigins mal formado (1.020203ms)
+✔ validateDeployment: un par (módulo, nombre) repetido rechaza; dos entradas del mismo módulo con definingId distintos se aceptan (S-2) (0.817707ms)
+✔ validateDeployment: un definingId ajeno, o un tipo de house/game con otro ID, rechaza (2.317821ms)
+✔ validateDeployment: upgrades no consecutivo, último packageId ≠ packageId o última versión ≠ packageVersion rechazan (1.087854ms)
+✔ checkConsistency_with_the_test_upgrade_shape: Published.toml de un upgrade (versión 2) coincide; el viejo no (0.334855ms)
+✔ parsePubfile_with_the_test_upgrade_shape: el pubfile efímero antes y después de test-upgrade (0.980008ms)
+✔ parsePubfile rechaza una entrada incompleta o una línea que no entiende, con su número (0.815956ms)
+✔ runSui invoca sin shell, con n por stdin, maxBuffer de 64 MiB, cwd contracts/ y el SUI_CONFIG_DIR validado (4.972884ms)
+✔ runSui invoca cada vector permitido (5.064211ms)
+✔ runSui rechaza sin invocar todo vector fuera de la lista blanca (1.712575ms)
+✔ allowlist (#73): los vectores de upgrade y object se aceptan; un vector parecido se rechaza (1.655879ms)
+✔ upgradeCliArgs: testnet = upgrade, localnet = test-upgrade con el pubfile; con y sin dry run; siempre dentro de la lista blanca (0.418916ms)
+✔ runSui no invoca sin un configDir validado (0.296974ms)
+✔ publishCliArgs: ambas redes, con y sin dry run, siempre dentro de la lista blanca (0.314501ms)
+✔ runGit solo admite status --porcelain y rev-parse HEAD, sin shell y en contracts/ (0.488964ms)
+✔ parseCliArgs: subcomandos y opciones válidos (1.461912ms)
+✔ parseCliArgs rechaza subcomando inválido, opción desconocida o ajena al subcomando y --yes/--force/-y (1.258306ms)
+✔ main: uso inválido ⇒ exit 2; guarda de argumentos ⇒ exit 1 (sin invocar la CLI) (2.010921ms)
+✔ main: --out con --network testnet ⇒ exit 1 sin leer la config ni invocar la CLI (0.79707ms)
+✔ main: con un Node que no es el de .nvmrc ⇒ exit 1 y el mensaje, antes de los argumentos, la config y la CLI (0.706448ms)
+✔ checkNodeVersion: el major de Node debe ser el de .nvmrc (1.314537ms)
+✔ checkNodeVersion: el .nvmrc real del repo acepta el Node que corre los tests (la CI usa .nvmrc) (0.263355ms)
+✔ isEntryPoint: import.meta.main si es boolean; si no, realpath de argv[1] contra el del módulo (0.407959ms)
+✔ checkPublishArgs: red válida y --pubfile-path obligatorio en localnet y prohibido en testnet (0.253868ms)
+✔ checkPublishArgs y checkOutArg: --out prohibido en testnet (también vacío) y admitido en localnet (0.27605ms)
+✔ checkConfigDirGuard rechaza config ausente, relativa, inexistente, sin client.yaml o dentro de ~/.sui (0.831043ms)
+✔ checkConfigDirGuard acepta una config propia y devuelve su realpath (0.183853ms)
+✔ checkConfigDirGuard: una excepción de fs ⇒ SUI_CONFIG_DIR inválido con solo su código, sin ruta ni mensaje original (0.695309ms)
+✔ checkNetworkGuard: env activo distinto ⇒ error sin consultar el chain id (0.315492ms)
+✔ checkNetworkGuard: chain id según la red (0.372463ms)
+✔ readCliJson y chainIdFromCli leen la salida --json de active-env y chain-identifier (0.540708ms)
+✔ redactConfigDir: realpath y valor original ⇒ <SUI_CONFIG_DIR>, la ruta más larga primero, sin tocar el resto (0.317158ms)
+✔ readCliJson, formatCliFailure e interpretCliRun: el stderr de la CLI sale sin la ruta de la config ni direcciones (0.724994ms)
+✔ checkCliVersion compara con SUI_VERSION/SUI_COMMIT de ci.yml (0.766338ms)
+✔ checkTestnetPreconditions: árbol sucio, json o entrada existentes ⇒ error (1.11972ms)
+✔ checkLockUnchanged: testnet distinto ⇒ error; localnet distinto ⇒ aviso; igual ⇒ ok (0.200084ms)
+✔ confirmación: solo en testnet sin dry run; sin TTY o sin "testnet" aborta (0.329968ms)
+✔ confirmación: ninguna variable de entorno la omite (0.329368ms)
+✔ resolveRecordMeta: usa meta.json si existe (0.285081ms)
+✔ resolveRecordMeta: sin meta.json exige los flags (0.436032ms)
+✔ resolveRecordMeta: red o chain id incoherentes con --network ⇒ error (0.243417ms)
+✔ checkDeployments: sin archivos ni Published.toml ⇒ 0 despliegues (0.297902ms)
+✔ checkDeployments: localnet válido sin entrada en Published.toml (1.183466ms)
+✔ checkDeployments: testnet sin Published.toml ⇒ error (0.947493ms)
+✔ checkDeployments: entrada de Published.toml sin json ⇒ error (0.238636ms)
+✔ checkDeployments: nombre de archivo distinto de network ⇒ error (0.276418ms)
+✔ checkDeployments: json inválido ⇒ error (0.411165ms)
+✔ checkDeployments: testnet coherente con su [published.testnet]; una diferencia ⇒ error (0.776521ms)
+✔ checkDeployments: json que no es un objeto ⇒ error legible, sin TypeError (H3) (0.28437ms)
+✔ checkDeployments: Published.toml con formato inválido ⇒ error con su línea (0.177892ms)
+✔ fixtures/localnet.deployment.json = buildDeployment del fixture con los valores fijos (0.220411ms)
+✔ formatSummary: los 14 campos y el siguiente paso con el prefijo guardado, sin direcciones de cuentas (1.050018ms)
+✔ formatSummary (m-2): en testnet las dos líneas de comando se pegan tal cual (bash -n, sin ejecutar) (12.912646ms)
+✔ formatCliFailure: digest de stderr, stderr redactado con y sin 0x y consejo fijo tras publicar (0.436011ms)
+✔ formatCliFailure: sin publicación real (dry run, record) no aconseja buscar el digest; sin dir no lo nombra (0.422075ms)
+✔ formatCliFailure (H-1): estado ≠ 0 con el digest solo en stdout ⇒ solo la línea del digest y el motivo (0.513923ms)
+✔ formatCliFailure (H-1): digests distintos en stderr y stdout ⇒ gana el de stderr (0.329069ms)
+✔ formatCliFailure (H-1): estado ≠ 0 sin digest ⇒ sin línea Digest, con la línea del motivo (0.281134ms)
+✔ interpretCliRun (H-1): estado 0 con stdout no JSON ⇒ no se mira el stdout (ni digest ni motivo) (0.55135ms)
+✔ formatPostPublishFailure: directorio temporal, digest y receta de record, sin direcciones (H2) (0.396573ms)
+✔ interpretCliRun: estado ≠ 0, stdout que no parsea o forma inválida ⇒ solo la ruta, nunca el stdout (0.732004ms)
+✔ interpretCliRun: salida real ⇒ el resultado del parser (0.43756ms)
+✔ parseCliArgs: upgrade, record --upgrade y las combinaciones inválidas (1.384143ms)
+✔ checkPublishArgs con command upgrade: mismas reglas de red, --pubfile-path y --out, con el mensaje de la Receta U (0.594465ms)
+✔ main (#73): flags solo-localnet en testnet, pubfile ausente en localnet y record --upgrade sin --type-origins ⇒ exit 1; --type-origins sin --upgrade ⇒ exit 2 (4.024685ms)
+✔ main (#73): upgrade en testnet, con o sin --dry-run, sin SUI_CONFIG_DIR sale con 1 en la guarda de config, antes de cualquier CLI (0.961632ms)
+✔ checkConfirmation: el verbo de la acción cambia el mensaje, no la regla (sin TTY o sin "testnet" aborta) (0.294228ms)
+✔ formatCliFailure con retryAdvice propio: el consejo del upgrade reemplaza al de la publicación (0.171105ms)
+✔ checkUpgradeBase: sin json base, inválido o de otra red ⇒ error claro (el upgrade no inventa ni publica) (1.368245ms)
+✔ checkUpgradePreconditions: testnet exige árbol limpio, [published.testnet] y un json base coherente con él (0.982154ms)
+✔ checkPubfileGuard (Receta U): source.local = contracts/ sigue; otra ruta aborta con el mensaje de la receta y sin editar nada (1.674658ms)
+✔ checkPubfileGuard: el pubfile tiene que ser el del despliegue base (otra génesis o un upgrade que el json no registró) (0.547033ms)
+✔ checkUpgradeChain: el json base y el pubfile son de la cadena del env activo (0.286522ms)
+✔ parseUpgradeRaw: el upgrade real se interpreta; un error de la CLI o una salida sin cambio de paquete ("digest inexistente") fallan claro (1.553427ms)
+✔ formatUpgradeSummary y formatPostUpgradeFailure: IDs y digests públicos, los pasos que siguen y ninguna dirección de cuenta (0.628545ms)
+✔ upgrade en localnet, variante A (--out): escribe solo ahí el json de la fixture, con los vectores previstos y nada prohibido (3.82622ms)
+✔ upgrade en localnet, variante B (sin --out): reescribe contracts/deployments/localnet.json con upgrades y typeOrigins (4.493837ms)
+✔ upgrade en localnet con árbol sucio: sourceCommit null (como publish); los campos base se conservan y solo cambia la versión vigente (3.503598ms)
+✔ upgrade en localnet con --dry-run: dry run ok, sin upgrade real, sin json y sin confirmación (2.338537ms)
+✔ upgrade: sin deployments/<red>.json base aborta con el mensaje claro y sin invocar sui (1.405799ms)
+✔ upgrade: un json base que no es JSON válido o es inválido aborta sin invocar sui (1.173651ms)
+✔ upgrade (Receta U): con un pubfile cuyo source.local apunta a otra ruta aborta con el mensaje de la receta y sin invocar sui (2.71649ms)
+✔ upgrade: un pubfile ya avanzado (el json no registró el upgrade) o de otra génesis aborta antes de pagar gas (1.179758ms)
+✔ upgrade: el despliegue base de otra cadena, o un env activo que no es --network, aborta antes del dry run y del upgrade (1.947905ms)
+✔ upgrade: la guarda de config rechaza una config ausente o dentro de ~/.sui antes de leer nada o invocar la CLI (0.961827ms)
+✔ upgrade: una CLI de otra versión que ci.yml es solo un aviso en localnet y error en testnet (3.219322ms)
+✔ upgrade: un dry run con otra versión (el json base no es el estado de la cadena) o un error de compatibilidad ⇒ STOP, nunca --skip-verify-compatibility (3.880846ms)
+✔ upgrade: una CLI que falla muestra el stderr sin direcciones ni la ruta de la config, con el consejo del upgrade, y no escribe el json (2.298246ms)
+✔ upgrade: si falla la lectura de la tabla de orígenes después del upgrade, el mensaje dice que ya se ejecutó y cómo rearmar con record --upgrade (3.991526ms)
+✔ upgrade: el UpgradeCap que avanzó la transacción real tiene que ser el del json base (si no, no se registra) (2.337575ms)
+✔ upgrade en testnet con TTY y "testnet": dry run → confirmación → upgrade → lectura de orígenes → json coherente con Published.toml (2.924236ms)
+✔ upgrade en testnet: la transacción real va siempre después de la confirmación; sin TTY o con otra respuesta no se envía (10.506802ms)
+✔ upgrade en testnet con --dry-run: no pide confirmación, no envía el upgrade real y no escribe nada (1.228318ms)
+✔ upgrade en testnet: árbol sucio, sin testnet.json, sin [published.testnet] o un json que no coincide con Published.toml abortan sin invocar sui (1.710092ms)
+✔ upgrade en testnet: los flags solo-localnet (--out, --pubfile-path) se rechazan antes de cualquier cosa (0.696986ms)
+✔ upgrade en testnet: si Published.toml no cambió como se espera, el json NO se escribe y el mensaje dice STOP, el digest y record --upgrade (6.562308ms)
+✔ upgrade en testnet: un dry run que cambia Move.lock es error (repin pendiente, H13) y no se envía el upgrade (1.431392ms)
+✔ upgrade en testnet: un error del dry run (p. ej. compatibilidad) corta antes de la confirmación y del upgrade (2.52846ms)
+✔ record --upgrade rearma offline el mismo json que escribió upgrade, sin invocar sui, git ni la red (1.031439ms)
+✔ record --upgrade: el json es idéntico al de upgrade con los mismos datos (variante A y record) (2.140103ms)
+✔ record --upgrade usa el meta.json que dejó upgrade junto a la salida cruda (como record), sin los cuatro flags (1.076621ms)
+✔ record --upgrade: argumentos faltantes, base ausente, salida de error de la CLI o sin cambio de paquete ("digest inexistente") fallan claro y sin escribir (4.617465ms)
+✔ record --upgrade en testnet: solo escribe si el json coincide con el Published.toml ya existente; si no, STOP sin registrar (2.133326ms)
+✔ ningún test ni código de upgrade llega a la CLI real: spawn siempre inyectado y SUI_BIN inexistente en los tests de main (1.716929ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 173
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.858824
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo>/contracts && node scripts/publish.mjs check && test ! -e deployments/localnet.json && ls deployments && cd .. && git status --short && git diff --stat
+1 despliegue(s) válidos y coherentes con Published.toml
+testnet.json
+ M contracts/scripts/deployment.test.mjs
+ M contracts/scripts/fixtures/Published.upgrade-base.localnet.toml
+ M contracts/scripts/fixtures/localnet-object-package.json
+ M contracts/scripts/fixtures/localnet-upgrade-base.deployment.json
+ M contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json
+ M contracts/scripts/fixtures/localnet.upgraded.deployment.json
+ M contracts/scripts/publish.test.mjs
+ contracts/scripts/deployment.test.mjs              |  24 ++---
+ .../fixtures/Published.upgrade-base.localnet.toml  |   8 +-
+ .../scripts/fixtures/localnet-object-package.json  |  56 +++++------
+ .../fixtures/localnet-upgrade-base.deployment.json |  16 ++--
+ .../fixtures/localnet-upgrade-duel-coinflip.json   | 106 ++++++++++-----------
+ .../fixtures/localnet.upgraded.deployment.json     |  70 +++++++-------
+ contracts/scripts/publish.test.mjs                 |  20 ++--
+ 7 files changed, 150 insertions(+), 150 deletions(-)
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm test -w app
+
+> test
+> vitest run
+
+
+ RUN  v5.0.5 <repo>/app
+
+
+ Test Files  97 passed (97)
+      Tests  2138 passed (2138)
+   Start at  16:59:40
+   Duration  39.20s (environment 60%, tests 16%, import 12%, setup 10%, transform 2%, worker 1%)
+
+Environment  jsdom was created 97 times · 223.65s total, 60% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=0
+$ bash -c cd <repo> && wc -l <scratchpad>/direcciones-g1.txt <scratchpad>/direcciones-todas-147-2.txt | cut -c1-20; git diff -- . ':(exclude)contracts/fixtures' ':(exclude)contracts/scripts/fixtures' | /usr/bin/grep -cFf <scratchpad>/direcciones-todas-147-2.txt; git diff -U0 | /usr/bin/grep '^+' | /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt; for f in localnet-upgrade-base.deployment.json localnet-upgrade-duel-coinflip.json localnet-object-package.json localnet.upgraded.deployment.json Published.upgrade-base.localnet.toml; do /usr/bin/grep -cFf <scratchpad>/direcciones-g1.txt contracts/scripts/fixtures/$f; done
+   5 <scratchpad>/direcciones-g1.txt   (el comando cortó la ruta con cut -c1-20; el conteo es la primera columna)
+  15 <scratchpad>/direcciones-todas-147-2.txt
+  20 total
+0
+10
+0
+10
+0
+0
+0
+exit=1
+$ bash -c D=<SMOKE_DIR>; P=$(cat $D/sui.pid); if kill -0 "$P" 2>/dev/null; then exit 3; fi; ss -ltn | /usr/bin/grep -c ":19000 "; ss -ltn | /usr/bin/grep ":9000 " | diff - <scratchpad>/ss9000-antes-147-2.txt && ss -ltn | /usr/bin/grep -c ":9000 "; ps -eo pid,args | /usr/bin/grep -c "[s]ui-v1.86.1"
+0
+2
+0
+exit=1
+$ bash -c cd <repo> && test ! -e contracts/deployments/localnet.json && ! compgen -G "contracts/Pub.*.toml" && git status --short && git status --short --untracked-files=all | wc -l && git rev-parse HEAD && du -sk <HOME real>/.move && stat -c "%y %s %n" <HOME real>/.sui/sui_config/client.yaml && ls -la <HOME real>/.sui/sui_config/ | wc -l && sha256sum <HOME real>/.sui/sui_config/client.yaml | cut -c1-12 && ls $SP/g1-147/tmp | head -5
+ M contracts/scripts/deployment.test.mjs
+ M contracts/scripts/fixtures/Published.upgrade-base.localnet.toml
+ M contracts/scripts/fixtures/localnet-object-package.json
+ M contracts/scripts/fixtures/localnet-upgrade-base.deployment.json
+ M contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json
+ M contracts/scripts/fixtures/localnet.upgraded.deployment.json
+ M contracts/scripts/publish.test.mjs
+7
+61a52250beca76b6e4e94d558a39abcc2842fedd
+229136	<HOME real>/.move
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+4
+ef12fd09615f
+ls: cannot access '/g1-147/tmp': No such file or directory
+exit=0
+$ bash -c stat -c "%y %s %n" <HOME real>/.sui/sui_config/client.yaml; ls -la <HOME real>/.sui/sui_config/; sha256sum <HOME real>/.sui/sui_config/client.yaml | cut -c1-12; du -sk <HOME real>/.move; ss -ltn | /usr/bin/grep -c ":19000 "; ss -ltn | /usr/bin/grep ":9000 " | diff - <scratchpad>/ss9000-antes-147-2.txt && ss -ltn | /usr/bin/grep -c ":9000 "; git -C <repo> status --short; git -C <repo> status --short --untracked-files=all | wc -l; ps -eo pid,args | /usr/bin/grep -c "[s]ui-v1"
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+total 12
+drwx------ 2 <usuario> <usuario> 4096 Oct 30 16:04 .
+drwx------ 3 <usuario> <usuario> 4096 Oct 30 16:04 ..
+-rw-rw-r-- 1 <usuario> <usuario>  244 Oct 30 17:52 client.yaml
+ef12fd09615f
+229136	<HOME real>/.move
+0
+2
+ M contracts/scripts/deployment.test.mjs
+ M contracts/scripts/fixtures/Published.upgrade-base.localnet.toml
+ M contracts/scripts/fixtures/localnet-object-package.json
+ M contracts/scripts/fixtures/localnet-upgrade-base.deployment.json
+ M contracts/scripts/fixtures/localnet-upgrade-duel-coinflip.json
+ M contracts/scripts/fixtures/localnet.upgraded.deployment.json
+ M contracts/scripts/publish.test.mjs
+7
+0
+exit=1
+$ bash -c /usr/bin/grep -c 'command not found' <scratchpad>/REPORTE_MULTIGAME_147_parte2.txt; /usr/bin/grep -nE 'Cannot run genesis|sui_config|Address already in use' <scratchpad>/REPORTE_MULTIGAME_147_parte2.txt | cut -c1-110
+1
+187:- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls -la`, 12 hex de `sha256sum`; nunca `cat`): al arrancar 
+216:- `~/.sui/sui_config/`: solo `client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd096
+223:- Guardas sobre este borrador: `grep -c 'command not found'` y `/usr/bin/grep -nE 'Cannot run genesis|sui_
+1529:$ bash -c cd <repo> && test ! -e contracts/deployments/localnet.json && ! compgen -G "contracts/Pub.*.tom
+1540:2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+exit=0
+$ bash -c cd <repo> && for p in '[0-9a-fA-F]{40,64}' '0x[0-9a-fA-F]{8,}' 'suiprivkey|mnemonic|seed phrase|/home/|/Users/|claude-[0-9]+|-home-' '[0-9a-fA-F]{4}(…|\.\.\.)[0-9a-fA-F]{4}'; do git diff -U0 | /usr/bin/grep '^+' | /usr/bin/grep -cE "$p"; done; for f in $(git diff --name-only); do /usr/bin/grep -c '' /dev/null; git diff -U0 -- $f | /usr/bin/grep '^+' | /usr/bin/grep -cE '[0-9a-fA-F]{40,64}|0x[0-9a-fA-F]{8,}'; done
+92
+92
+0
+0
+0
+3
+0
+3
+0
+26
+0
+5
+0
+22
+0
+30
+0
+3
+exit=0
+$ bash -c cd <scratchpad> && for f in anexo-147-2.*.txt; do /usr/bin/grep -cFf direcciones-todas-147-2.txt $f; done | sort | uniq -c; /usr/bin/grep -cFf direcciones-todas-147-2.txt <scratchpad>/REPORTE_MULTIGAME_147_parte2.txt; /usr/bin/grep -cFf direcciones-g1.txt <scratchpad>/REPORTE_MULTIGAME_147_parte2.txt; ls anexo-147-2.*.txt | wc -l
+     28 0
+0
+0
+28
+exit=0
