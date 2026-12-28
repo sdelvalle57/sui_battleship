@@ -1042,12 +1042,12 @@ const REAL_LOCK_TEXT = readRepoFile('../Move.lock');
 const UPGRADE_BASE = JSON.parse(UPGRADE_BASE_TEXT);
 const UPGRADED = JSON.parse(UPGRADED_TEXT);
 
-const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
-const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
-const UPGRADE_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
-const UPGRADE_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
-const UPGRADE_LOCALNET_CHAIN_ID = '29e4faac';
-const REAL_SUI_VERSION_OUTPUT = 'sui 1.86.0-dea419e6261a\n';
+const ORIGINAL_PKG = '0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c';
+const UPGRADED_PKG = '0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036';
+const UPGRADE_CAP = '0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054';
+const UPGRADE_DIGEST = '3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E';
+const UPGRADE_LOCALNET_CHAIN_ID = '75c818c8';
+const REAL_SUI_VERSION_OUTPUT = 'sui 1.86.1-a303423c9359\n';
 const HEAD_SHA = 'ab61256275c31ba3d4050bed1e33c695159ca92a';
 
 const SMOKE_PUBFILE = '/srv/smoke/Pub.v1.repo.toml';
@@ -1472,7 +1472,7 @@ test('upgrade en localnet, variante A (--out): escribe solo ahí el json de la f
     network: 'localnet',
     chainId: UPGRADE_LOCALNET_CHAIN_ID,
     sourceCommit: HEAD_SHA,
-    suiCliVersion: '1.86.0-dea419e6261a',
+    suiCliVersion: '1.86.1-a303423c9359',
     frameworkRev: '2177079a531428cdd05fc726d1fe539ea82ca34c',
   });
   assert.match(h.effects.out.join('\n'), /Upgrade registrado en \/srv\/smoke\/localnet\.json/);
@@ -1561,7 +1561,7 @@ test('upgrade: un pubfile ya avanzado (el json no registró el upgrade) o de otr
   await assert.rejects(() => commandUpgrade(LOCALNET_VALUES, h.io), /el pubfile no es el del despliegue base/);
   assert.deepEqual(h.suiCalls(), []);
   // Otra génesis: el pubfile coincide con el json pero su chain-id no es el del env activo.
-  const otherChain = upgradeHarness({ files: { [SMOKE_PUBFILE]: PUBFILE_TEXT.replace('chain-id = "29e4faac"', 'chain-id = "cb1e492c"') } });
+  const otherChain = upgradeHarness({ files: { [SMOKE_PUBFILE]: PUBFILE_TEXT.replace('chain-id = "75c818c8"', 'chain-id = "cb1e492c"') } });
   await assert.rejects(() => commandUpgrade(LOCALNET_VALUES, otherChain.io), /el pubfile es de otra génesis \(chain-id cb1e492c\)/);
   assert.deepEqual(otherChain.suiCalls(), ['client --json active-env', 'client --json chain-identifier']);
   assert.deepEqual(otherChain.effects.written, []);
@@ -1846,7 +1846,7 @@ const RECORD_FLAGS = {
   'type-origins': '/srv/raw/object-output.json',
   'chain-id': UPGRADE_LOCALNET_CHAIN_ID,
   'source-commit': HEAD_SHA,
-  'sui-cli-version': '1.86.0-dea419e6261a',
+  'sui-cli-version': '1.86.1-a303423c9359',
   'framework-rev': '2177079a531428cdd05fc726d1fe539ea82ca34c',
   out: '/srv/smoke/localnet.json',
 };
@@ -1884,7 +1884,7 @@ test('record --upgrade usa el meta.json que dejó upgrade junto a la salida crud
     network: 'localnet',
     chainId: UPGRADE_LOCALNET_CHAIN_ID,
     sourceCommit: HEAD_SHA,
-    suiCliVersion: '1.86.0-dea419e6261a',
+    suiCliVersion: '1.86.1-a303423c9359',
     frameworkRev: '2177079a531428cdd05fc726d1fe539ea82ca34c',
   };
   const h = recordHarness({ files: { '/srv/raw/meta.json': JSON.stringify(meta) } });

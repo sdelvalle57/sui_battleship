@@ -353,7 +353,7 @@ test('normalizeId rellena, pasa a minúsculas y rechaza lo que no es hex', () =>
 
 // ---------- Upgrade (#73, TASK-4) ----------
 //
-// Fuentes reales (localnet aislada y desechable, CLI 1.86.0 sobre un v1 compilado con la 1.83.0; las de TASK-1a, con la 1.84.0):
+// Fuentes reales (localnet aislada y desechable, CLI 1.86.1 sobre un v1 compilado con la 1.83.0; las de TASK-1a, con la 1.84.0):
 // - `localnet-upgrade.json` y `localnet-upgrade-dry-run.json` (TASK-1a): `sui client test-upgrade` con un módulo de ensayo.
 // - `localnet-upgrade-duel-coinflip.json` + `localnet-object-package.json` + `localnet-upgrade-base.deployment.json`
 //   (TASK-4): el upgrade real v1 → v2 que agrega `duel` y `coinflip`, la lectura `object --json` del paquete nuevo y el
@@ -368,13 +368,13 @@ const UPGRADE_BASE = JSON.parse(readFixture('localnet-upgrade-base.deployment.js
 const UPGRADED_TEXT = readFixture('localnet.upgraded.deployment.json');
 const UPGRADED = JSON.parse(UPGRADED_TEXT);
 
-const ORIGINAL_PKG = '0xcc0278fc27af41f63b2dc0ccbe0f788116c42ca12e52abafc7ee9a43f4671672';
-const UPGRADED_PKG = '0x5fc4cc14b2c00baaaa3979299798b66193a49c7c07853d07ee7ad162e56577f0';
-const UPGRADED_CAP = '0x1a153e21922caa153f5a9ff9d9f617b59d87cbd97e6b1c25f594d8a119a7baf2';
-const UPGRADED_DIGEST = 'PEmhCs8Rk434VbNbULKW1f4HsqoGgY2pDpc19UXnasv';
+const ORIGINAL_PKG = '0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c';
+const UPGRADED_PKG = '0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036';
+const UPGRADED_CAP = '0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054';
+const UPGRADED_DIGEST = '3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E';
 const UPGRADE_META = Object.freeze({
   sourceCommit: 'ab61256275c31ba3d4050bed1e33c695159ca92a',
-  suiCliVersion: '1.86.0-dea419e6261a',
+  suiCliVersion: '1.86.1-a303423c9359',
   frameworkRev: '2177079a531428cdd05fc726d1fe539ea82ca34c',
 });
 const DIGEST_V3 = 'GH5sBfbPhhNwiJ4uQXgzP5agEfqx6nYgtSxRuH3trKKQ';
@@ -404,7 +404,7 @@ test('parseUpgradeOutput_with_the_test_upgrade_shape: ID nuevo, versión, digest
   });
   assert.deepEqual(parsedUpgrade(), {
     digest: UPGRADED_DIGEST,
-    timestampMs: '1797291066337',
+    timestampMs: '1798494669229',
     packageId: UPGRADED_PKG,
     packageVersion: 2,
     upgradeCapId: UPGRADED_CAP,
@@ -565,7 +565,7 @@ test('buildUpgradeDeployment: solo cambian los campos de "versión vigente"; la 
   for (const key of ['originalPackageId', 'upgradeCapId', 'houseId', 'houseCapId', 'publishTxDigest', 'publishTimestamp', 'chainId']) {
     assert.equal(deployment[key], UPGRADE_BASE[key], key);
   }
-  assert.equal(deployment.publishTxDigest, 'BJy11MtmERVkawP3EGbyB27Q2W295nkhrFJcHeZ8wiZF');
+  assert.equal(deployment.publishTxDigest, 'D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14');
   assert.deepEqual(deployment.upgrades, [{ version: 2, packageId: UPGRADED_PKG, txDigest: UPGRADED_DIGEST }]);
 });
 
@@ -703,7 +703,7 @@ test('validateDeployment: un definingId ajeno, o un tipo de house/game con otro 
 });
 
 test('validateDeployment: upgrades no consecutivo, último packageId ≠ packageId o última versión ≠ packageVersion rechazan', () => {
-  assert.match(errorsOf(withFields({ packageId: PKG_V3 })), /el último upgrade \(0x5fc4.*\) ≠ packageId/);
+  assert.match(errorsOf(withFields({ packageId: PKG_V3 })), /el último upgrade \(0x8645.*\) ≠ packageId/);
   assert.match(errorsOf(withFields({ packageVersion: 3 })), /el último upgrade \(version 2\) ≠ packageVersion \(3\)/);
   const gap = [UPGRADED.upgrades[0], { version: 4, packageId: PKG_V3, txDigest: DIGEST_V3 }];
   assert.match(errorsOf(withFields({ upgrades: gap, packageId: PKG_V3, packageVersion: 4 })), /upgrades\[1\]\.version debe ser 3/);
@@ -740,13 +740,13 @@ test('checkConsistency_with_the_test_upgrade_shape: Published.toml de un upgrade
   // Forma de `test-upgrade` (la única medida): published-at, version y toolchain-version cambian; el resto no.
   const before = parsePublishedToml(
     publishedTomlText({
-      network: 'localnet', chainId: '29e4faac', publishedAt: ORIGINAL_PKG, originalId: ORIGINAL_PKG,
+      network: 'localnet', chainId: '75c818c8', publishedAt: ORIGINAL_PKG, originalId: ORIGINAL_PKG,
       version: 1, toolchain: '1.83.0', cap: UPGRADED_CAP,
     }),
   ).get('localnet');
   const after = parsePublishedToml(
     publishedTomlText({
-      network: 'localnet', chainId: '29e4faac', publishedAt: UPGRADED_PKG, originalId: ORIGINAL_PKG,
+      network: 'localnet', chainId: '75c818c8', publishedAt: UPGRADED_PKG, originalId: ORIGINAL_PKG,
       version: 2, toolchain: '1.86.0', cap: UPGRADED_CAP,
     }),
   ).get('localnet');
@@ -789,7 +789,7 @@ test('parsePubfile rechaza una entrada incompleta o una línea que no entiende, 
   assert.throws(() => parsePubfile(`${text}\nbasura\n`), /^Error: pubfile:\d+: línea inesperada: basura$/);
   assert.throws(() => parsePubfile(text.replace('version = 1', 'version = 1.0')), /version debe ser un entero/);
   assert.throws(() => parsePubfile(text.replace('published-at = "', 'published-at = "x" "')), /published-at debe ser un texto entre comillas/);
-  assert.throws(() => parsePubfile(text.replace('chain-id = "29e4faac"', 'chain-id = 29e4faac')), /chain-id debe ser un texto/);
+  assert.throws(() => parsePubfile(text.replace('chain-id = "75c818c8"', 'chain-id = 75c818c8')), /chain-id debe ser un texto/);
   assert.deepEqual(parsePubfile('').entries, []);
   assert.throws(() => parsePubfile(null), /se esperaba texto/);
 });
