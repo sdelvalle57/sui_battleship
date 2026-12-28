@@ -10,6 +10,20 @@
 
 ---
 
+### D-20261228-02 — El PR #98 (arreglo de #76, contribución externa) se revisa ahora y se integra después del upgrade de #73 y su recorrido de UX
+- **Decisión:** el PR #98 (`isHistoryPruned` y `ABOVE_LATEST_AVAILABLE`, solo `app/src/`, de un contribuyente externo) se revisó en paralelo (revisión del MAYOR: APPROVE con cambios; el orquestador publicó en el PR una revisión en inglés con los cambios pedidos) pero **no se integra hasta después del upgrade de #73 y de su recorrido de UX**. Hasta tener esa revisión no se aprobó la CI del PR, y después del rebase se aprueba desde GitHub (la hace el owner).
+- **Alternativa descartada:** integrarlo antes del upgrade.
+- **Motivo:** la autorización del upgrade vale para un head de contrato fijo (C″) y exige que no cambie nada fuera de `documents/` hasta el merge de #73; #98 cambia `app` y chocaría con #73 en `app/src/sui/eventScan.ts`, de modo que integrarlo antes obligaría a repetir los gates de `app` y `check-deploy-image.sh` y retrasaría el upgrade por un arreglo ajeno a los contratos.
+- **Después:** con #73 mergeada, el contribuyente rebasa sobre `master` (o lo integramos nosotros) y pasa por el flujo normal (revisión del MAYOR, CI aprobada por el owner). La decisión de producto H-6 de esa revisión (`OUT_OF_RANGE` sin motivo sigue tratándose como historial podado) queda para el owner; la recomendación es dejarla como está.
+- **Aprobado por:** usuario ("ok", 2026-12-28, respuesta a la pregunta del orquestador que citaba el orden y la recomendación completos). **Fecha:** 2026-12-28.
+
+### D-20261228-01 — P-1: el owner aprueba el texto propuesto en #94 para la regla de `protocolVersion` del runbook
+- **Decisión:** el owner aprueba el texto propuesto en #94 para reemplazar la regla de `contracts/README.md` que dice que `protocolVersion` debe ser la PV del framework de `Move.lock` (se ubica con el texto "debe ser la PV del framework", hoy en `:1236-1239`; **no** con "Si es mayor", que acierta en U2.1, `:1468`, y cuya semántica no cambia). El texto es el bloque `>` de `git show ef0e8c3:documents/HANDOFF_TOOLCHAIN_147.md`, sección "Texto propuesto para P-1" (línea 682): la PV de testnet debe ser menor o igual que la PV máxima de la CLI fijada y el job `framework-drift` tiene que decir "lock al día"; el lock puede estar en una PV menor (el `manifest.json` solo tiene entrada cuando el framework cambia y la CLI pinea el piso); si la PV de testnet es mayor que el máximo de la CLI, o el job avisa "CLI atrasada" o lock atrasado, **no se publica** y se avisa al orquestador (subir la CLI, verificar o repinear el lock, re-medir y todo en un PR).
+- **Cuándo se aplica:** en la TASK-4 de la re-medición de #73 (`HANDOFF_MULTIGAME_147`, Q-8 y 4.1 (e)). El orquestador pega el texto en el mensaje de arranque de esa tarea; el DEV lo aplica tal cual y no redacta otro.
+- **Alternativa descartada:** otro texto redactado por el DEV; un issue de docs aparte.
+- **Motivo:** con testnet en la PV 147 y el lock en el piso de la 146 la regla vigente es falsa (bloquea de más, no de menos).
+- **Aprobado por:** usuario ("ok", 2026-12-28, respuesta a la pregunta del orquestador que citaba el texto y la recomendación). Complementa D-20261219-03: entonces el owner aprobó dónde se reescribe; ahora aprueba también el texto. **Fecha:** 2026-12-28.
+
 ### D-20261219-03 — P-1 de #94: la regla de `contracts/README.md:754-757` se reescribe en #73 (TASK-4), no en #94
 - **Decisión:** la regla del runbook de #8 de `contracts/README.md:754-757` (en resumen: `protocolVersion` debe ser la PV del framework de `Move.lock`, y si es mayor, **no publicar**) **no se edita en #94** ni en su housekeeping. Se reescribe en la TASK-4 de #73, con el texto propuesto aprobado por el owner antes de editarlo. Mientras tanto queda sin tocar.
 - **Alternativa descartada:** reescribirla en #94 (una tarea de toolchain, cuyo alcance no incluye esa regla sin el owner); abrir un issue de documentación aparte; dejarla sin decisión.
