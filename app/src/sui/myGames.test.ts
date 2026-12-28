@@ -3,7 +3,7 @@ import { ObjectError } from '@mysten/sui/client';
 import { GrpcTypes, RpcError } from '@mysten/sui/grpc';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { describe, expect, it } from 'vitest';
-import { b64, errorInfoDetails, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
+import { b64, bytesOf, errorInfoDetails, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
 import { gameEventType } from './events';
 import { eventTypeFilter } from './eventScan';
 import { gameType, type Game, type GameState } from './game';
@@ -352,6 +352,19 @@ describe('fetchInvitationsPage', () => {
     });
     const { client } = makeScanClient({ scripts: [aboveLatest] });
     await expect(fetchInvitationsPage(client, sourceArgs())).rejects.toBeInstanceOf(HistoryNotIndexedError);
+  });
+
+  it('rejects a page 2 request above latest with a before cursor instead of ending history_pruned', async () => {
+    const aboveLatest = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': errorInfoDetails('ABOVE_LATEST_AVAILABLE', { metadata: { bound: 'cursor' } }),
+    });
+    const { client, listEvents } = makeScanClient({
+      scripts: [page([], QueryEndReason.SCAN_LIMIT, 'c1'), aboveLatest],
+    });
+    const error = await fetchInvitationsPage(client, sourceArgs()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryNotIndexedError);
+    expect(listEvents).toHaveBeenCalledTimes(2);
+    expect(bytesOf(listRequest(listEvents, 1).options.before)).toEqual(Array.from(new TextEncoder().encode('c1')));
   });
 
   it('throws PaginationStalledError when the cursor does not advance', async () => {

@@ -382,13 +382,14 @@ La regla de capas la hace cumplir ESLint (`app/eslint.config.js`, `no-restricted
 | `dappKit.ts` | instancia del kit con `createDAppKit` y `SuiGrpcClient` | #9 |
 | `game.ts` | esquema BCS del `Game`, `gameType`, `parseGameObject` (tipo exacto, dueño compartido, bytes canónicos, invariantes) y `resolutionAmounts` | #10 |
 | `events.ts` | `RawGameEvent`, esquemas BCS y parsers de `GameCreated`/`GameCancelled`/`GameResolved` | #10 |
-| `readErrors.ts` | errores de lectura (`ReadDataError`, `GameNotFoundError`, `NotAGameError`, `PaginationStalledError`, `ReadTimeoutError`, `NotYetCheckpointedError`, `HistoryPrunedError`) y `readErrorMessage`. `ReadDataError` suma en #14 el motivo `incomplete` (la búsqueda del `HouseCap` no llegó a una respuesta cierta), con su texto propio "El nodo no completó la búsqueda del HouseCap; reintenta" y no transitorio | #10, #14 |
+| `readErrors.ts` | errores de lectura (`ReadDataError`, `GameNotFoundError`, `NotAGameError`, `PaginationStalledError`, `ReadTimeoutError`, `NotYetCheckpointedError`, `HistoryNotIndexedError`, `HistoryPrunedError`) y `readErrorMessage`. `ReadDataError` suma en #14 el motivo `incomplete` (la búsqueda del `HouseCap` no llegó a una respuesta cierta), con su texto propio "El nodo no completó la búsqueda del HouseCap; reintenta" y no transitorio | #10, #14 |
+| `rpcErrorDetails.ts` | `errorInfoReason` y `ABOVE_LATEST_AVAILABLE_REASON`: lee el `ErrorInfo.reason` de `grpc-status-details-bin` en `RpcError.meta`, para separar el `OUT_OF_RANGE` de un nodo que aún no indexa el checkpoint del piso de historial | #76 |
 | `readPolicy.ts` | `withReadTimeout` (corte de 10 s), `isTransientReadError`, `shouldRetryRead`, `readRetryDelay` | #10 |
 | `readStatus.ts` | `ReadStatus` y `deriveReadStatus` (cargando, reintentando n de m, en pausa, error, lista) | #10 |
 | `ids.ts` | `parseObjectIdInput` y `parseAddressInput` (validan y normalizan en el borde, mismo helper) y `sameAddress` | #10, #11 |
 | `transactionInfo.ts` | hora/checkpoint de una transacción, checkpoint de la publicación (`null` = podada) y hora de un checkpoint | #10 |
 | `gameDetail.ts` | `fetchGame` (detalle por ID), `GAME_REFETCH_MS` y `gameRefetchInterval` (corta el intervalo ante un error definitivo, DL-7) | #10, #11 |
-| `eventScan.ts` | escaneo crudo común (DL-2 de #13, extraído del lobby sin cambiar su comportamiento): `historyLowerBound` y `HISTORY_FLOOR_MARGIN_CHECKPOINTS`, `eventTypeFilter`, `requestEvents` (cualquier `EventFilter` y `limit`; `readMask` **sin `sender`**; último `watermark.cursor`) y `requestOrPruned` (`OUT_OF_RANGE`/piso ⇒ `HistoryPrunedError`) | #10, #13 |
+| `eventScan.ts` | escaneo crudo común (DL-2 de #13, extraído del lobby sin cambiar su comportamiento): `historyLowerBound` y `HISTORY_FLOOR_MARGIN_CHECKPOINTS`, `eventTypeFilter`, `requestEvents` (cualquier `EventFilter` y `limit`; `readMask` **sin `sender`**; último `watermark.cursor`) y `requestOrPruned` (`OUT_OF_RANGE`/piso ⇒ `HistoryPrunedError`; `OUT_OF_RANGE` con `ABOVE_LATEST_AVAILABLE` ⇒ `HistoryNotIndexedError`, reintentable) | #10, #13, #76 |
 | `lobby.ts` | `fetchLobbyPage` (lobby por eventos sobre `eventScan.ts`) y las constantes calibradas (50 / 2 / 20) | #10, #13 |
 | `myGames.ts` | "Mis partidas" (ver esa sección): `myActivityFilter`, `fetchMyActivityPage`, `fetchInvitationsPage`, `naturalSection`, `mergeMyGames`, `extendPins`, `groupMyGames`, `myGameKey`, `sectionFooter` y `MY_ACTIVITY_*` (50 / 1) | #13 |
 | `transactions/game.ts` | builders puros de PTB: `buildCreateGameTx` (`splitCoins(gas)` + `create_game`), `buildCancelGameTx`, `buildRejectGameTx` y `buildAcceptGameTx` (`splitCoins(gas, [bet])` + `accept_game(game, house, coin, random)` con `tx.object.random()`, **último** comando: después de un comando con `Random` el nodo solo admite `TransferObjects`/`MergeCoins`); lanzan ante un ID o un monto inválidos; sin `sender` ni gas | #11, #12 |
@@ -483,9 +484,11 @@ La regla de capas la hace cumplir ESLint (`app/eslint.config.js`, `no-restricted
 - **Listas por eventos (lobby y "Mis partidas"):** en el fullnode público de testnet, `client.listEvents` del SDK (sin
   rango de checkpoints) falla con `OUT_OF_RANGE` (sonda P7 de #10). Toda lista por eventos usa el crudo
   `client.ledgerService.listEvents` de `sui/eventScan.ts`, con `startCheckpoint` (la cota de arriba, `historyLowerBound`),
-  y trata `OUT_OF_RANGE` como **fin del historial disponible** (`HistoryPrunedError`), no como error. La paginación del
-  SDK solo vale contra un nodo sin poda (p. ej. la localnet). El filtro `eventType` exige direcciones completas. "Mis
-  partidas" suma el filtro por remitente: ver "Mis partidas (#13)".
+  y trata `OUT_OF_RANGE` como **fin del historial disponible** (`HistoryPrunedError`), no como error. Excepción: si el
+  `google.rpc.ErrorInfo` de `grpc-status-details-bin` trae `reason = ABOVE_LATEST_AVAILABLE` (`rpcErrorDetails.ts`), el
+  nodo todavía no indexó el checkpoint pedido; es transitorio y se reintenta como `HistoryNotIndexedError`, sin dar la
+  página por `history_pruned`. La paginación del SDK solo vale contra un nodo sin poda (p. ej. la localnet). El filtro
+  `eventType` exige direcciones completas. "Mis partidas" suma el filtro por remitente: ver "Mis partidas (#13)".
 - **IDs de entrada** (D12, SEG-9): implementado en `ids.ts` (`parseObjectIdInput`) y usado por `useGame`: un ID de la
   URL se valida y normaliza antes de consultar; uno inválido no consulta la red. Todo ID o dirección que entre por
   formulario pasa por el mismo borde antes de consultar o armar un PTB (la invitación usa `parseAddressInput`, #11). `explorer.ts` valida

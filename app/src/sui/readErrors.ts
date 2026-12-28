@@ -76,14 +76,15 @@ export class NotYetCheckpointedError extends Error {
   }
 }
 
-/** El nodo todavía no indexó el checkpoint pedido (está por encima de su último checkpoint disponible). Transitorio. */
+/**
+ * El nodo todavía no indexó el checkpoint pedido (está por encima de su último checkpoint disponible; p. ej. el cursor
+ * `before` de una página siguiente). Transitorio. No guarda el checkpoint: con `before` el pedido puede rechazarse por
+ * el cursor y no por `startCheckpoint`.
+ */
 export class HistoryNotIndexedError extends Error {
-  readonly checkpoint: bigint;
-
-  constructor(checkpoint: bigint, options?: ErrorOptions) {
-    super(`El nodo todavía no indexó el checkpoint ${checkpoint.toString()}`, options);
+  constructor(options?: ErrorOptions) {
+    super('El nodo todavía no indexó el checkpoint pedido', options);
     this.name = 'HistoryNotIndexedError';
-    this.checkpoint = checkpoint;
   }
 }
 

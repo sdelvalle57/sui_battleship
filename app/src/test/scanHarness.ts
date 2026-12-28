@@ -45,14 +45,51 @@ function protoBytes(field: number, bytes: number[]): number[] {
   return [...protoVarint((field << 3) | 2), ...protoVarint(bytes.length), ...bytes];
 }
 
+const utf8 = (value: string): number[] => [...new TextEncoder().encode(value)];
+
+function protoVarintField(field: number, value: number): number[] {
+  return [...protoVarint((field << 3) | 0), ...protoVarint(value)];
+}
+
+function protoMapEntry(key: string, value: string): number[] {
+  return [...protoBytes(1, utf8(key)), ...protoBytes(2, utf8(value))];
+}
+
+/** Opciones del `google.rpc.Status` de prueba: código, mensaje, dominio, metadatos y base64 sin relleno. */
+export type ErrorStatusOptions = {
+  code?: number;
+  message?: string;
+  domain?: string;
+  metadata?: Record<string, string>;
+  unpadded?: boolean;
+};
+
 /** `grpc-status-details-bin` de un `google.rpc.Status` con un `ErrorInfo.reason`, como lo entrega `RpcError.meta`. */
-export function errorInfoDetails(reason: string): string {
-  const errorInfo = protoBytes(1, [...new TextEncoder().encode(reason)]);
-  const any = [
-    ...protoBytes(1, [...new TextEncoder().encode('type.googleapis.com/google.rpc.ErrorInfo')]),
-    ...protoBytes(2, errorInfo),
+export function errorInfoDetails(reason: string, options: ErrorStatusOptions = {}): string {
+  const { code, message, domain = '', metadata = {}, unpadded = false } = options;
+  const errorInfo = [
+    ...protoBytes(1, utf8(reason)),
+    ...(domain === '' ? [] : protoBytes(2, utf8(domain))),
+    ...Object.entries(metadata).flatMap(([key, value]) => protoBytes(3, protoMapEntry(key, value))),
   ];
-  return btoa(String.fromCharCode(...protoBytes(3, any)));
+  const any = [...protoBytes(1, utf8('type.googleapis.com/google.rpc.ErrorInfo')), ...protoBytes(2, errorInfo)];
+  const status = [
+    ...(code === undefined ? [] : protoVarintField(1, code)),
+    ...(message === undefined ? [] : protoBytes(2, utf8(message))),
+    ...protoBytes(3, any),
+  ];
+  const encoded = btoa(String.fromCharCode(...status));
+  return unpadded ? encoded.replace(/=+$/, '') : encoded;
+}
+
+/** Bytes de un base64, para armar variantes truncadas en los tests. */
+export function bytesFromB64(value: string): number[] {
+  return Array.from(atob(value), (ch) => ch.charCodeAt(0));
+}
+
+/** Base64 de unos bytes, como lo espera `RpcError.meta`. */
+export function bytesToB64(bytes: readonly number[]): string {
+  return btoa(String.fromCharCode(...bytes));
 }
 
 /**

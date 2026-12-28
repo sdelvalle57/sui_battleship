@@ -1,7 +1,7 @@
 import { GrpcTypes, RpcError } from '@mysten/sui/grpc';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { describe, expect, it } from 'vitest';
-import { b64, bytesOf, cursor, errorInfoDetails, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
+import { b64, bytesFromB64, bytesOf, bytesToB64, cursor, errorInfoDetails, listRequest, makeScanClient, scanFrames, type ScanEvent } from '../test/scanHarness';
 import { eventTypeFilter, historyLowerBound, requestEvents, requestOrPruned, type EventsRequest } from './eventScan';
 import { HistoryNotIndexedError, HistoryPrunedError, ReadDataError } from './readErrors';
 
@@ -15,7 +15,6 @@ const event = (txDigest: string, checkpoint = 100n): ScanEvent => ({
   transactionDigest: txDigest,
   checkpoint,
 });
-
 const args = (overrides: Partial<EventsRequest> = {}): EventsRequest => ({
   filter: FILTER,
   startCheckpoint: 59n,
@@ -134,7 +133,6 @@ describe('requestOrPruned', () => {
     const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(HistoryNotIndexedError);
     expect((error as Error).cause).toBe(aboveLatest);
-    expect((error as HistoryNotIndexedError).checkpoint).toBe(59n);
     expect(getServiceInfo).not.toHaveBeenCalled();
   });
 
@@ -147,6 +145,66 @@ describe('requestOrPruned', () => {
     expect(error).toBeInstanceOf(HistoryPrunedError);
     expect((error as Error).cause).toBe(belowFloor);
     expect(getServiceInfo).not.toHaveBeenCalled();
+  });
+
+  it('reads the reason from a full Status with code, message, domain and metadata', async () => {
+    const details = errorInfoDetails('ABOVE_LATEST_AVAILABLE', {
+      code: 11,
+      message: 'requested data above latest available',
+      domain: 'sui.rpc.v2',
+      metadata: { requestedCheckpoint: '700', bound: 'cursor' },
+    });
+    const aboveLatest = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': details,
+    });
+    const { client } = makeScanClient({ scripts: [aboveLatest] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryNotIndexedError);
+    expect((error as Error).cause).toBe(aboveLatest);
+  });
+
+  it('accepts unpadded base64 details', async () => {
+    const padded = errorInfoDetails('ABOVE_LATEST_AVAILABLE');
+    const unpadded = errorInfoDetails('ABOVE_LATEST_AVAILABLE', { unpadded: true });
+    expect(padded).toMatch(/=+$/);
+    expect(unpadded).not.toMatch(/=$/);
+    const aboveLatest = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': unpadded,
+    });
+    const { client } = makeScanClient({ scripts: [aboveLatest] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryNotIndexedError);
+  });
+
+  it('treats an unknown reason as pruned history', async () => {
+    const other = new RpcError('requested data out of range', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': errorInfoDetails('SOMETHING_ELSE'),
+    });
+    const { client } = makeScanClient({ scripts: [other] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryPrunedError);
+    expect((error as Error).cause).toBe(other);
+  });
+
+  it('treats invalid base64 details as pruned history', async () => {
+    const bad = new RpcError('requested data out of range', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': '!!!not-base64!!!',
+    });
+    const { client } = makeScanClient({ scripts: [bad] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryPrunedError);
+    expect((error as Error).cause).toBe(bad);
+  });
+
+  it('treats truncated protobuf details as pruned history', async () => {
+    const full = bytesFromB64(errorInfoDetails('ABOVE_LATEST_AVAILABLE'));
+    const truncated = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': bytesToB64(full.slice(0, -4)),
+    });
+    const { client } = makeScanClient({ scripts: [truncated] });
+    const error = await requestOrPruned(client, args()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HistoryPrunedError);
+    expect((error as Error).cause).toBe(truncated);
   });
 
   it('rethrows CANCELLED without re-reading the floor', async () => {
