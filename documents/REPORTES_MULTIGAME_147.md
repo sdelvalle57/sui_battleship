@@ -5681,7 +5681,7 @@ $ bash -c ss -ltn | /usr/bin/grep -E ':9000 ' | diff - <scratchpad>/ss9000-antes
 0
 0
 exit=1
-$ bash -c /usr/bin/grep -o 'Terminated\|exited with code [0-9]*' /tmp/c*/-h*/fe30ad4e*/tasks/bqe73gt7h.output
+$ bash -c /usr/bin/grep -o 'Terminated\|exited with code [0-9]*' <ruta de la salida de la tarea en segundo plano del arnés>
 Terminated
 exited with code 143
 exit=0
@@ -5780,3 +5780,313 @@ ef12fd09615f
 0
 {"puerto_9000_ajeno":"igual que al empezar"}
 exit=0
+
+
+---
+
+## Parte 3 — notas del orquestador tras la revisión del MID
+
+El MID revisó la parte 3 (texto completo más abajo, "Parte 3 — revisión del MID"): **PASA CON CAMBIOS** (0 🔴, 0 🟠, 6 🟡, 7 🔵). Ningún hallazgo obliga a repetir una medición ni toca contratos, fixtures, scripts o tests. Confirmó por su cuenta M-9, las cifras recalculadas a mano, SEG-5, AT-1..AT-3 y CT-1, y que los 14 anexos son idénticos a su regeneración desde los crudos (ninguno se editó a mano). El orquestador **no edita el texto del DEV**, salvo la sustitución declarada de P3-3; lo demás se corrige aquí.
+
+- **P3-1 🟡 (rebate de 987 901; `:4020`).** Debe leerse al revés de como está escrito: **987 901 es el rebate de una moneda de gas ya tocada**; en la **primera** vez que se toca una moneda de génesis no hay rebate previo (GO1 = 0 y GO2 = 987 901; en G-2 el `accept` de GRES, con la moneda de B sin tocar, devolvió 987 901 menos que el de `HEAD`: 3 480 452 contra 4 468 353). La nota del orquestador de más arriba (punto (e)) lo dice bien; la conclusión no cambia (cómputo y `storageCost` iguales; el rebate es informativo).
+- **P3-2 🟡 (cita; `:4094`).** `contracts/README.md:866-867` es la tabla de códigos de `EWrongVersion`; el texto del clique caliente ("FailedTransaction con gas cobrado") está en **`contracts/README.md:988-993`** (regla 2 de "Dependencias del protocolo") y el de `ESTANDARES.md:32` está bien citado. El fondo de lo que dice el DEV es correcto; los dos textos siguen siendo ciertos con la PV 147 y su re-fechado ("Medida con la PV 146 … CLI `1.86.0`") es de la TASK-4 (4.1/4.2).
+- **P3-3 🟡 (anexo 3.12; `:5684`).** El único cambio dentro de un anexo: el `$` del anexo 3.12 conservaba un glob con la estructura de directorios del arnés, el prefijo del ID de sesión del DEV y el ID de la tarea en segundo plano. El orquestador lo **sustituyó en la copia versionada** por `<ruta de la salida de la tarea en segundo plano del arnés>`; el resto del anexo (`Terminated` y `exited with code 143`) queda igual. El anexo del scratchpad conserva el original (no se versiona).
+- **P3-4 🟡 (guarda de `~/.sui`; `:4073`).** La frase "al empezar (anexo 3.1), tras la génesis, tras cada borrador y al cerrar" afirma más de lo que se ve: los anexos muestran la guarda al **empezar** (3.1), al **cerrar** (3.12) y **tras el borrador** (3.14); la de "tras la génesis" no está pegada. El resultado es el mismo (`client.yaml` 244 B, mtime y `ef12fd09615f` idénticos en las tres, y el orquestador lo comprobó otra vez al recibir la parte: S-7 no dispara).
+- **P3-5 🟡 (lectura de la propia transcripción).** Tres llamadas Bash de la TASK-3 (las 330 a 332 de sus herramientas) hicieron `grep -o` sobre la transcripción anterior del DEV para recuperar los comandos de génesis y de arranque de G-1; la salida fue solo a pantalla, no se anexó (los conteos de C-7 con los siete conjuntos dan 0 sobre el reporte y sobre los anexos). **Se declara aquí** (el DEV no lo había hecho). Para el próximo handoff: los comandos de génesis y de arranque tienen que quedar en un script del scratchpad (`env.sh`) o en el propio handoff, no en la transcripción.
+- **P3-6 🟡 (C-2 y 1.0).** La salida de partida no corrió `git fetch origin && git diff origin/master...HEAD --stat` (usó `git diff --stat 61a5225 ebeefc1`). No cambia ningún resultado de la TASK-3 (HEAD y árbol limpio comprobados); **se declara**; el orquestador sí lo corre antes de cada push y la TASK-4 lo corre en 4.9.
+- **🔵 Pasan a la TASK-4 o al próximo handoff, sin cambio en este reporte:** P3-7 (pegar en un anexo breve, con roles, el texto de los PTB del atacante, del control, de AT-1..AT-3, de CT-1 y de `cfacc`, hoy solo en `steps-*.sh`); P3-8 (`abortCode` como valor en `m9.jq`; comprobado igual por el MID); P3-9 (dos normalizaciones, 437/1254 del DEV y 437/1235/1209 del orquestador: **la canónica es la del DEV (`m9.jq`)**; la del orquestador es una comprobación independiente que llega a la misma conclusión); P3-10 y P3-11 (sin acción); **P3-12:** el código de salida de `sui start` pasa a decirse "terminado por señal (143 o 144); lo que vale es `kill -0` falla, 19000 libre, 9000 igual y ningún `sui` vivo" en `agents.md:232`, `STATUS.md` (H14), C-14 y la fila 26 del §8 del próximo handoff, **sin atribuirlo a la CLI** (la edición de `agents.md` y `STATUS.md` es de la TASK-4); **P3-13:** las tres fixtures del grupo D (`duel-reads`, `duel-tx`, `duel-clock`) quedan por diseño con `_meta.suiCliVersion` `1.86.0-dea419e6261a` y "Medida con la PV 146": se dice en 4.1/4.2 para que nadie lo lea como un olvido.
+- **Decisiones del DEV, revisadas por el MID:** (b) el 143 se **acepta** (coincide con la decisión del orquestador); (c) el conteo de las bolsas se **acepta**; (a) y (d) de acuerdo. **Se autoriza la TASK-4.**
+
+---
+
+## Parte 3 — revisión del MID (transcrita sin editar)
+
+# Revisión MID de la parte 3 del reporte del DEV (TASK-3, G-2, 3b-min) — #73, re-medición CLI 1.86.1 / PV 147
+
+Alcance: parte 3 de `documents/REPORTES_MULTIGAME_147.md` (nota del orquestador `:3912-3935`, reporte del DEV `:3936-4142`, anexos 3.1 a 3.14 `:4143-5782`), contra `documents/HANDOFF_MULTIGAME_147.md` (TASK-3, 3b, §8 filas 12 a 26, M-1..M-13, C-1..C-14, S-1..S-14), `documents/REPORTES_MULTIGAME_146.md`, el árbol del worktree de #73 (HEAD `ce978d4`, limpio; último commit de contratos `ebeefc1`) y la transcripción del DEV (solo lectura, no copiada a ningún archivo).
+
+Método: solo lecturas (`git show/diff/log/status`, `grep`, `jq`, `sed -n`, `stat`, `cmp`, `diff`). No corrí compuertas, ni `sui`, ni `suiup`, ni `docker`, ni `railway`, ni Chrome, ni nada contra testnet. No edité ni borré ningún archivo del repo; no toqué git. Todo archivo temporal quedó en el scratchpad. Los controles de direcciones fueron **solo conteos** (`grep -cFf` contra archivos de conjunto extraídos a archivos nuevos del scratchpad).
+
+---
+
+## VEREDICTO: PASA CON CAMBIOS
+
+No hay 🔴 ni 🟠. La ejecución de G-2 es correcta, completa y está respaldada por los anexos: ningún STOP debió levantarse, el orden de H-5 se respetó, las cifras coinciden con las que recalculé a mano, la seguridad (SEG-5) se mantiene con las mismas formas que en la PV 146, la decisión M-9 (grupo D no sustantivo, 3b-min, sin commit 2) **se sostiene** con una verificación independiente mía, y el repo quedó idéntico a `ebeefc1`.
+
+Los cambios que pido son de redacción y de transparencia, todos 🟡 (cinco) y 🔵 (siete). Ninguno obliga a repetir una medición ni a tocar contratos, fixtures o scripts. Se resuelven con una nota del orquestador en la parte 3 (el reporte del DEV está "transcrito sin editar" y no conviene reescribirlo) y con la sustitución de una sola cadena en el anexo 3.12 (P3-3).
+
+Las dos decisiones que el DEV dejó al orquestador: (b) el 143 de `sui start`, **acepto el 143** y recomiendo ampliar el texto a "143 o 144" (no atribuirlo a la CLI); (c) el conteo de las bolsas, **acepto** (bolsa A = 4 con D_ACC1, bolsa B = 16, dentro de tope 20 y mínimo 10). Detalle en (F).
+
+Tabla de hallazgos:
+
+| ID | Sev. | Tema | Dónde |
+|---|---|---|---|
+| P3-1 | 🟡 | Frase contradictoria sobre el rebate de 987 901 ("de un create de moneda tocada por primera vez") | `REPORTES_MULTIGAME_147.md:4020` (y la versión correcta en `:3929`) |
+| P3-2 | 🟡 | Cita errónea `contracts/README.md:866-867`; el texto del clique con "FailedTransaction con gas cobrado" está en `:989` | `REPORTES_MULTIGAME_147.md:4094` |
+| P3-3 | 🟡 | Anexo 3.12 conserva un glob con la estructura de rutas del arnés, el prefijo del ID de sesión del DEV y el ID de la tarea en segundo plano | `REPORTES_MULTIGAME_147.md:5684` |
+| P3-4 | 🟡 | "guarda de `~/.sui` tras la génesis y tras cada borrador": los anexos solo la muestran al empezar (3.1), al cerrar (3.12) y tras el borrador (3.14) | `REPORTES_MULTIGAME_147.md:4073` |
+| P3-5 | 🟡 | Tres llamadas Bash del DEV leyeron su propia transcripción anterior (para recuperar los comandos de génesis y arranque de G-1); no se declara | transcripción, TASK-3, llamadas 330-332 |
+| P3-6 | 🟡 | La salida de partida (C-2 y 1.0) no corrió `git fetch origin && git diff origin/master...HEAD --stat`; usó `git diff --stat 61a5225 ebeefc1`; no se declara | anexo 3.1, primera línea |
+| P3-7 | 🔵 | El texto de los PTB del atacante, del control, de AT-1..3, de CT-1 y de las bolsas no está en los anexos (solo la salida) | anexos 3.3, 3.4, 3.11 |
+| P3-8 | 🔵 | `abortCode` no se compara como valor en la comparación M-9 (sí dentro de los textos de error) | anexo 3.8 |
+| P3-9 | 🔵 | Dos normalizaciones distintas (DEV 437/1254; orquestador 437/1235/1209) sin decir cuál es la canónica | `:3920` y anexo 3.8 |
+| P3-10 | 🔵 | La apuesta leída de la fixture `duel-clock` no se pega | anexo 3.10 |
+| P3-11 | 🔵 | El listado de `Pending` del primer intento de la bolsa A quedó cortado con `\| head` (10 de 19) | anexo 3.7/3.13 |
+| P3-12 | 🔵 | Texto del 144 en el handoff, `agents.md:232` y `STATUS` H14 | decisión (b) |
+| P3-13 | 🔵 | Las fixtures `duel-*` seguirán etiquetadas 1.86.0 / PV 146 por diseño (3b-min); conviene decirlo en TASK-4 | M-9 |
+
+---
+
+## (A) STOPs, pasos, orden de H-5 y justificación de M-9
+
+### A.1 STOPs: ninguno debió levantarse
+
+Revisé cada rama contra la evidencia de los anexos:
+
+- **S-1** (PV): la localnet de G-2 dio PV 147 en tres puntos (checkpoints 172 y 6713/6717 del anexo de `ListEvents`); `MAX_PROTOCOL_VERSION` 147 de la CLI. No dispara.
+- **S-2** (línea base): HEAD `ce978d4`, último commit de contratos `ebeefc1`; `git status --porcelain --untracked-files=all` = 0 en el anexo 3.1 y otra vez al cerrar (anexo 3.12). No dispara. (Ver P3-6 por la parte del `git fetch`, que es de proceso y no de resultado.)
+- **S-3 / S-8** (no tocar `sources/`, `tests/`, `Move.toml`, `Move.lock`, `Published.toml`, `deployments/testnet.json`, `deployment.mjs`, `publish.mjs`): el DEV declara `git diff --exit-code` = 0 sobre todo eso al cerrar; en mi revisión, `git status` actual = limpio y las tres fixtures `duel-reads/tx/clock` son byte a byte las de `HEAD` (`cmp`). El único repo-write de la TASK-3 en la transcripción son los `cp` de las copias `*.antes` a `contracts/fixtures` (la restauración permitida), 0 `Edit` o `Write` sobre archivos del repo en TASK-3. No dispara.
+- **S-4** (viabilidad 1.83.0 + 1.86.1): v1 publicado con el cliente 1.83.0 y red 1.86.1 sin error de protocolo. Publicación v1: cómputo 1 041 000 000, almacenamiento 46 246 000, presupuesto 1 088 246 000 (coincide con §1). No dispara.
+- **S-5 / S-12** (upgrade): dry run `success`, versión 2, `House` sin cambios, 24 y 25 `typeOrigins` (G-2) como se predijo; costo dentro del saldo. Recalculé `E`, `R` y `B` (ver B). No dispara.
+- **S-6 (seguridad)**, todas las ramas:
+  - (a): el atacante `[accept, house::fees_collected]` **no se aceptó** (ni en `--dry-run` ni enviado) y el control `[SplitCoins, accept, TransferObjects]` **sí**.
+  - (a2): el atacante fue rechazado **con la misma forma que en la PV 146** (validación de entrada, "Commands following a command with Random can only be TransferObjects or MergeCoins", sin digest, sin cobro). No hay forma nueva.
+  - (b): ningún éxito a neto − 1; 16 de 16 `InsufficientGas`.
+  - (c): `ListEvents` con 1 literal responde (26 eventos), 10 responde (50), 11 da `INVALID_ARGUMENT` "filter contains 11 literals; at most 10 are allowed", prefijo responde.
+  - (d): bruto de las `accept` < reserva de la app (10 000 000; `acceptGame.ts:13`).
+  - (e1)/(e2): AT-1..3 dieron `FailedTransaction` con `InvalidArgumentToPrivateEntryFunction` en el comando 1, 0 eventos, gas cobrado, `D1` sigue `Active`; CT-1 tuvo éxito.
+  - (f): la bolsa A cubrió 2 y 2 (≥2 y ≥2) con 4 transacciones.
+  No dispara ninguna.
+- **S-7** (`~/.sui`): `client.yaml` 244 B, mtime y `ef12fd09615f` idénticos al empezar, al cerrar y tras el borrador. No dispara (ver P3-4 por la frase de "tras la génesis").
+- **S-9** (tests/literales): `suiCliVersion` 1.86.1 en la captura de `duel-tx`/`duel-reads` de G-2; sin rojos por literales (3b-min no corre los tests de `app`; el DEV lo dice). No dispara.
+- **S-10** (guardas y capturas): hashes de `capture.sh`, `forma.sh`, `audit_dev.sh` y de los binarios verificados en cada llamada (`sui_ok`/`sui_v1_ok` con sha256 completo); el dueño del 19000 se comprobó por PID (`kill -0`, `ss -ltnp`, `ps comm`); capturas con `--url`. No dispara.
+- **S-13** (sandbox): (a) el `testgame.move` extraído tiene sha256 con el prefijo `38fa6bfea70adf27`, compila con exactamente tres avisos (`testgame.move:31:10`, `:37:66`, `duel.move:70:7`) y el `cmp` del diff de `duel.move` contra `contracts/README.md:729-762` es vacío; (b) C2 y C4 dan como `HEAD`; (c) anti-fuga en 0. No dispara.
+- **S-11 / S-14**: S-11 corresponde a 4.6 (TASK-4); S-14 es del pago del upgrade desde el saldo de dirección (2.8c, parte 2). En G-2 no vi error de la CLI ni de saldo en el upgrade ni en el sandbox. No las verifiqué más a fondo porque no son de esta parte.
+
+### A.2 Regla 2 de "Dependencias del protocolo" (clique caliente)
+
+AT-1, AT-2 y AT-3 dieron, las tres veces, `CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1`, mismo gas (1 000 000 / 5 236 400 / 5 235 876, cobrado 1 000 524 cada una), mismos 0 eventos, y `D1` con `Active` y `stake` 20 000 000 sin cambio. CT-1 (`cancel` sobre otro duelo, D2) tuvo éxito: `D1` `Resolved`, `D2` `Cancelled`, `fees_collected` 26 600 000 a 27 600 000. Idéntico por `kind` e índice de comando a la PV 146 (`REPORTES_MULTIGAME_146.md:239-264`). La regla 2 se cumple y no se reabre SEG-5.
+
+### A.3 Orden de H-5 (C2 y C4 antes de D1/D2, sin otro duelo entre medio)
+
+Orden por checkpoints, verificado en los anexos 3.10 y 3.11:
+
+- C2: create 9201, accept 9234, claim 9324 (`claim_timeout` por un tercero, gas 1 000 000 / 6 399 200 / 5 235 876 como la predicción).
+- C4: create 9374, accept 9405, dry run adelantado ~9480, `refund_stalled` 9564 (gas 1 000 000 / 5 616 400 / 3 708 429).
+- D1 create 9793; D2 create 9875.
+- `DuelCreated` total = 31 = 27 + C2 + C4 + D1 + D2: **no hay ningún otro duelo creado entre C2/C4 y D1/D2**.
+
+Plazos: C2 `deadline` 1798499590699, `ts` del checkpoint del claim 1798499595592 (+4 893 ms); C4 `stalled_from` 1798499643193, `ts` del refund 1798499647556 (+4 363 ms). El dry run prematuro de C4 (+1 264 ms) abortó en `duel` con código 23 (`ENotStalled`, `contracts/sources/duel.move:47`), con su texto pegado en el anexo 3.10: eso es el estado esperado del paso, no un desvío. En la 146 el dry run se hizo en un duelo auxiliar C4b (`REPORTES_MULTIGAME_146.md`, 3b); en la 147 se hizo dentro de la ventana de C4 mismo, que es lo que el handoff pide.
+
+### A.4 Justificación de no re-medir C1, C3, C5-C8 ni `duel-clock` (M-9 (i)-(iv))
+
+Está dicha **en palabras** en la parte 3 (nota del DEV, alrededor de `:4035`) y es coherente con M-9: (i) mismo código de `duel.move`/`coinflip.move` en `HEAD` (el bytecode no cambió entre 146 y 147), (ii) C2 y C4 re-medidas **igual** que `HEAD` en gas y en abort, (iii) la comparación sistemática de las tres fixtures (G-2 vs `HEAD`) es no sustantiva (ver D), (iv) la ausencia de diferencias de forma en el gas de los 12 tipos de `duel-tx`. La cadena de razonamiento es la de M-9: si lo medido (C2, C4) es igual y el código es el mismo, lo no medido no puede haber cambiado. La parte (ii) "bytecode idéntico" depende de la evidencia de las partes 1/2 (1.2b, 309 tests), que **no re-verifiqué** (fuera de esta parte).
+
+### A.5 Pasos saltados, a medias o cambiados sin declarar
+
+Ninguno afecta resultado. Los que no están declarados: P3-5 (lectura de la transcripción propia) y P3-6 (sin `git fetch`/`diff origin/master...HEAD`). Los declarados y aceptables: fallo de `lib.sh` (ver B/C), el primer intento de M-9 con caminos posicionales (superado, `raw-147-3.25` no se anexa, declarado), `jq` mal escrito en el recuento del `Upgrade` (rehecho), comparación del 9000 con normalización (rehecha con `diff` directo, vacío), v1 con 5 monedas de pago del cliente 1.83.0 (presentado como comportamiento del cliente, no de la 1.86.1), `sourceCommit` no `null` (el handoff §3.2 decía "`sourceCommit: null` con el árbol sucio es lo esperado"; con el commit 1 hecho el árbol está limpio y `sourceCommit` es `ebeefc126…`; el orquestador ya había dicho en 4.1 que no se prometa `null`).
+
+---
+
+## (B) Cifras recalculadas a mano contra los anexos, §1 del handoff y la 146
+
+Todo coincide. `P = 1 000 000 000 + 10 000 000 × (módulos + dependencias)`; cómputo = 1 000 000 + P; `E` = estimación del dry run; `R` = neto real; `B = E + 1 000 000`.
+
+| Cifra | Cuenta | Resultado | Fuente |
+|---|---|---|---|
+| Upgrade v2 (4 módulos + 2 deps) | P = 1 060 000 000; cómputo 1 061 000 000 | `E` = 1 061 000 000 + 87 301 200 − 1 633 837 = **1 146 667 363** | anexo 3.5/3.6; §1 |
+| Upgrade v2 real | rebate 2 621 738 | `R` = **1 145 679 462**; `B` = **1 147 667 363** | igual a §1 |
+| Sandbox v3 (5 módulos + 2 deps) | P = 1 070 000 000; cómputo 1 071 000 000; almacenamiento 93 989 200 | `E` = **1 163 355 363**, `R` = **1 162 367 462**, `B` = **1 164 355 363**; 25 `typeOrigins` | igual a §1 y a la PV 146 |
+| Publicación v1 (1.83.0) | cómputo 1 041 000 000 + almacenamiento 46 246 000 | presupuesto **1 088 246 000** | igual a §1 |
+| `accept` neto | 1 000 000 + 6 399 200 − 4 924 308 | **2 474 892** | predicción de la 146 |
+| `create` abierto | bruto 4 397 200 | neto 3 409 299 | tabla 3.7 |
+| `create` invitación | bruto 4 640 400 | neto 3 652 499 | tabla 3.7 |
+| `accept` invitación | bruto 7 642 400 | neto 2 474 917 | tabla 3.7 |
+| `accept` del control | bruto 8 387 200 | neto 3 462 892 | anexo 3.3 |
+| AT-1..3, cada una | 1 000 000 + 5 236 400 − 5 235 876 | **1 000 524**; ×3 = 3 001 572 | = `GASB` 29999999606335322 − 29999999603333750 |
+| Control del atacante | 10 000 000 + 1 000 000 + 3 462 892 | caída de `GASB` 14 462 892 | anexo 3.3 |
+| C2 (cuenta C) | 7 399 200 − 5 235 876 | −2 163 324 | anexo 3.10 |
+| C4 (cuenta C) | 6 616 400 − 3 708 429 | −2 907 971 | anexo 3.11 |
+| CT-1 (cuenta B) | 10 000 000 − 3 151 565 | +6 848 435 | anexo 3.11 |
+| `fee_rate` 300 | 6 000 × 10 000 000 ÷ 100 000 | comisión 600 000; pago 19 400 000 | eventos |
+
+Bolsa B (SEG-5): tope 20, mínimo 10; hice **16 partidas** (7 con creador, 9 con aceptante): 16 de 16 con neto − 1 = 2 474 891 fallaron con `InsufficientGas` (gas 1 000 000 / 4 924 800 / 4 924 308, igual que en la PV 146); 16 de 16 con neto = 2 474 892 se aceptaron. Bolsa A: 4 `accept` (2 creador, 2 aceptante) con el mismo `gasUsed` 1 000 000 / 6 399 200 / 4 924 308 (presupuesto de la CLI 4 462 794).
+
+`fees_collected` suma 27 600 000 = 3 000 000 (3 `GameResolved` del juego viejo) + 22 600 000 (23 `DuelResolved` de coinflip, incluido D300 con 600 000) + 1 000 000 (C2) + 1 000 000 (D1). La trayectoria coincide en cada paso.
+
+Conteo de eventos: `DuelCreated` 31; `DuelActivated` 26 (= D_ACC1 + 3 + 16 + DINV2 + DATK + D300 + los de C2/C4/D1/D2 que se activan); `DuelCancelled` 3; `DuelResolved` 24; `DuelTimedOut` 1; `DuelExpired` 1. Consistente con el "orden de H-5".
+
+Rebate de GRES (`accept`): 3 480 452 en G-2 contra 4 468 353 en `HEAD`, 987 901 menos. Es el efecto de "primera vez" sobre la moneda de gas de génesis de B: la primera transacción que toca una moneda sin tocar no trae rebate (o trae 987 901 menos que las siguientes). Lo respaldan el `create` GO1 (primera vez de A, rebate 0) contra GO2 (987 901), y el `createOpen` de `HEAD` con rebate 0. El cómputo y el almacenamiento son iguales a `HEAD`; el rebate es informativo (fila 18). La conclusión se sostiene; la **redacción** de `:4020` es contradictoria (P3-1).
+
+Los 12 tipos de `duel-tx` coinciden con `HEAD` en cómputo, almacenamiento y rebate; los tres tipos legados (los que no existen en el set viejo) están rotulados como tales.
+
+---
+
+## (C) Seguridad: SEG-5, bolsas A y B, `lib.sh`, atacante, control, AT-1..3 y CT-1
+
+- **Forma de las bolsas.** Bolsa A y bolsa B usan **el mismo** auxiliar `cfacc` (`--split-coins gas '[10000000]' … coinflip::accept … @0x8`, `--gas-coin`, `--summary`) y **la misma moneda de gas** `GASB` por rol, con PTB de 2 comandos `[SplitCoins, accept]`. Es la forma que el handoff exige (M-3, SEG-5) y la de la 146.
+- **Fallo de `lib.sh` y reutilización de los 19 duelos.** El patrón de `txr` buscaba `Digest: <d>` pegado y el resumen de la CLI lo imprime con espacios; los 19 `create` de DA2..DA20 se ejecutaron bien pero sin guardar su ID, los `accept` no se armaron en el cliente ("Could not build PTB due to previous error", con el argumento del ID del duelo vacío) y **nunca se envió ninguno**. Lo prueban los textos `.sum/.err` de DA2 y DA20 pegados, que `Pending` de los 19 sigue con `stake` 10 000 000 y que las `accept` posteriores `hi` tuvieron éxito. Los conteos de eventos del anexo 3.7 cierran: `DuelActivated` 23 y `DuelResolved` 23 coinciden con D_ACC1 + 3 + 16 + DINV2 + DATK + D300. La reutilización **no altera** ninguna conclusión de SEG-5: misma moneda, misma forma de PTB, duelos `Pending` en el momento de aceptarlos, y DINV2/DATK/D300 se crearon **después** de las bolsas. Dos ediciones de `lib.sh` (patrón de `txr`, más `Digest:[[:space:]]+`) y dos más de comodidad (`oldnew`, `rolemask`/`oldstate`) quedaron en el scratchpad, no en el repo.
+- **Atacante.** `--split-coins gas [10000000] --assign s --move-call …::coinflip::accept @DATK @HOUSE s.0 @0x8 --move-call …::house::fees_collected @HOUSE --gas-coin @GASB`; con `--dry-run` y enviado con presupuesto 50 000 000 y `--summary`. En ambos: `InvalidArgument … Commands following a command with Random can only be TransferObjects or MergeCoins`, **sin digest**, `GASB` antes = después (29999999680618225), `DATK` sigue `Pending` (versión 2623). Es "validación de entrada, sin cobro", como en la 146.
+- **Control.** `[SplitCoins [10000000, 1000000], accept, TransferObjects [s.1] → B]`: aceptado, gas 1 000 000 / 7 387 200 / 4 924 308, `DATK` `Resolved`.
+- **AT-1..3 y CT-1** firmadas por B con `GASB` y presupuesto 50 000 000 (ver A.2). AT-3 corrió además un `--dry-run` informativo.
+- **Texto de los documentos.** El DEV dice que `contracts/README.md:866-867` y `ESTANDARES.md:32` ("`FailedTransaction` con gas cobrado") hablan del clique y no del atacante: **es correcto el fondo**, pero `contracts/README.md:866-867` es la tabla de códigos de `EWrongVersion`; el texto del clique está en `contracts/README.md:989-993` y el de `ESTANDARES.md:32` está bien citado (P3-2). Ambos textos, como están, siguen siendo ciertos con la PV 147; su re-fechado ("Medida con la PV 146 … `1.86.0`") es de la TASK-4.
+- **Sin hallazgos de seguridad.** Lo único que sugiero es que los PTB mismos queden pegados (P3-7), porque hoy solo se pueden verificar en `steps-*.sh` y en la transcripción, no en el reporte.
+
+---
+
+## (D) Decisión M-9: criterios completos, conclusión, fixtures restauradas
+
+**Verificación independiente (solo `jq` sobre archivos, sin correr nada):**
+
+- Comparé `HEAD:contracts/fixtures/duel-reads.localnet.json` y `duel-tx.localnet.json` con las recapturadas por el DEV en G-2 (corrida 1 y corrida 2, en el scratchpad). Claves de `_meta`: iguales. `_meta` difiere solo en `suiCliVersion` (1.86.0 contra 1.86.1) y `capturedAt`.
+- 437 caminos `path::type` en `duel-reads` y 1 254 en `duel-tx`, **iguales** como conjuntos tras normalizar los índices; mismas longitudes de arrays por camino; mismo `@variant`; mismos textos de error (claves `message`, `description`, `cliErrorText`, con los IDs de 64 hex normalizados); mismo orden de eventos; mismo `gasUsed` de las 4 componentes por cada `executed` (12 claves) y las 11 `simulationErrors`.
+- Con mi propio filtro: 63 hojas de gas, presupuesto, `abortCode` y precio, y 115 hojas de error o mensaje, **idénticas** entre `HEAD` y la corrida 1 de `duel-tx`; `duel-reads` no tiene ninguna.
+- Corridas 1 y 2 iguales entre sí salvo `capturedAt` en ambas fixtures.
+- Las fixtures actuales del repo (`duel-reads`, `duel-tx`, `duel-clock`) son iguales a `git show HEAD:` (`cmp`), `git status --porcelain --untracked-files=all` = 0 y los hashes de las `*.antes` son los de `HEAD`: **restauradas**.
+
+**Criterios M-9 aplicados completos:** (i) no hay diferencia de forma, (ii) no hay diferencia de gas, (iii) no hay diferencia de error o de literal, (iv) C2 y C4 re-medidas iguales a `HEAD`. Conclusión "no sustantivo ⇒ 3b-min, sin commit 2" **se sostiene**. No se commitea nada de la TASK-3.
+
+Huecos menores (🔵, no cambian el resultado): P3-8, P3-9 y P3-13.
+
+---
+
+## (E) Reglas y limpieza: C-3, C-6, C-7, C-13, C-14, M-10, y la transcripción del DEV
+
+Transcripción de la TASK-3 (herramientas 304 a 528): 153 Bash, 28 Edit, 31 Write, 12 Read, 1 `SubagentHandback`.
+
+- **M-10 (el DEV no borra nada).** 0 `rm`, `rmdir`, `shred`; 0 escrituras de git (solo `status`, `diff`, `show`, `log`, `rev-parse`, `archive`, `branch`, `ls-*`); 0 `docker`, `suiup`, `curl`, `gh`, `pkill`, `sed -i`, `tee`, `node -e`, `python -c`, heredoc. El reporte declara que no borró nada y lista lo que debe borrar el orquestador (`:4120-4122`). Cumple.
+- **C-14 (nada en segundo plano).** Un solo comando con `run_in_background`: `sui start` (llamada 345) con `echo $$ > sui.pid && exec "$SUI" start …`, cerrado por PID (`kill`, luego `kill -0` falla; `ss` del 19000 vacío; `ps` de procesos `sui` en 0). Anexo 3.12. Cumple. Sobre el código 143, ver (F).
+- **C-6/C-7 (guardas e identidad de binarios).** Todas las invocaciones de `sui` pasan por `suic`/`suic_v1` (que llaman a `sui_ok`/`sui_v1_ok` con sha256 completo) o por `sui_ok && …` en `genesis`, `move build` y `start`. 0 invocaciones fuera de esas formas. Sin faucet, sin `keytool`, sin nueva dirección, sin testnet.
+- **C-3 (sin tocar contratos/fixtures) y C-13.** `git status` = 0; ningún `Edit`/`Write` sobre archivos del repo en la TASK-3. C-13: todos los reportes y scripts con `Write`/`Edit`. Las excepciones al `echo`/`printf` a pantalla que el DEV **declaró** (no son excepciones de C-13): `echo g2-absent`, separadores `echo ----`/`echo ---` (4 o 5), `echo "== $f"`, un bucle que imprimió conteos sobre los anexos, `echo cf-DA$k-…` dentro de `$(…)` para armar nombres del crudo 3.48, los símbolos sin efecto `echo_=` y `echo_code=$?`, un `echo_dummy=` más un `printf '%s\n' "$QUEUE" | wc -w` en `steps-3.4d.sh` que **quitó con `Edit` antes de correrlo**, y `echo GUARD-FAIL` de `env.sh` en ramas de fallo. El DEV no afirma un recuento y lo deja a `audit_dev.sh`: correcto. Ninguna escribe un reporte; son de inspección. Clasifico como "declarado, no bloquea" (🔵 en sí, sin ID propio).
+- **Lectura de la transcripción propia** (P3-5): tres llamadas Bash (330, 331, 332 de las herramientas de la TASK-3) hicieron `grep -o` sobre la transcripción de la sesión anterior del DEV para recuperar los comandos de génesis y arranque de G-1; salida solo a pantalla, no anexada, no declarada.
+- **Controles de direcciones (solo conteos).** Conjuntos: 20 (todas las de G-1 y G-2) y 5 (las de G-2).
+  - Tramo de la parte 3 en el reporte (1 871 líneas): `grep -cFf` con el conjunto de 20 = **0**; con el de 5 = **0**.
+  - Cada uno de los 14 archivos `anexo-147-3.1..3.14.txt`: **0 y 0**.
+  - Control con dientes: sobre los 52 `raw-147-3.*` el conjunto de 5 acierta en 1 (los crudos sí traen direcciones; los anexos no).
+  - Los 25 valores distintos de `0x` + 64 hex del tramo son IDs de paquete y de objeto; ninguna línea `Sender:`, `Gas Owner:` ni `Owner:` trae un `0x`: todas traen el rol (`Account Address ( B )`, `Account Address ( C )`, etc.).
+  - 0 apariciones del usuario del sistema ni del login del repo en el tramo; los 3 aciertos del grep de rutas son citas de patrón (nota del orquestador, el §R-6 y el `sed` del anexo 3.12).
+- **Anexos no editados a mano (F del encargo).** Regeneré cada uno de los 14 anexos desde sus crudos con el mismo `sed` de `mkannex.sh` (sustitución de roles, direcciones y rutas, leyendo los conjuntos desde archivos sin imprimirlos) y comparé con `cmp`: **los 14 son idénticos a la regeneración**. Además, el tramo de anexos del reporte (`:4143` al final, 1 640 líneas) es idéntico, línea por línea, a la concatenación de los `anexo-147-3.*.txt`. No hay edición manual.
+
+---
+
+## (F) Coherencia, redacción, afirmaciones sin sustento, tabla §8 y las dos decisiones
+
+### F.1 Afirmaciones y redacción
+
+- P3-1: `:4020` dice "el rebate de 987 901 es el de un `create` de moneda tocada por primera vez". Es al revés: 987 901 es lo que lleva una moneda **ya tocada**; en la primera vez el rebate es 0 (o 987 901 menos). `:3929` lo dice bien ("una moneda de génesis no trae rebate previo"). Cambio de redacción solo; la conclusión no cambia.
+- P3-2: cita `contracts/README.md:866-867` incorrecta (debe ser `:989-993`).
+- P3-4: "al empezar (anexo 3.1), **tras la génesis**, tras cada borrador y al cerrar" (`:4073`). En los anexos el hash `ef12fd09615f` aparece al empezar (3.1), al cerrar (3.12) y tras el borrador (3.14). No encontré una guarda de `~/.sui` justo tras la génesis ni "tras cada borrador" en los anexos. Hay `smoke_guard` en cada paso (puertos, PID), pero no mide `~/.sui`. Por S-7 el resultado es el mismo (idéntico al empezar y al cerrar), pero la frase afirma más de lo que se ve.
+- Primer intento de la bolsa A: una salida intermedia reportó `{"bolsaA":{"transacciones":20…}}` (cuenta fantasma por el fallo de `lib.sh`); está superada y declarada (`:4078`).
+- El listado de `Pending` del primer intento quedó cortado por un `| head` (10 de 19) (P3-11); pero el anexo 3.13 lista los 19 duelos con su digest.
+- `sourceCommit`: la nota "no es `null`" es correcta (el handoff se equivocó al heredar de la 146).
+
+### F.2 Anexos y §8 filas 12 a 26
+
+Las filas 12 a 25 tienen respaldo real en los anexos 3.1 a 3.12 (v1 y partidas viejas, variante B, reglas del nodo, SEG-5, M-9, clique, cierre). La fila 26 (`sui start` con 144, V-7 final) queda en TASK-4 por diseño y el DEV lo declara. Control cruzado por tipo (fila 18, H-7): comparó 5 tipos (`createOpen`, `createInvite`, `cancel`, `acceptAcceptorWins`, `updateFeeRate`) con su par de la fixture del juego viejo; `acceptCreatorWins` e `acceptInvite` de `game-tx` no tienen contraparte vieja ("sin transacciones nuevas"). Está dentro del alcance del handoff.
+
+### F.3 Decisión (b): 143 contra 144 del `sui start`
+
+- Hechos: el handoff (`:180`, `:210`, `:288`, `:304`, `:351`, `:396`), `agents.md:232` y `STATUS` H14 dicen 144; G-1 de esta misma tarea dio 144. En G-2, el anexo 3.12 muestra "Terminated" y "exited with code 143", con `kill -0` fallando, el 19000 libre, el 9000 ajeno igual (`diff` vacío) y 0 procesos `sui`.
+- Mi lectura: 143 = 128 + 15 (SIGTERM) es el código canónico; el 144 no es una constante de la CLI sino lo que el arnés informó en las medidas previas. No puedo explicar la diferencia sin correr nada (y no lo hago). Lo que importa para C-14, y se cumplió, es: cierre por PID, `kill -0` falla, puerto libre, ningún proceso.
+- **Recomendación: aceptar el 143** y que el texto pase a "143 o 144 (cierre por SIGTERM; lo que vale es `kill -0` falla, 19000 libre, 9000 igual, sin procesos)", **sin** atribuirlo como un cambio de comportamiento de la CLI 1.86.1. Los lugares son `agents.md:232`, `STATUS.md` H14 (fila 171), C-14 y la fila 26 del §8: la decisión de cambiarlos es del orquestador en la TASK-4. (P3-12, 🔵.)
+
+### F.4 Decisión (c): cómo se contaron las bolsas
+
+**Aceptar.** Bolsa A = 4 transacciones contando D_ACC1 (2 y 2, ≥ 2 y ≥ 2, dentro del tope 20); bolsa B = 16 partidas (mínimo 10, tope 20), todas con la forma `[SplitCoins, accept]`, la misma moneda por rol y presupuesto explícito (neto − 1 y neto). El fallo de `lib.sh` no cambia lo que se midió, por las razones de (C). El hecho de que los 19 `create` se hicieran antes y se reutilizaran es una desviación de proceso bien declarada.
+
+### F.5 Otras decisiones del DEV
+
+(a) tomar nota de M-9 (sin commit): de acuerdo, por (D). (d) guardar esta parte con los anexos 3.1 a 3.13 y autorizar la TASK-4: de acuerdo una vez aplicados los cambios de abajo; el anexo 3.14 ya estaba en el tramo. (e) la lista de borrados es del orquestador y está bien delimitada (`:4120-4122`).
+
+---
+
+## Hallazgos con su plantilla
+
+### P3-1 🟡 MINOR — frase contradictoria sobre el rebate de 987 901
+- **Dónde:** `documents/REPORTES_MULTIGAME_147.md:4020`. La versión correcta está en `:3929`.
+- **Qué:** dice que el rebate de 987 901 "es el de un `create` de moneda tocada por primera vez". Es lo contrario: la primera vez no hay rebate (GO1 = 0, GO2 = 987 901).
+- **Por qué importa:** una lectura literal sugiere que la primera vez trae 987 901. La conclusión (cómputo y almacenamiento iguales, rebate informativo) no cambia.
+- **Propuesta:** en la nota del orquestador, un renglón de corrección: "`:4020` debe leerse: el rebate de 987 901 es el de una moneda ya tocada; en la primera vez no hay (GO1 = 0, GO2 = 987 901)".
+
+### P3-2 🟡 MINOR — cita de `contracts/README.md` equivocada
+- **Dónde:** `documents/REPORTES_MULTIGAME_147.md:4094`; el texto está en `contracts/README.md:989-993` (regla 2, clique caliente), y `contracts/README.md:866-867` es la tabla de códigos de `EWrongVersion`.
+- **Propuesta:** corregir en la nota del orquestador a `:989-993`. El fondo de la afirmación del DEV es correcto.
+
+### P3-3 🟡 MINOR — el anexo 3.12 conserva un glob con estructura de rutas del arnés
+- **Dónde:** `documents/REPORTES_MULTIGAME_147.md:5684` (también en el tramo de la parte 3 y en el crudo equivalente): una línea `$ bash -c … grep -o 'Terminated\|exited with code …'` con un glob que contiene la estructura de directorios del arnés, el prefijo del ID de sesión del DEV y el ID de la tarea en segundo plano.
+- **Qué:** no es una dirección de cuenta, ni un usuario, ni un login, ni una clave; por eso el §R-6 de la parte 3 no lo marca (sus patrones buscan `/home/`, `claude-[0-9]+`, `-home-`, y este glob no los contiene). Es información de infraestructura del entorno de ejecución en un archivo versionado.
+- **Propuesta:** sustituir esa cadena en la copia versionada por un marcador (por ejemplo `<ruta de la salida de la tarea en segundo plano>`) y declararlo en la nota del orquestador, igual que `mkannex.sh` ya sustituye rutas. Es lo único que pido tocar dentro de un anexo.
+
+### P3-4 🟡 MINOR — guarda de `~/.sui` "tras la génesis y tras cada borrador" sin sustento
+- **Dónde:** `documents/REPORTES_MULTIGAME_147.md:4073`.
+- **Qué:** los anexos muestran el hash al empezar (3.1), al cerrar (3.12) y tras el borrador (3.14).
+- **Propuesta:** ajustar la frase a lo que se ve ("al empezar, al cerrar y tras el borrador"), o pegar la salida de la guarda de la génesis si existe en un crudo.
+
+### P3-5 🟡 MINOR — el DEV leyó su propia transcripción anterior, sin declararlo
+- **Dónde:** transcripción, TASK-3, llamadas Bash 330, 331 y 332.
+- **Qué:** `grep -o` sobre la transcripción de la sesión previa para recuperar los comandos de génesis y de `exec … start` de G-1 y el uso de `fullnode-rpc-port`. Salida a pantalla, no anexada. No rompe C-13 ni M-10 ni C-14, pero es una fuente de información no prevista por el handoff y una lectura sobre un archivo que contiene direcciones y rutas reales.
+- **Propuesta:** declararlo en la nota del orquestador y, para el próximo handoff, pedir que los comandos de génesis y de arranque queden en un script del scratchpad (`g1-147/` ya tenía `genesis.log`).
+
+### P3-6 🟡 MINOR — C-2 y 1.0 sin `git fetch origin && git diff origin/master...HEAD --stat`
+- **Dónde:** anexo 3.1, primera línea: trae `rev-parse`, `log --oneline -5`, `branch --show-current`, `status -sb`, `git diff --stat 61a5225 ebeefc1` y `status --porcelain --untracked-files=all`, pero no `git fetch origin` ni el `diff origin/master...HEAD --stat` que piden C-2 (`HANDOFF_MULTIGAME_147.md:168`) y 1.0 (`:186`).
+- **Por qué importa:** no cambia ningún resultado de la TASK-3, pero C-2 se citó como cumplido.
+- **Propuesta:** declararlo en la nota; TASK-4 sí debe correr el `fetch` antes de la compuerta (4.9).
+
+### P3-7 🔵 SUGERENCIA — falta el texto de los PTB en los anexos
+- **Dónde:** anexos 3.3, 3.4, 3.11; el texto está solo en `steps-3.3.sh`, `steps-3.3b.sh`, `steps-3.4b.sh`, `steps-3b4.sh` y `lib.sh` del scratchpad.
+- **Propuesta:** en TASK-4 pegar (con roles) la línea de cada PTB (atacante, control, AT-1..3, CT-1, `cfacc`) en un anexo breve; son comandos sin direcciones reales una vez sustituidas.
+
+### P3-8 🔵 SUGERENCIA — `abortCode` no se compara como valor
+- **Dónde:** anexo 3.8 (`m9.jq`). Los números van dentro de los textos de error, que sí se comparan, y de los 63 hojas numéricas que revisé yo, todas iguales. Sin acción obligatoria; si se reusa `m9.jq` en otra re-medición, añadir la comparación explícita.
+
+### P3-9 🔵 SUGERENCIA — dos normalizaciones distintas
+- **Dónde:** el DEV da 437/1254 (`m9.jq`); la nota del orquestador (`:3920`) da 437/1235/1209 con otra normalización. No se contradicen. **Propuesta:** decir en TASK-4 cuál es la canónica o citar ambas con su definición.
+
+### P3-10 🔵 SUGERENCIA — la apuesta leída de `duel-clock` no se pega
+- **Dónde:** anexo 3.10 (`jq .objects.resolved.json.bet`). La apuesta de 10 000 000 se ve en los eventos. Sin acción.
+
+### P3-11 🔵 SUGERENCIA — listado de `Pending` cortado por `| head`
+- **Dónde:** anexo 3.7/3.13 (primer intento de la bolsa A). El anexo 3.13 lista los 19 por digest. Sin acción.
+
+### P3-12 🔵 SUGERENCIA — texto del código de salida de `sui start`
+- Ver F.3. Cambiar el texto a "143 o 144" en `agents.md:232`, `STATUS.md` H14, C-14 y la fila 26 si el orquestador lo decide. El próximo handoff debe pedir "salida por señal (143 o 144)".
+
+### P3-13 🔵 SUGERENCIA — las fixtures `duel-*` quedan con etiqueta 1.86.0 / PV 146
+- Por M-9 (3b-min) las tres fixtures del grupo D **no** se recapturan; su `_meta.suiCliVersion` seguirá en 1.86.0. Decirlo en la nota de TASK-4 y en `contracts/README.md` (donde dice "Medida con la PV 146") para que nadie lo lea como un olvido.
+
+---
+
+## Mensaje de commit propuesto
+
+Solo si el orquestador aplica los cambios P3-1 a P3-6 en `documents/REPORTES_MULTIGAME_147.md` (nota del orquestador de la parte 3 y la sustitución del glob del anexo 3.12). El reporte del DEV no se reescribe. Sin palabras de cierre de issues.
+
+```
+docs: corregir la nota de la parte 3 de REPORTES_MULTIGAME_147 (rebate de primera vez, cita del README, guarda de ~/.sui) y sustituir una ruta del arnés en el anexo 3.12
+
+- nota del orquestador: el rebate de 987 901 es el de una moneda ya tocada (en la primera vez no hay); la cita del clique es contracts/README.md:989-993;
+  la guarda de ~/.sui se mostró al empezar, al cerrar y tras el borrador
+- declarar que el DEV leyó su transcripción anterior y que la salida de partida no corrió git fetch ni el diff contra origin/master
+- anexo 3.12: sustituir el glob de la ruta del arnés por un marcador
+- sin cambios de contratos, fixtures, scripts ni tests (issue 73, TASK-3)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+---
+
+## Lo que no verifiqué o dejé fuera de alcance
+
+- Evidencia de las partes 1 y 2 para M-9 (ii) (bytecode idéntico en 1.2b, 309 tests): no re-verificada.
+- S-11 y S-14: no son de esta parte.
+- No recalculé los conteos de grep del §R-6 del DEV (33 y 25 valores distintos, 13 anexos); mis conteos propios dan 14 anexos con 0 y 0 y 25 valores `0x` + 64 hex distintos en el tramo, que son consistentes.
+- No corrí nada contra el nodo: la verificación de G-2 es de los crudos y anexos, no de re-ejecución.
+- Los textos de `agents.md:316`, `contracts/README.md:866-867` y `ESTANDARES.md:32` los leí hasta donde hizo falta para P3-2; la edición de TASK-4 (4.2) no la revisé.
+
+## Controles de esta revisión (conteos, sin direcciones)
+
+- Direcciones en el tramo de la parte 3: conjunto de 20 = 0; conjunto de 5 = 0.
+- Direcciones en cada uno de los 14 anexos: 0 y 0.
+- Control con dientes (crudos): conjunto de 5 = 1 de 52 archivos.
+- Anexos regenerados desde crudos y comparados: 14 de 14 idénticos.
+- Anexos del reporte contra los archivos `anexo-147-3.*.txt`: idénticos (1 640 líneas).
+- Archivos del repo modificados por mí: 0. Procesos que lancé: 0.
