@@ -3622,3 +3622,286 @@ $ bash -c cd <scratchpad> && for f in anexo-147-2.*.txt; do /usr/bin/grep -cFf d
 0
 28
 exit=0
+
+
+---
+
+## Parte 2 — notas del orquestador tras la revisión del MID
+
+El MID revisó la parte 2 (texto completo más abajo, "Parte 2 — revisión del MID"): **PASA CON CAMBIOS** (0 🔴, 1 🟠, 6 🟡, 5 🔵). Ningún hallazgo toca las cifras, las cinco fixtures ni los literales de los tests. El orquestador **no edita el texto del DEV**: lo que sigue lo completa **aquí** (evidencia que faltaba, formato, aclaraciones). Lo hace sin volver a correr nada ni recapturar archivos.
+
+**F-1 🟠 — texto de los errores de 2.5b, del reintento y de 2.8b (que estaba solo en la narrativa).** Copiado de las salidas que dejó el DEV en `<SMOKE_DIR>` (`probe-a.out`, `probe-b.out`, `retry.out`) y, para el primer intento del PTB de 2.8b (cuya salida no se guardó en un archivo del DEV: el redirect `2>` era a `merge2.dry.err`, que quedó vacío), del resultado del comando en la transcripción del DEV. Las líneas con las cuentas no existen en estas salidas: control `grep -cFf` con el conjunto de 5 y el de 15 sobre cada una = 0 (el conteo, no el conjunto). Los IDs que aparecen son de paquetes u objetos moneda de la génesis desechable.
+
+Sonda 2.5b (a), `--gas-budget 1060000000` (`probe-a.out`, 8 líneas; sin digest):
+
+```
+[Note]: Dependency sources are no longer verified automatically during publication and upgrade. You can pass the `--verify-deps` option if you would like to verify them as part of publication or upgrade.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+Gas selection failed
+
+Caused by:
+    code: 'Client specified an invalid argument', message: "Error checking transaction input objects: Gas budget: 1060000000 is lower than min: 1061000000"
+```
+
+Sonda 2.5b (b), `--gas-budget 1100000000` (`probe-b.out`, 5 líneas):
+
+```
+[Note]: Dependency sources are no longer verified automatically during publication and upgrade. You can pass the `--verify-deps` option if you would like to verify them as part of publication or upgrade.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+Error executing transaction 'AK9fHbGELBfimXcfAfoe9trEhE8oJZesxhV8eXmiqj6N': InsufficientGas
+```
+
+Reintento de 2.8 con el pubfile ya usado (`retry.out`, 5 líneas):
+
+```
+[Note]: Dependency sources are no longer verified automatically during publication and upgrade. You can pass the `--verify-deps` option if you would like to verify them as part of publication or upgrade.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+Error executing transaction '5mUmAzLut4zxvRibWGAVUGT4qzPuz3oeGSiSRFDA6yNw': PackageUpgradeError { upgrade_error: PackageIDDoesNotMatch { package_id: 0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c, ticket_id: 0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036 } } in command 1
+```
+
+Primer intento de 2.8b con `--gas-coin` sin `@` (error de análisis del PTB, sin transacción ni digest; el resultado del comando en la transcripción del DEV, con la ruta del archivo de salida sustituida):
+
+```
+Encountered error when parsing PTB:
+  × Error when processing PTB
+   ╭─[2:12]
+ 1 │ --merge-coins gas [@0x85fdd0d8d517a03a5bfaa215ebf03e8c4b3c7f252b6be6e94f1ad9117c33df4a]
+ 2 │ --gas-coin 0x71bb88e873f047a3c4cfa135e29e0cb35b4a03c0e7df1746fd70ebffc0cd3267
+   ·            ─────────────────────────────────┬────────────────────────────────
+   ·                                             ╰── Expected an address
+ 3 │ --dry-run 
+   ╰────
+  help: Addresses or object IDs require the character '@' in front
+
+Could not build PTB due to previous error
+```
+
+(Los dos IDs son monedas de gas de la cuenta `C` de la génesis desechable; son objetos, no cuentas.)
+
+**F-4 🟡 — tabla §8 de la TASK-2 (el DEV no la rellenó; la completa el orquestador a partir del cuerpo del reporte, ya contrastado por el MID).** Filas 1 y 2 están en la parte 1. Las filas 12 a 26 son de la TASK-3 y siguen sin medir.
+
+| # | Génesis | Resultado | Evidencia (en el cuerpo de la parte 2) |
+|---|---|---|---|
+| 3 | G-1 | **PASA** | guardas en verde; PV **147** por gRPC al abrir (checkpoint 201) y antes de cerrar (checkpoint 3934); 9000 ajeno intacto, 19000 del dueño del PID |
+| 4 | G-1 | **PASA** (S-4 no se levanta) | 2.2: la sonda del cliente 1.83.0 contra el nodo 1.86.1 anda (exit 0); la primera pasada dio `exit=3` por un `jq` mal escrito del propio DEV, declarada y repetida |
+| 5 | G-1 | **PASA** | v1 publicado; digest `D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14`; cómputo 1 041 000 000, storage 46 246 000, `B_pub` 1 088 246 000: **igual que la PV 146** |
+| 6 | G-1 | **PASA** | `Gas estimado: 1146667363 MIST`: `E` **igual** |
+| 7 | G-1 | **PASA** (S-5 no se levanta) | (a) rechazada antes de ejecutar, mínimo 1 061 000 000, sin digest, saldo igual; (b) `InsufficientGas`, digest `AK9fHbGE…`, cobro **1 061 000 262**; ninguna tuvo éxito |
+| 8 | G-1 | **PASA** | versión 2, mismo `UpgradeCap`, 24 `typeOrigins` (CLI = gRPC = json), `House` intacta, sin delta en el repo; `R` 1 145 679 462, `B` 1 147 667 363, `B − E` 1 000 000, `P` 1 060 000 000, `computationCost − (1 000 000 + P)` = 0 |
+| 9 | G-1 | **PASA** | `record --upgrade` reproduce la variante A (`cmp` idénticos, con `1.86.1-a303423c9359`); `check` = `2 despliegue(s) válidos y coherentes con Published.toml` |
+| 10 | G-1 | **PASA** | `PackageIDDoesNotMatch` en el comando 1, digest `5mUmAzLu…`, cobro 1 061 000 262; `merge-coin` 2 976 000 y PTB `--merge-coins gas` 1 988 000 (con `@` también en `--gas-coin`); formas de TASK-1a: iguales salvo las 2 rutas de largo de arreglo (no S-8b, igual que en 146) |
+| 10b | G-1 | **PASA** (S-14 no se levanta) | upgrade desde el saldo de dirección: éxito, v3, `gasData.payment` = `[]`, `E` = `E_ctl`, `R` = `R`(2.6) − 99, baja del saldo = `R`; medido con `test-upgrade` (ver F-10) |
+| 11 | G-1 | **PASA** | `node --test scripts/*.test.mjs`: **173/173** y `check`: `1 despliegue(s) válidos…` (los dos corridos también por el orquestador); `npm test -w app`: 0 fallos (corrida del DEV, anexo 2.11; el orquestador no la repitió) |
+
+**F-7 🟡 — "28 de 28" / "29 de 29".** La cuenta del texto del DEV (28 anexos antes de armar el 2.11 y 29 en la verificación final) es correcta; lo pegado en el anexo corresponde a la primera. El orquestador y el MID corrieron el control sobre los **29** anexos `anexo-147-2.*.txt` y los **28** `raw-147-2*.txt`: **0 aciertos** con el conjunto de 15 en todos (conteos; el conjunto no se imprime).
+
+**Resto de hallazgos (sin cambio en este reporte; quedan como instrucciones para 4.1 (c), 4.4 y el próximo handoff).**
+
+- **F-2** (4.1 (c)): al reescribir `contracts/README.md:1500` decir "**medido con 1 100 000 000**" para el tramo del presupuesto bajo y "**rechazado por el CLI antes de firmar**" para 1 060 000 000; no extender el cobro de 1 061 000 262 a todo el tramo entre el mínimo y el neto, y no escribir "al neto o más: éxito" como una medición del tramo (se infiere del éxito a `B` > `R`).
+- **F-3**: la observación del DEV sobre las 5 monedas está mal enmarcada: solo la 1.83.0 mostró selección de varias monedas, y tras ese publish `ADMIN` ya tenía una sola, así que 2.5b, 2.6 y el reintento usan una por fuerza. **La selección de varias monedas de la 1.86.1 no está medida y no se escribe en `contracts/README.md` como comportamiento de la 1.86.1** (relevante para M-13 y el consejo de `merge-coin`).
+- **F-5**: queda escrito aquí (y en 146) que las **2 rutas `effects.created.*.owner` por el largo del arreglo no son S-8b**; el próximo handoff lo debe escribir en S-8b/2.8.
+- **F-6**: S-4 distingue "falla del cliente" de "falla del propio comando": en el próximo handoff separarlos. En este reporte, la decisión del DEV (error propio, repetido sin el error) se acepta.
+- **F-8 y F-9**: guardas de arranque y `kill` sin anexo; dos anexos (`anexo-147-2.9-c7`, `anexo-147-2.9-tabla`) editados a mano por el DEV (marcadores de ruta y un comentario): quedan **declarados** aquí; no cambian ningún dato.
+- **F-10** (4.1 (c)): decir "**medido con `test-upgrade` en la localnet; la forma de la salida de `sui client upgrade` pagada desde el saldo de dirección en testnet no está medida**". El upgrade con monedas (2.6) sí se corrió de punta a punta por `publish.mjs upgrade`.
+- **F-11**: donde el DEV dice "Contra lo que esperaba el MAYOR" (2.5b) léase "**Comparado con** lo que esperaba el MAYOR": la predicción se cumplió.
+- **F-12 y F-13**: (a) el storage 2 622 000 de la transacción fallida no se compara con el del upgrade exitoso (otro tipo de transacción); (b) el comentario `deployment.test.mjs:1` dice "CLI 1.86.0" y se deja (handoff §2); (c) las versiones de objeto de las fixtures (+1) y el checkpoint (661 → 1326) difieren de `HEAD` por el orden obligatorio de 2.5b (la transacción fallida corre antes del upgrade real); sin efecto en los tests.
+
+---
+
+## Parte 2 — revisión del MID (transcrita sin editar)
+
+## Revisión TASK-2 (HANDOFF_MULTIGAME_147, ensayo G-1 sobre la PV 147, parte 2 del reporte del DEV): PASA CON CAMBIOS
+
+Veredicto: **PASA CON CAMBIOS**. Sin 🔴 BLOCKER. Un 🟠 MAJOR (evidencia de la medición 2.5b y de dos mensajes de error que está solo en la narrativa, no pegada en un anexo), seis 🟡 y varias 🔵. Ninguno toca las cifras, las fixtures ni los literales de los tests: esos están bien. Los cambios que pido son de redacción y evidencia del reporte (los hace el orquestador; el DEV no tiene que volver a correr nada y no hay que re-capturar ningún archivo).
+
+Alcance revisado:
+
+- Árbol: `<repo>` (worktree de #73), rama `feature/issue-73-multigame`, HEAD `4f5fc41` (= `61a5225` + el commit de docs de la parte 2), 7 archivos modificados sin commitear.
+- Reporte: `documents/REPORTES_MULTIGAME_147.md` líneas 1994 (nota del orquestador) a 3624 (final). El reporte del DEV empieza en la 2014; los anexos, en la 2262.
+- Contraste: `HANDOFF_MULTIGAME_147.md` (§0, M-1…M-13, Q-1…Q-10, §1, §2, §3, §4, TASK-2, §8, §9), `REPORTES_MULTIGAME_146.md` líneas 100-150, `git diff` de los 7 archivos, salidas crudas del scratchpad y la transcripción del DEV (solo lectura con `jq`, nada copiado a archivos versionados).
+
+Nota de seguridad sobre MI propio trabajo: una de mis salidas de herramienta (un `grep -n '"owner"'` sobre `localnet-upgrade-duel-coinflip.json`) mostró una línea con la dirección de la cuenta de la génesis desechable de G-1 que ya está en la fixture de HEAD. No la repito ni la escribí en ningún archivo.
+
+---
+
+### (A) STOPs S-1…S-14 y pasos 2.1-2.10
+
+**Ningún STOP debió levantarse y no se levantó.** Lo comprobé uno por uno.
+
+| STOP | Condición | Qué muestra la evidencia | Veredicto |
+|---|---|---|---|
+| S-1 | PV de la localnet distinta de 147 | PV medida por gRPC dos veces: al abrir (checkpoint 201) y antes de cerrar (checkpoint 3934); la segunda sonda corrió justo antes del `kill` (órdenes 92 y 93 de la transcripción). Reporte 2020 y 2100. | No dispara |
+| S-4 | el cliente 1.83.0 no anda contra el nodo 1.86.1 | La sonda 2.2 dio `exit=3` y un core dump: fue un error del propio DEV (un `jq` mal escrito más `Broken pipe`), repetido sin ese error y con `exit=0`. Está declarado (reporte 2100 y Desviaciones, 2204). La publicación v1 con la 1.83.0 salió bien. El texto del handoff dice "un fallo, cualquiera"; leer ese `exit=3` como fallo propio y no del cliente es razonable, y quedó a la vista. | No dispara; ver F-6 |
+| S-5 | una sonda de presupuesto bajo tiene éxito, o el estado queda alterado | Ninguna sonda tuvo éxito: (a) rechazada antes de firmar, (b) `InsufficientGas`, reintento `PackageIDDoesNotMatch`. Versión del paquete 2, `House` intacta, 24 `typeOrigins`, `check` = 2 despliegues; `cmp` de `Move.lock`, `Published.toml` y `testnet.json` sin diferencias. | No dispara |
+| S-7 / S-10 | `~/.sui` tocado, o el escritorio del owner afectado | `env.sh` aísla `SUI_CONFIG_DIR` y `HOME`; `smoke_guard` exige el entorno `localnet` con RPC exactamente `http://127.0.0.1:19000`; el cierre muestra `~/.sui` con una sola entrada, mismo mtime y mismo hash corto, el 9000 ajeno con las mismas dos líneas de escucha y ningún `sui` vivo (reporte 1999, 3555, 3571). | No dispara |
+| S-8 / S-8b | cambio de forma del `--json` que obligue a editar scripts, o de claves | Solo difieren las 2 rutas `effects.created.*.owner` de `localnet-upgrade-dry-run.json` y `localnet-upgrade.json` (el largo del arreglo pasa de 2 a 1). Es la misma excepción que 146 ya declaró. Ver F-5. | No dispara (nota del orquestador, punto (b)) |
+| S-9 | un literal de test que no sea un literal | `git diff -U0` de los dos tests, línea por línea: solo literales y un comentario (`deployment.test.mjs:356`, "CLI 1.86.1"); en `publish.test.mjs:1564` cambia el primer argumento de un `.replace`. Ningún matcher, aserción ni fórmula. El cambio de `deployment.test.mjs:568` (publishTxDigest) no estaba en el mapa del handoff §2 ("no cambia") y el orquestador lo declaró como H-A en la parte 1 (omisión del handoff), re-declarado en la parte 2. | No dispara |
+| S-12 | rastro de fondos reales / testnet | Ningún comando de la transcripción toca testnet, faucet, `new-address` ni `regenesis`. El saldo de `ADMIN` es de una génesis desechable (150 000 000 000 000 000 MIST al arrancar). | No dispara |
+| S-14 | 2.8c: el upgrade pagado desde el saldo de dirección no cumple la regla (7) | Se cumple entera: ver (B). | No dispara |
+
+**Pasos 2.1 a 2.10: todos ejecutados, en el orden del handoff, sin omitir ni cambiar ninguno sin declararlo.**
+
+- 2.5b corrió antes de 2.6 (orden obligatorio); 2.8c corrió después de 2.8b y antes de 2.9.
+- Los pubfiles se armaron con `cp` más `Edit` solo de la línea `source` (como dice el reporte): cuatro `Pub.v1.*.toml` y `Pub.addr.toml`.
+- La fuente de 2.8c salió de una copia de `git archive HEAD contracts`, nunca del `contracts/` del repo.
+- `contracts/deployments/localnet.json` se movió en 2.7 al `<SMOKE_DIR>` (movimiento permitido) y no existe al entregar.
+- Sin archivos nuevos en el repo.
+
+Lo que el DEV declaró en "Desviaciones" (reporte 2204) coincide con lo que encontré en la transcripción. No encontré ninguna desviación no declarada. Los faltantes menores de captura (guardas de arranque, salida del `kill`) están declarados y no cambian ninguna conclusión; los anoto como F-8.
+
+---
+
+### (B) Cifras: coinciden con sus anexos (recalculadas a mano)
+
+Todas las cuentas dan exacto.
+
+| Cifra | Cuenta | Reporte | Anexo |
+|---|---|---|---|
+| `E` (dry run) | 1 061 000 000 + 87 301 200 − 1 633 837 | 1 146 667 363 | ok |
+| `R` (upgrade real 2.6) | 1 061 000 000 + 87 301 200 − 2 621 738 | 1 145 679 462 | ok |
+| `B` | `E` + 1 000 000 | 1 147 667 363 | ok |
+| `B − E` | 1 147 667 363 − 1 146 667 363 | 1 000 000 | ok |
+| `P` | 1 000 000 000 + 10 000 000 × (4 módulos + 2 dependencias) | 1 060 000 000 | ok |
+| `computationCost − (1 000 000 + P)` | 1 061 000 000 − 1 061 000 000 | 0 | ok |
+| Publicación (1.83.0) | cómputo 1 041 000 000, storage 46 246 000, rebate 0, presupuesto 1 088 246 000 | idéntico a PV 146 | ok |
+| Sonda 2.5b (b) | 1 061 000 000 + 2 622 000 − 2 621 738 = 1 061 000 262 = `P` + 1 000 000 + 262 | −1 061 000 262 en el saldo | ok |
+| Reintento | neto 1 061 000 262; presupuesto 1 062 988 163 = estimación 1 061 988 163 + 1 000 000 | idem | ok |
+| 2.8c | storage 86 313 200 (−988 000), rebate 1 633 837, `R` = 1 061 000 000 + 86 313 200 − 1 633 837 = 1 145 679 363 = `R`(2.6) − 99; caída del saldo 5 000 000 000 − 3 854 320 637 = 1 145 679 363 | idem | ok |
+| Cadena de saldos de `ADMIN` | 150e15 → −1 087 246 000 → −1 061 000 262 → −1 145 679 462 → −1 061 000 262 | los cuatro saldos del reporte | ok |
+| 2.8b | `merge-coin`: 1 000 000 + 1 976 000 = 2 976 000; PTB `--merge-coins gas`: 1 000 000 + 988 000 = 1 988 000; saldos 29 999 999 997 024 000 y 59 999 999 998 012 000 | idem | ok |
+| Q-5 (S1 y S2) | máx(`B`, `E`, `R`) = 1 147 667 363 × 1,2 = 1 377 200 835,6, redondeado a 1,40 SUI; S2 = 1,40 + 1,147667363 = 2,547… → 2,55 SUI | 1,40 / 2,55 | ok |
+
+La tabla "PV 146 → PV 147" coincide con `REPORTES_MULTIGAME_146.md:110-111` y con el handoff §1 (publicación, `E`, `R`, `B`, `B − E`, `P`, rebate, precio 1000). El `referenceGasPrice` 1000 y la época 1327 vienen de la parte 1.
+
+**Predicciones del handoff:**
+
+| Predicción | Resultado |
+|---|---|
+| 2.5b (a): rechazada, sin digest, mínimo 1 061 000 000, saldo idéntico | **Cumplida.** Texto real: `Gas selection failed … Error checking transaction input objects: Gas budget: 1060000000 is lower than min: 1061000000`, confirmado en `probe-a.out` del scratchpad. Saldo antes y después idéntico. |
+| 2.5b (b): enviada, `InsufficientGas`, se cobra el cargo y no el presupuesto entero | **Cumplida.** Digest `AK9fHbGE…`, cobra 1 061 000 262. La expectativa del MAYOR ("≈ 1 061 000 000 más el almacenamiento de los objetos mutados, y no 1 100 000 000") se cumple. |
+| 2.8c (7): `E` = `E_ctl`, `B` = `E` + 1 000 000, `computationCost` 1 061 000 000, `R` = `R`(2.6) − 99, caída del saldo = `R` | **Todas cumplidas** (1 146 667 363 y 1 147 667 363; `gasData.payment` = `[]`). |
+
+---
+
+### (C) Recaptura de fixtures y literales (Q-10, M-3, M-4′)
+
+**Coherencia entre las 5 fixtures y con el reporte: sí.**
+
+- Chain id corto `75c818c8` en `localnet-upgrade-base.deployment.json`, `localnet.upgraded.deployment.json` y `Published.upgrade-base.localnet.toml`.
+- v1 `0x1cd8e2d1…ea2c` (`originalPackageId`), v2 `0x8645f4a5…0036` (`packageId` del upgraded), `UpgradeCap` `0x4902b369…c054`.
+- `publishTxDigest` `D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14`; `publishTimestamp` 2026-12-28T21:48:33.902Z (= 1798494513902).
+- Digest del upgrade `3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E` (igual en `localnet-upgrade-duel-coinflip.json` `.digest` y en `localnet-object-package.json` `.prevTx`); `timestampMs` 1798494669229 (21:51:09Z).
+- `suiCliVersion` `1.86.1-a303423c9359` en el upgraded json (el base queda con la 1.83.0, como en HEAD); `frameworkRev` `2177079a…2ca34c`; `packageVersion` 2; `sourceCommit` fijo, sin cambios.
+- 24 `typeOrigins` (13 + 11, con 11 de `definingId` = el paquete nuevo), idénticos a la `type_origin_table` de `localnet-object-package.json` (24 entradas, `linkage` de 2, claves `id, linkage_table, type_origin_table, version`).
+- `localnet-upgrade-duel-coinflip.json`: éxito; gas 1 061 000 000 / 87 301 200 / 2 621 738 (`nonRefundable` 262); presupuesto 1 147 667 363; precio 1000; `objectChanges` = [mutated, mutated, published]; `UpgradeCap` mutado una sola vez.
+- `Published.upgrade-base.localnet.toml`: `toolchain-version = "1.83.0"` (es la v1 publicada con la 1.83.0) y `chain-id` `75c818c8`.
+- La forma del upgraded json es idéntica a la de HEAD (sin strings nuevos): solo cambiaron líneas de ID, digest, timestamp, chain id y `suiCliVersion`.
+
+**Los literales de los tests son exactamente los valores de las fixtures** (verificado con `jq` y `grep -cF`): en `deployment.test.mjs` original = 1, upgraded = 1, cap = 1, digest = 1, chain id = 3, versión = 1, timestamp = 1, `publishTxDigest` = 1; en `publish.test.mjs` original = 1, upgraded = 1, cap = 1, digest = 1, chain id = 2, versión = 6.
+
+**Búsqueda mecánica de valores viejos** (mi propia lista: IDs, digests, chain id, timestamps y `1.86.0-dea419e6261a` / `dea419e6261a` de las fixtures de HEAD, más los prefijos de 6 caracteres; 22 patrones; `git grep -nI -F -f`, excluyendo `documents/`): los únicos restos están donde el mapa de §2 los permite.
+
+- Seis `contracts/fixtures/*.localnet.json` con `suiCliVersion` `1.86.0-dea419e6261a`: las de TASK-3 (`duel-clock`, `duel-reads`, `duel-tx`) y las marcadas N en el mapa (`game-reads`, `game-tx`, `house-admin`).
+- `deployment.test.mjs:43`, `publish.test.mjs:69` y `contracts/scripts/fixtures/localnet.deployment.json:14` (TASK-1a, G-2/TASK-3).
+- Restos de `1.86.0` y `1.84.0` en los tests (`deployment.test.mjs:1` comentario, `:257`, `:750`; `publish.test.mjs:1090`, `:1786`): son toolchains de `Published.toml` falsos y no están forzados; el handoff los deja. Ver F-12.
+
+En `documents/` los valores viejos aparecen en `STATUS.md`, `SMOKE_MULTIGAME.md` y `COMPUERTA_PREUPGRADE_MULTIGAME.md`: son registros históricos de la corrida con la 1.86.0 y no son material de esta TASK (la TASK-4 actualiza `STATUS.md`).
+
+**Matchers/aserciones/fórmulas:** no cambió ninguno (ver S-9 arriba). En el diff los únicos 64-hex añadidos son 7: paquete v1, v2, `UpgradeCap`, `House`, `HouseCap`, el `objectId` de la moneda de gas de la transacción de upgrade (un objeto, no una cuenta) y una dirección de cuenta de la génesis desechable (solo dentro de `localnet-upgrade-duel-coinflip.json`, como en HEAD; no la imprimo).
+
+Diferencia con HEAD fuera de los IDs: las versiones de objeto suben en 1 (moneda de gas y `UpgradeCap`, de 2 a 3 y de 3 a 4) y el checkpoint pasa de 661 a 1326. Es consecuencia de que la transacción fallida de 2.5b (b) corre antes de 2.6, como manda el handoff. No afecta a ningún test.
+
+---
+
+### (D) Seguridad y reglas (C-3, C-6, C-7, C-13, C-14, M-10)
+
+**Control de direcciones, solo conteos (`grep -cFf` contra `direcciones-g1.txt`; nada impreso):**
+
+| Conjunto | Resultado |
+|---|---|
+| `direcciones-g1.txt` | 5 entradas; igual (con `cmp`) a `jq -r '.addresses[][1]'` de `g1-147/addresses.json` |
+| `direcciones-todas-147-2.txt` | 15 entradas |
+| `localnet-upgrade-duel-coinflip.json` | **10 líneas** con la dirección de `ADMIN` (6 `AddressOwner`, 1 `owner` de `gasData`, 3 `sender`), todas de la misma cuenta de la génesis desechable, como en HEAD |
+| Las otras 6 fixtures y los 2 tests | 0 |
+| `git diff` sin las fixtures | 0 |
+| `REPORTES_MULTIGAME_147.md` completo y el tramo de la parte 2 | 0 con ambos conjuntos |
+| Los 29 `anexo-147-2.*.txt` y los 28 `raw-147-2*.txt` | 0 |
+
+Los otros greps de §R-6 sobre la parte 2: `suiprivkey|mnemonic|seed phrase|/home/|/Users/|claude-[0-9]+|-home-` da 2 resultados, y los dos son la cita del propio patrón. Hexadecimales abreviados `xxxx…xxxx`: 0. Nombres de persona, usuario del sistema, login o ruta real: 0. Los 11 valores de 64 hex de la parte 2 que no están en el repo son: 5 IDs de objeto-moneda de la cuenta `C`, el paquete v3, el `houseId` y el `houseCapId` viejos (de las fixtures de HEAD) y 3 sha256 de scripts. Ninguno es una dirección de cuenta. Los nombres `battleship-upgrade-*` de directorios temporales son nombres de los propios scripts del proyecto.
+
+**Transcripción del DEV** (182 comandos Bash distintos; 119 de la parte 2):
+
+- Cero: `rm`, `rmdir`, `docker`, heredoc, `sed -i`, `node -e`, `python -c`, `pkill`, faucet, `new-address`, regenesis, `skip-verify`, escrituras de git (`add`, `commit`, `stash`, `checkout`, `reset`…). `suiup` aparece solo como cadena de ruta de binario al calcular hashes (parte 1).
+- Un solo `kill` por PID (el de `sui.pid`) más `kill -0`; un `echo $$ > sui.pid` (excepción permitida); un `tee house.v1.fields.json` (declarado); un `awk '{print length}'` sin redirección; un `printf "%s\n" "$ADMIN"` dentro de `<( )` para `cmp` (declarado); un `mv` de `contracts/deployments/localnet.json` (2.7); un `ln -s node_modules` (2.1); un solo `run_in_background` (el `sui start`).
+- La parte 2 no usa `curl`, `gh` ni `npm` salvo `npm test -w app`.
+- `env.sh` verifica el sha256 del binario dentro de `sui_ok` / `sui_v1_ok` en cada llamada; `suic` hace `printf 'n\n' |`; `smoke_guard` exige el entorno y el RPC.
+- Escrituras de archivos: `Edit` ×8 en `deployment.test.mjs` y ×5 en `publish.test.mjs`; los pubfiles solo con `Edit` de `source`; `Write` de `env.sh`, de `probe/{pv,origins,parse-upgrade}.mjs` y de los archivos del reporte. Dos anexos se editaron con `Edit` (marcadores de ruta, un comentario entre paréntesis en `anexo-147-2.9-c7` y un comentario de cabecera en `anexo-147-2.9-tabla`): es edición del propio DEV sobre sus anexos y no cambia ningún dato. Ver F-9.
+- Las lecturas con `cat` / `jq` de objetos y de la transacción están acotadas con filtros de campo; no encontré volcados sin filtro de nada que lleve cuentas.
+
+**Resultado de (D): sin hallazgos de seguridad.** C-3, C-6, C-7, C-13, C-14 y M-10 se cumplen.
+
+---
+
+### (E) Coherencia interna y redacción
+
+Lo que el MAYOR debería mirar con atención, de más a menos importante (detalle en la tabla de hallazgos):
+
+1. **README `contracts/README.md:1500`** ("se pierde el presupuesto entero", `:1501` "un upgrade enviado que falla paga igual el cargo entero (≈ 1,06 SUI)", y `:1512` "no medido en #73"). Lo medido corrige la frase de `:1500` solo en la zona del presupuesto bajo: con un presupuesto por debajo del neto pero por encima del mínimo se cobra 1 061 000 262 y no el presupuesto entero. El reporte lo dice bien en su texto (2115 y 2195, tramos (i) a (iii)) y deja la edición para 4.1 (c). Dos cuidados para esa edición (F-2): el tramo (ii) se midió en un solo punto (1 100 000 000), y la frase "al neto o más: éxito" no es una medida del tramo.
+2. **Pago de gas con 5 monedas en la publicación con la 1.83.0** (reporte 2031, observación 8): ver F-3. No debe llegar a `contracts/README.md` como comportamiento de la 1.86.1.
+3. **Forma de la salida del upgrade pagado desde el saldo de dirección** (reporte 2218 y 2155-2157): se midió `test-upgrade` con `gasData.payment` = `[]` y `effects.accumulatorEvents`; el parser de `parseUpgradeOutput` solo lee `digest`, `timestampMs`, `effects.status` y `objectChanges` (con un `published` y un `UpgradeCap` mutado), y las dos sondas confirman que lee bien esa salida. `publish.mjs upgrade` no se corrió de punta a punta con saldo de dirección y el script no pasa `--gas` ni `--gas-budget`; la receta de testnet usa `sui client upgrade` (no `test-upgrade`) y su forma de salida no se midió. El DEV y el orquestador ya lo dicen; lo dejo anotado como límite (F-10).
+
+---
+
+### Hallazgos
+
+| # | Regla | Archivo:Líneas | Problema | Corrección esperada |
+|---|---|---|---|---|
+| F-1 🟠 MAJOR | Evidencia en los anexos (§R, C-6) | `documents/REPORTES_MULTIGAME_147.md:2112-2113` (tabla de 2.5b), `:2115`, `:2031`; anexos 2.5b y 2.8b | El texto clave de la sonda 2.5b (a) (`Gas selection failed … Gas budget: 1060000000 is lower than min: 1061000000`, sin digest), el `InsufficientGas` de (b), el `PackageIDDoesNotMatch` del reintento y el `Expected an address … require the character '@'` del primer intento de PTB de 2.8b están solo en la narrativa. Los anexos muestran `wc -l` y saldos, no el texto. Yo los confirmé leyendo `g1-147/probe-a.out` (8 líneas), `probe-b.out` (5), `retry.out` (5) y `merge2.dry.err` (664 bytes) en el scratchpad, y coinciden con la narrativa; pero esa fuente no queda en el reporte versionado, y estas son las primeras mediciones de #73 que sostienen la edición de 4.1 (c). | El orquestador añade, como nota o dentro del anexo, las líneas de error de cada sonda (son texto sin cuentas; el `PackageIDDoesNotMatch` lleva dos IDs de objeto, que se pueden dejar) y las 4 líneas del `[Note]` / `INCLUDING DEPENDENCY` / `BUILDING` de la salida estándar de error. Sin re-correr nada. |
+| F-2 🟡 MINOR | Honestidad de la medición | `:2195` (tres tramos), `:2115` | El tramo (ii) ("entre el mínimo y el neto: `InsufficientGas`, cobra 1 061 000 262") se midió en **un** punto (1 100 000 000, 39 000 000 sobre el mínimo). Lo que pasa justo por encima del mínimo (presupuesto menor que cómputo + storage de los objetos mutados) no se midió. El tramo (iii) "al neto o más: éxito" se infiere del éxito a `B` > `R`. Además "rechazo al firmar" en (i) es un rechazo de la simulación del CLI ("Gas selection failed"): la transacción nunca llega a firmarse ni enviarse. | En 4.1 (c) escribir "medido con 1 100 000 000" y "rechazado por el CLI antes de firmar"; no extender el cobro de 1 061 000 262 a todo el tramo (ii). |
+| F-3 🟡 MINOR | Evidencia vs. conclusión | `:2031` (observación 8) | Se plantea como dato nuevo que "la publicación con la 1.83.0 usó 5 monedas y dejó una sola; el upgrade de 2.6, la sonda 2.5b … usaron una". Pero tras ese publish `ADMIN` ya tenía una sola moneda (la aritmética de saldos lo confirma), así que 2.5b (b), 2.6 y el reintento usan una moneda por fuerza, y `merge1`/`merge2` fijaron la moneda de gas a mano. No son observaciones independientes de la selección de monedas de la 1.86.1. El único dato sin explicar es por qué la 1.83.0 eligió 5 monedas. | Reformular: solo la 1.83.0 mostró selección de varias monedas; la selección de la 1.86.1 con varias monedas **no está medida**. No escribirlo en `contracts/README.md` (U2.5 / `:1512`) como comportamiento de la 1.86.1; es relevante para la precedencia de M-13 y para el consejo de `merge-coin`. |
+| F-4 🟡 MINOR | Formato de §8 / DoD (§9) | `:2262` y siguientes (smoke de TASK-2) | La tabla §8 de G-1 no está rellenada en la parte 2 (la parte 1 sí). Hay narrativa por paso, pero las filas 3-11 y 10b no tienen PASA / FALLA / NO MEDIDO y no se declaró en Desviaciones. Derivado de la narrativa, todas serían PASA (3 publicación, 4 dry run, 5 upgrade real, 5b sondas, 6 formas, 7 literales, 8 gates, 9 saldo, 10 limpieza, 10b 2.8c, 11 hallazgos); la redacción no es mía para definirla, solo señalo el hueco. | El orquestador completa la tabla (o declara que el veredicto por fila vive en el cuerpo) antes de pasar el reporte al MAYOR. |
+| F-5 🟡 MINOR | Handoff S-8b | `HANDOFF_MULTIGAME_147.md` §3 (S-8b) y 2.8 (2); `:2204`, `:2213`, nota del orquestador (b) en `:2004-2006` | Las 2 rutas `effects.created.*.owner` de `localnet-upgrade-dry-run.json` y `localnet-upgrade.json` (largo del arreglo 2 → 1) son, a la letra, una diferencia de conjunto de rutas. El DEV siguió el precedente de 146 y pidió confirmación; el orquestador la dio. La excepción es correcta pero sigue sin estar escrita en el handoff. | En el próximo handoff (o en el cierre de este) dejar escrito que esas 2 rutas por largo de arreglo no son S-8b. |
+| F-6 🟡 MINOR | Redacción de S-4 | `:2100`, `:2204` | La sonda 2.2 dio `exit=3` y un core dump y el DEV lo declaró como error propio (`jq` mal escrito más `Broken pipe`), repetido luego con `exit=0`. El texto de S-4 dice "un fallo, cualquiera". El juicio es razonable y está a la vista, pero el DEV decidió solo sin consultar. | Sin cambios en este reporte. Para el handoff siguiente: separar "falla del cliente" de "falla del propio comando" en S-4. |
+| F-7 🟡 MINOR | Coherencia numérica | `:2236` | El texto dice "cada uno de los anexos `anexo-147-2.*` = 0 (28 de 28 en … 29 de 29 en la verificación final de abajo)" pero la salida pegada de la verificación final muestra "28 de 28". Yo corrí el control sobre los 29 anexos y da 0 en los 29, así que el dato es correcto; falla la cuenta pegada o el texto. | Alinear el texto con la salida pegada (o re-pegar la verificación con 29 de 29). |
+| F-8 🟡 MINOR | C-2 / C-13 (captura) | `:2204` (Desviaciones 1-2), `:3555`, `:3571` | Las guardas de arranque (`git status -sb`, `fetch`, `~/.sui`, Node) y la salida del `kill` / código 144 no están en ningún anexo; están declaradas, y los anexos 2.0 y 2.10 repiten lo repetible. Verifiqué el segundo `PV` (checkpoint 3934) justo antes del `kill` (órdenes 92 y 93). | Sin acción. Anotado. |
+| F-9 🔵 SUGERENCIA | Trazabilidad de anexos | `anexo-147-2.9-c7`, `anexo-147-2.9-tabla` | El DEV editó dos anexos después de generarlos (marcadores de ruta, un comentario entre paréntesis en `…-c7`, un comentario de cabecera en `…-tabla`). No cambian datos, pero un anexo debería ser salida cruda. | Marcar esas dos ediciones en Desviaciones o mover los comentarios al cuerpo del reporte. |
+| F-10 🔵 SUGERENCIA | Alcance de 2.8c | `:2155-2157`, `:2218` | 2.8c midió `test-upgrade`, no `upgrade`; `publish.mjs upgrade` no se corrió con saldo de dirección; `parseUpgradeOutput` solo se probó con la sonda. El orquestador lo aceptó. | Que 4.1 (c) diga "medido con `test-upgrade` en localnet; la forma de `sui client upgrade` en testnet no está medida". |
+| F-11 🔵 SUGERENCIA | Redacción | `:2115` | "Contra lo que esperaba el MAYOR" suena a que la predicción falló, pero se cumplió. | "Comparado con lo que esperaba el MAYOR". |
+| F-12 🔵 SUGERENCIA | Redacción / resto | `:2018`; `deployment.test.mjs:1` | (a) "Las únicas cifras de storage distintas de esas son las del upgrade pagado desde el saldo de dirección" no menciona el storage 2 622 000 de la transacción fallida (es otro tipo de transacción, no se comparaba). (b) El comentario de `deployment.test.mjs:1` sigue diciendo "CLI 1.86.0" mientras las fixtures de upgrade son de la 1.86.1; el handoff lo deja así. (c) `localnet-type-origins-upgraded.json` es un objeto (`jq length` da error) y se marcó N como en 146. | (a) agregar una frase; (b) y (c) para la TASK-3/TASK-4 si el orquestador quiere uniformar. |
+| F-13 🔵 SUGERENCIA | Fixtures | Las 5 fixtures | Las versiones de objeto (+1) y el checkpoint (661 → 1326) difieren de HEAD por el orden obligatorio de 2.5b. Sin efecto en tests. | Una línea en el reporte para quien compare con 146. |
+
+---
+
+### Siguiente paso
+
+1. El orquestador atiende F-1, F-4 y F-7 (son de evidencia / formato del reporte) y, si quiere, F-2, F-3, F-9 a F-12 como notas para 4.1 (c) y la TASK-4. Nada de esto vuelve a tocar las 5 fixtures ni los literales: el commit 1 (los 7 archivos de TASK-2) puede hacerse con el árbol tal cual está.
+2. Hacer el commit 1 y seguir con la TASK-3 (G-2, fixtures `duel-clock` / `duel-reads` / `duel-tx` y `localnet.deployment.json`). Revisar antes del commit que el mensaje no lleve palabras de cierre más número (`Closes`, `Fixes`, `Resolves` seguidos de #N); usar `Refs #73`.
+3. La parte 3 debe seguir con el mismo control de direcciones por conteo y no pegar nunca el conjunto.
+
+### Mensaje de commit propuesto
+
+```
+contracts: recapture the G-1 upgrade fixtures and test literals on PV 147 (#73)
+
+Re-measure G-1 on an isolated localnet at protocol version 147: v1 published
+with the 1.83.0 client, upgrade with the 1.86.1 CLI. Recapture the five
+group-R fixtures and update only the matching literals in
+deployment.test.mjs and publish.test.mjs (ids, digests, chain id, timestamps,
+CLI version); no matcher, assertion or formula changes.
+
+Refs #73
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+### Snippet para STATUS.md
+
+| Fila | Contenido |
+|---|---|
+| Re-medición de #73, G-1 @ `feature/issue-73-multigame`, 2026-12-28 | localnet aislada (19000), PV 147 medida por gRPC al abrir y al cerrar; v1 con `1.83.0-16d2dc1e05ed`, upgrade con `1.86.1-a303423c9359`; costos idénticos a la PV 146 (publicar 1 088 246 000; upgrade `E` 1 146 667 363, `R` 1 145 679 462, `B` 1 147 667 363); sondas 2.5b: 1 060 000 000 rechazada antes de ejecutar (mínimo 1 061 000 000, sin cobro), 1 100 000 000 enviada con `InsufficientGas` y cobra 1 061 000 262; upgrade pagado desde el saldo de dirección (`gasData.payment` vacío): éxito y `R` = `R`(2.6) − 99; fixtures del grupo R recapturadas; 173/173 tests de `scripts`, `check` = 1 despliegue; `npm test -w app` 97 archivos / 2138 tests. 🟢 |
