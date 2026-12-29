@@ -15,7 +15,7 @@ código discrepan, manda el código y se corrige la tabla en el mismo PR (`agent
 | `tests/duel_tests.move`, `tests/coinflip_tests.move` | Suites de `battleship::duel` y `battleship::coinflip` (`sui::test_scenario`) |
 | `scripts/publish.mjs` | Publicación con guardas, `record` y `check` de los despliegues (#7, ver "Despliegues") |
 | `scripts/deployment.mjs` | Formato de `deployments/<red>.json`: funciones puras que usan el script y la CI |
-| `scripts/*.test.mjs`, `scripts/fixtures/` | Tests (`node --test`) y salidas reales de la CLI 1.86.0 en una localnet desechable |
+| `scripts/*.test.mjs`, `scripts/fixtures/` | Tests (`node --test`) y salidas reales de la CLI 1.86.1 en una localnet desechable |
 | `deployments/<red>.json`, `Published.toml` | Datos de cada publicación (testnet desde #8) |
 | `fixtures/game-reads.localnet.json` | Lecturas gRPC reales de cada variante de `Game` y de sus eventos, capturadas en una localnet desechable con `app/scripts/capture-read-fixtures.mjs` (#10, ver "Lectura desde la app") |
 | `fixtures/game-tx.localnet.json` | Transacciones reales de crear, cancelar, rechazar (#11) y aceptar (#12): éxitos (con cada ganador y sobre una invitación), dos fallos `MoveAbort` ejecutados y 11 `SimulationError` de simulaciones sin firmar, y el objeto House, capturados en una localnet desechable con `app/scripts/capture-tx-fixtures.mjs` (ver "Lectura desde la app") |
@@ -596,11 +596,17 @@ y `publish.mjs upgrade` variante B: `contracts/deployments/localnet.json` con `u
 `localnet-guard.mjs` (código 2 ante una `--url` que no sea `http://127.0.0.1:<puerto>`, antes de cualquier pedido). Cada script es
 determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt`.
 
+Las tres se capturaron con la CLI `1.86.0` (PV 146) y **siguen así por diseño**: la re-medición de la PV 147 (`HANDOFF_MULTIGAME_147`,
+2026-12-28) capturó `duel-reads` y `duel-tx` dos veces en una génesis nueva de la `1.86.1` y las comparó con estas (mismas claves y
+formas, mismos largos de arreglo, mismo orden de eventos, mismo gas por tipo en las 12 transacciones ejecutadas y mismos textos de
+error tras normalizar los ID): sin diferencia sustantiva, así que no se recapturaron y su `_meta.suiCliVersion` conserva
+`1.86.0-dea419e6261a` (las cifras de gas de estas fixtures son "medidas con la PV 146"; `duel-clock` no se recapturó).
+
 | Script | Archivo | Qué es |
 |---|---|---|
 | `app/scripts/capture-duel-reads.mjs` | `fixtures/duel-reads.localnet.json` | Producción. Objetos y eventos de `Duel<Coinflip>` (filtros con el tag completo `DuelXxx<Coinflip>` y los IDs de definición de `typeOrigins`, nunca el prefijo), `typeOrigins` leída por gRPC (exigida igual a la del json que produjo la CLI) y dos páginas crudas de `ListEvents` (un literal y la unión del coinflip anterior y el nuevo en un solo pedido) |
 | `app/scripts/capture-duel-tx.mjs` | `fixtures/duel-tx.localnet.json` | Producción. Transacciones ejecutadas, 11 `SimulationError` (`duel`/0, 1, 2, 3, 4, 5, 6, 9, 10), la House **en la versión que dejó la última aceptación de producción** (lectura histórica: las comisiones que cobre el sandbox no la cambian) y las partidas anteriores tocadas después del upgrade (la primera desde el ID original, las otras desde el del upgrade; se verifica por los comandos) |
-| `app/scripts/capture-duel-clock.mjs` | `fixtures/duel-clock.localnet.json` | **Sandbox**, recapturada con la PV 146 / CLI 1.86.0 en #73 (TASK-3b): `_meta.sandbox = true` y `_meta.sandboxConstants` (`SANDBOX_CONTROL_8_ID`, `SANDBOX_CONTROL_8_TURN_MS`, `SANDBOX_CLAIM_GRACE_MS`). Descubre el juego por los eventos con el literal **prefijo** de `DuelCreated` |
+| `app/scripts/capture-duel-clock.mjs` | `fixtures/duel-clock.localnet.json` | **Sandbox**, recapturada con la PV 146 / CLI 1.86.0 en #73 (TASK-3b; no se recapturó con la PV 147; verificada la identidad de bytecode de los 4 módulos de producción con la 1.86.1 en #73): `_meta.sandbox = true` y `_meta.sandboxConstants` (`SANDBOX_CONTROL_8_ID`, `SANDBOX_CONTROL_8_TURN_MS`, `SANDBOX_CLAIM_GRACE_MS`). Descubre el juego por los eventos con el literal **prefijo** de `DuelCreated` |
 
 - **Roles** (los casos llevan el rol, nunca la dirección): `A` crea, `B` es el invitado y el que acepta, `C` es un tercero (los
   scripts lo toman como sender de un fallo ejecutado), `ADMIN` publicó y tiene la `HouseCap`; cuatro cuentas distintas de la
@@ -651,7 +657,8 @@ determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt
 
 El `testgame.move` **tal como compiló** con la CLI `1.86.0` en #73 (TASK-3b de `HANDOFF_MULTIGAME_146`; compiló como se propuso, sin
 ningún ajuste; avisos esperados: dos `WC09014`, por el `&mut TxContext` de `accept` y de `play`, y un `WC09011`, por el
-`CLAIM_GRACE_MS` que la copia de `duel.move` ya no usa) y el diff de las tres ediciones de la copia de `duel.move`. **Solo de ensayo:
+`CLAIM_GRACE_MS` que la copia de `duel.move` ya no usa; **compiló sin ajustes con la CLI `1.86.1` en #73 (147)**, con los mismos tres
+avisos) y el diff de las tres ediciones de la copia de `duel.move`. **Solo de ensayo:
 no entra a `contracts/sources/`; la regla de revisión de SEG-5 (`ESTANDARES.md:32`) prohíbe una `public fun` de un módulo de juego
 que devuelva `Collected`** (acá `collect_part` lo hace a propósito, para armar el clique del hot potato en un PTB). **Requiere la
 política 0 (`compatible`) del `UpgradeCap` de la génesis** (el upgrade del sandbox la verifica); con `additive` hace falta otra receta.
@@ -981,21 +988,24 @@ SEG-5 e INV-D1 dependen de **dos reglas del protocolo de Sui**; cada una lleva l
 
 1. **Tras el comando que usa `Random` solo se admiten `TransferObjects` y `MergeCoins`** (`PostRandomCommandRestrictions`): un PTB que
    intercala otro comando después de `accept` se **rechaza en la validación de entrada del nodo**, sin digest, sin gas y sin efectos.
-   Medida con la **PV 146 (CLI `1.86.0`) en #73** (re-medición del handoff `HANDOFF_MULTIGAME_146`, 2026-12-15): el PTB atacante
-   `[accept, house::fees_collected]` da `Commands following a command with Random can only be TransferObjects or MergeCoins`, en el dry
-   run y también enviado con presupuesto explícito (sin digest, saldo de la moneda de gas sin cambio); el control
-   `[SplitCoins, accept, TransferObjects]` se acepta.
+   Medida con la **PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; la medición anterior, con la
+   PV 146 y la CLI `1.86.0` el 2026-12-15, dio el mismo resultado): el PTB atacante `[SplitCoins, accept, house::fees_collected]` (el
+   `SplitCoins` arma la apuesta del `accept`) da `Client specified an invalid argument … Commands following a command with Random can
+   only be TransferObjects or MergeCoins`, en el dry run y también enviado con presupuesto explícito (sin digest, saldo de la moneda de
+   gas sin cambio); el control `[SplitCoins, accept, TransferObjects]` se acepta.
 2. **El "clique caliente" (H-14):** una `entry` privada no admite en un PTB un valor del clique de un `Collected`; esa transacción **se
-   secuencia como `FailedTransaction`**, con gas cobrado y sin efectos (no la descarta el nodo sin cobrar). Medida con la **PV 146
-   (CLI `1.86.0`) en #73**, con un sandbox `testgame` reconstruido en la TASK-3b, 3b.4 (fuente en "Sandbox de reloj: fuente de
-   referencia"): `[collect_part, <entry privada de duel sobre el mismo duelo>, pay_part]` con `claim_timeout`, `refund_stalled` y
+   secuencia como `FailedTransaction`**, con gas cobrado y sin efectos (no la descarta el nodo sin cobrar). Medida con la **PV 147
+   (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146 y la CLI `1.86.0`, el 2026-12-15, el mismo
+   resultado), con el sandbox `testgame` extraído de este README (fuente en "Sandbox de reloj: fuente de referencia") y desplegado en
+   la TASK-3b, 3b.4: `[collect_part, <entry privada de duel sobre el mismo duelo>, pay_part]` con `claim_timeout`, `refund_stalled` y
    `cancel` da, las tres veces, `CommandArgumentError { arg_idx: 0, kind: InvalidArgumentToPrivateEntryFunction } in command 1`, con
    digest, gas cobrado (cómputo 1 000 000), 0 eventos y el duelo `Active` intacto; el control (la `entry` sobre **otro** duelo) tiene éxito.
 
 Las dos reglas se **re-verifican en cada task de toolchain que suba la PV**; si alguna cambiara, se reabre la revisión de SEG-5 antes de
 seguir. También del protocolo (no del contrato): la cota de 10 literales por filtro de `ListEvents` (`agents.md` §5), **medida con la
-PV 146 (CLI `1.86.0`) en #73** (2026-12-15): 10 literales responden, 11 dan `INVALID_ARGUMENT` (`filter contains 11 literals; at most
-10 are allowed`) y el literal `eventType` sin parámetros de tipo (prefijo) también responde.
+PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146, el 2026-12-15, el mismo resultado):
+10 literales responden, 11 dan `INVALID_ARGUMENT` (`filter contains 11 literals; at most 10 are allowed`) y el literal `eventType`
+sin parámetros de tipo (prefijo) también responde.
 
 ## Despliegues (#7)
 
@@ -1165,7 +1175,8 @@ independiente (runbook "Upgrade", paso 7).
   upgrade parte de la copia ya actualizada). El script **no edita** el pubfile: lo valida y, si el `realpath` de ningún
   `source.local` coincide con `contracts/`, **aborta antes de invocar `sui`** con ese mensaje. También aborta si el
   pubfile no es el del json base (otra génesis, o un upgrade que el json no registró: reintentarlo falla con
-  `PackageIDDoesNotMatch` pagando el cargo de la PV 143, ≈ 1,06 SUI según el PR 28637; no medido en #73) o si el `chain-id` del
+  `PackageIDDoesNotMatch` en el comando 1 y paga el cargo de la PV 143: **medido en #73 con la PV 147, 1 061 000 262 MIST**, ≈ 1,06 SUI;
+  el `E` del upgrade, 1 146 667 363, está en U2.5) o si el `chain-id` del
   pubfile o del json no es el del env activo.
 
 ### Uso en testnet (solo el owner)
@@ -1233,10 +1244,7 @@ curl -fsSL -X POST -H 'content-type: application/json' \
   https://graphql.testnet.sui.io/graphql | jq '.data.epoch'
 ```
 
-`protocolVersion` debe ser la PV del framework de `Move.lock` (`documents/STATUS.md` → Toolchain → Framework). Si es
-mayor: **no publicar** y avisar al orquestador. Antes hay que subir la CLI a un release `testnet` cuya PV máxima la
-cubra (`ci.yml`, tests y fixtures de `scripts/`), repinear el lock, re-medir los gates y repetir el ensayo en la localnet
-aislada, todo en un PR. El dry run no lo detecta: la CLI solo avisa con más de 2 versiones de diferencia.
+`protocolVersion` debe ser **menor o igual que la PV máxima de la CLI fijada** (`MAX_PROTOCOL_VERSION` del release `testnet-v<SUI_VERSION>`; la PV máxima de la CLI fijada está en `documents/STATUS.md` → Toolchain) y el job `framework-drift` de la CI tiene que decir "lock al día". **El lock puede estar en una PV menor que la de testnet:** el `manifest.json` de la CLI solo tiene una entrada cuando el framework cambia y la CLI pinea el piso (el último framework con PV ≤ la de testnet; por ejemplo la 146 con testnet en la 147; el valor vigente está en `documents/STATUS.md` → Toolchain → Framework). Si la PV de testnet es **mayor que el máximo de la CLI**, o el job avisa "CLI atrasada" o lock atrasado: **no publicar** y avisar al orquestador. Antes hay que subir la CLI a un release `testnet` cuya PV máxima la cubra (`ci.yml`, tests y fixtures de `scripts/`), verificar o repinear el lock, re-medir los gates y repetir el ensayo en la localnet aislada, todo en un PR. El dry run no lo detecta: la CLI solo avisa con más de 2 versiones de diferencia.
 
 #### 3. Dry run
 
@@ -1465,7 +1473,7 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
 #### U2. Pre-vuelo: versión de protocolo y `UpgradeCap`
 
 1. La PV de testnet, justo antes (como el paso 2 de "Uso en testnet"): debe ser **≤ la PV máxima de la CLI instalada**
-   (`MAX_PROTOCOL_VERSION`; la CLI `1.86.0` cubre la PV 146). Si es mayor: **no se sigue**, es otro task de toolchain.
+   (`MAX_PROTOCOL_VERSION`; la CLI `1.86.1` cubre la PV 147). Si es mayor: **no se sigue**, es otro task de toolchain.
 2. El `UpgradeCap` en la dirección del owner, sin pegar la dirección (como el paso 8):
 
    ```bash
@@ -1483,34 +1491,66 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
 
 4. La `House` antes del upgrade, para comparar al final (el upgrade no la toca): `suio object "$HOUSE" --json | jq
    '{version: .content.version, fee_rate: .content.fee_rate, fees_collected: .content.fees_collected}'` (anotar el resultado).
-5. **Saldo de gas de la cuenta del owner ≥ 1,40 SUI en una sola moneda de gas** (`suio gas`; no se pega). Desde la PV 143 publicar
-   o upgradear cobra un **cargo por comando `Publish`/`Upgrade`**: 1 SUI + 0,01 SUI por módulo + 0,01 SUI por dependencia (notas del
-   release `testnet-v1.85.1` y PR 28637 de MystenLabs/sui), incluido en el `computationCost`, en MIST fijos e **independiente del
-   precio de gas**. Medido en la localnet aislada con la **PV 146** (CLI `1.86.0`, #73): el upgrade de la v1 a la v2 (4 módulos y 2
-   dependencias: cargo de 1 060 000 000 MIST) da cómputo 1 061 000 000 + almacenamiento 87 301 200 − reembolso, es decir, dry run
-   **`E` = 1 146 667 363 MIST** (`Gas estimado: 1146667363 MIST.`), real **`R` = 1 145 679 462** y presupuesto que fija la CLI
-   **`B` = 1 147 667 363** (= `E` + 1 000 000; con el precio 1000 son 1000 veces el precio de gas o una constante: con un solo
-   precio no se distinguen); con la PV 142 había sido ≈ 87 000 000 MIST (`E` 86 667 363, `B` 87 667 363). Saldo mínimo =
-   ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = 1 377 200 836 MIST, redondeado al alza a 0,05 SUI = **1,40 SUI** (el precio de gas de testnet,
-   `referenceGasPrice` 1000 en la época 1314, es el de la localnet: no sube el factor). Se pide **en una sola moneda** por prudencia:
-   la CLI acepta varias con `--gas`, pero este runbook no depende de eso; si el saldo está repartido en varias monedas, se juntan
-   antes. **No se pasa un `--gas-budget` manual** (`publish.mjs upgrade` deja que la CLI fije `B`). Si alguna vez hiciera falta,
-   tiene que ser **al menos el `B` del dry run de U3**, nunca solo el cargo: el umbral de un presupuesto es el costo **neto** (≈ `R`),
-   no el bruto (la CLI fija `B` por debajo del costo bruto y el upgrade tiene éxito), así que uno menor que el neto se queda sin gas
-   y, según el PR 28637 (no medido en #73), **se pierde el presupuesto entero**; usar al menos `B` es la cota práctica, con margen. Y,
-   según el mismo PR (no medido en #73), **un upgrade enviado que falla paga igual el cargo entero** (≈ 1,06 SUI, aunque el comando
-   no llegue a correr); los dry runs no ejecutan nada en la cadena ni cobran. Por eso 1,40 SUI cubre **un** intento enviado y no un
-   reintento: tras un upgrade fallido se repone el saldo (≥ 1,40 SUI en una moneda) antes de volver a intentar. Si el upgrade necesita más de 1 SUI y el
-   faucet de testnet da menos por solicitud: se piden varias respetando los límites del servicio (no se anota ninguna cifra del
-   faucet: no hay una verificada) y se juntan en una moneda con `sui client merge-coin --primary-coin <ID> --coin-to-merge <ID>`
-   (necesita además una **tercera** moneda para pagar su gas, distinta de las dos que junta) o, con solo dos monedas, con un PTB que
-   junte sobre la moneda de gas, `--merge-coins gas "[<ID>]"` (la forma general es `--merge-coins <INTO_COIN> <[COIN OBJECTS]>`; las
-   dos formas existen en la ayuda de la CLI `1.86.0`, vista en la localnet aislada y sin red, y conviene un `--dry-run` antes de
-   ejecutar), o se consigue SUI de testnet por otra vía; el upgrade no se intenta con menos. Es una cota con margen: **la cifra que
-   manda es la del dry run del paso U3** (`Gas estimado: N MIST`); si ese `N` más el margen de la CLI (`B` − `E` = 1 000 000 MIST con
-   el precio 1000) supera el saldo, se vuelve a este paso. Con un saldo insuficiente, la CLI elige una moneda que cubra el presupuesto o falla sin
-   enviar (comportamiento del cliente, **no medido en #73**): aun así U4 no se prueba "a ver si alcanza", el saldo se verifica
-   antes; con margen se evita reintentar.
+5. **Saldo de gas de la cuenta del owner, en una sola fuente** (una moneda de gas **o** el saldo de dirección; `suio gas` muestra las
+   dos; no se pega ni se anota): **`S1` = 1,40 SUI como mínimo para un intento** y **`S2` = 2,55 SUI recomendado** (un intento y un
+   reintento). Desde la PV 143 publicar o upgradear cobra un **cargo por comando `Publish`/`Upgrade`**: 1 SUI + 0,01 SUI por módulo +
+   0,01 SUI por dependencia (notas del release `testnet-v1.85.1` y PR 28637 de MystenLabs/sui), incluido en el `computationCost`, en
+   MIST fijos e **independiente del precio de gas**.
+   - **Medido en #73 con la PV 147** (CLI `1.86.1`, localnet aislada, 2026-12-28; con la PV 146 y la CLI `1.86.0`, las mismas cifras,
+     ninguna diferencia): el upgrade de la v1 a la v2 (4 módulos y 2 dependencias: cargo `P` de 1 060 000 000 MIST) da cómputo
+     1 061 000 000 (= 1 000 000 + `P`) + almacenamiento 87 301 200 − reembolso, es decir, dry run **`E` = 1 146 667 363 MIST**
+     (`Gas estimado: 1146667363 MIST.`), real **`R` = 1 145 679 462** y presupuesto que fija la CLI **`B` = 1 147 667 363** (= `E` +
+     1 000 000; con el precio 1000 son 1000 veces el precio de gas o una constante: con un solo precio no se distinguen); con la PV 142
+     había sido ≈ 87 000 000 MIST (`E` 86 667 363, `B` 87 667 363). El precio de gas de esas transacciones (1000) es el
+     `referenceGasPrice` de testnet leído el 2026-12-28 (épocas 1327 y 1328, el mismo precio): no sube el factor.
+   - **`S1`** = ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = ⌈ 1 147 667 363 × 1,2 ⌉ = 1 377 200 836 MIST, redondeado al alza a 0,05 SUI = **1,40 SUI**.
+     **`S2`** = `S1` + máx(`B`, costo medido de un reintento fallido, 1 061 000 262 MIST) = 1,40 + 1,147667363 SUI, redondeado al alza a
+     0,05 SUI = **2,55 SUI**. Con solo **monedas de gas**, una **sola** moneda de al menos esa cifra: la CLI acepta varias con `--gas`,
+     pero este runbook no depende de eso; si el saldo está repartido en varias monedas, se juntan antes (abajo).
+   - **Upgrade pagado desde el saldo de dirección** (medido en #73 con `test-upgrade` en la localnet aislada, 2.8c): una cuenta **sin
+     monedas de gas** y con 5 000 000 000 MIST de saldo de dirección (se reprodujo la configuración de poco saldo de dirección, no la
+     cuenta real del owner, cuyo saldo no se cifra) hizo el upgrade sin `--gas` ni `--gas-budget`: con éxito, `gasData.payment` vacío
+     (lo paga el nodo desde el saldo de dirección), `E` = 1 146 667 363
+     (igual que el dry run con moneda), `B` = 1 147 667 363, cómputo 1 061 000 000 y **`R` = 1 145 679 363** (99 MIST menos que con
+     moneda: storage 86 313 200 y reembolso 1 633 837, contra 87 301 200 y 2 621 738; la diferencia de 99 MIST no se explicó); el saldo
+     de dirección bajó exactamente `R`. **No se midió:** la salida de `sui client upgrade` pagado desde el saldo de dirección **en
+     testnet** (solo `test-upgrade` en localnet; la salida así pagada trae `payment` vacío y `effects.accumulatorEvents`, y `publish.mjs upgrade`
+     no se corrió con esa vía: `parseUpgradeOutput` lee las dos formas, el resto no se probó), el caso **mixto** (monedas y saldo de
+     dirección a la vez) y la cuenta real del owner.
+   - **Precedencia (según el fuente del tag `testnet-v1.86.1`, no medida en el caso mixto):** si el saldo de dirección cubre el
+     presupuesto, la CLI lo usa **aunque haya monedas**; si no, usa las monedas; las dos fuentes **no se suman** para un upgrade. Lo
+     medido son los dos casos puros (con moneda; sin monedas y con saldo de dirección suficiente).
+   - **El presupuesto, en tres tramos** (medido en #73 con la PV 147 con `test-upgrade --gas-budget` en el upgrade de 4 módulos y 2
+     dependencias; **no se pasa un `--gas-budget` manual**: `publish.mjs upgrade` deja que la CLI fije `B`):
+     (i) **por debajo de `P` + 1 000 000 = 1 061 000 000**: se rechaza antes de firmar, sin digest y sin cobro (medido con
+     1 060 000 000: `Gas selection failed … Error checking transaction input objects: Gas budget: 1060000000 is lower than min:
+     1061000000`; el saldo no cambió); (ii) **entre ese mínimo y el costo neto** (≈ `R`, 1 145 679 462; no el bruto: la CLI fija `B` por
+     debajo del costo bruto y el upgrade tiene éxito): **se envía, falla con `InsufficientGas` y cobra 1 061 000 262 MIST** (cómputo
+     1 061 000 000 + storage neto 262), **no el presupuesto entero** (medido con 1 100 000 000; no se midió otro presupuesto de ese
+     tramo, así que el cobro no se extiende a todo él); (iii) **desde el neto**: el upgrade tiene éxito (inferido del éxito con `B` >
+     `R`; **no se midió como tramo**). Si alguna vez hiciera falta un presupuesto manual, tiene que ser **al menos el `B` del dry run
+     de U3**, nunca solo el cargo ni nada por debajo de lo medido arriba; los dry runs no ejecutan nada en la cadena ni cobran.
+   - **Un reintento fallido** (medido en #73 con la PV 147): reintentar el upgrade con el `Published.toml` viejo da `PackageUpgradeError {
+     upgrade_error: PackageIDDoesNotMatch { … } } in command 1`, con digest, y **cobró 1 061 000 262 MIST** (el mismo cobro que el
+     tramo (ii), con el presupuesto que armó la CLI). Por eso `S1` cubre **un** intento enviado y `S2` un intento y un reintento: tras
+     un upgrade fallido se repone el saldo antes de volver a intentar. **El error temprano** (según el fuente del tag, **no medido en
+     #73**): el `lib.rs` del tag `testnet-v1.86.1` anota, para la PV 147, que también se cobra el cargo previo a las transacciones con
+     un error temprano (`Charge the pre-execution charge to transactions with an early error`); no se midió qué error temprano alcanza
+     a un upgrade ni cuánto cobraría.
+   - **Juntar monedas** (solo si el owner tiene su saldo en **objetos moneda** repartidos; con el saldo de dirección no hace falta).
+     Si el upgrade necesita más de 1 SUI y el faucet de testnet da menos por solicitud: se piden varias respetando los límites del
+     servicio (no se anota ninguna cifra del faucet: no hay una verificada) y se juntan en una moneda. Las dos formas se **ejecutaron**
+     en #73 con la CLI `1.86.1` en la localnet aislada: (1) `sui client merge-coin --primary-coin <ID> --coin-to-merge <ID> --gas <ID>`
+     (necesita además una **tercera** moneda para pagar su gas, distinta de las dos que junta): con éxito, **2 976 000 MIST** de gas
+     (cómputo 1 000 000 + storage 1 976 000); (2) con solo dos monedas, un PTB que junta sobre la moneda de gas, `sui client ptb
+     --merge-coins gas "[@<ID>]" --gas-coin "@<ID de gas>"`: con éxito, **1 988 000 MIST** (cómputo 1 000 000 + storage 988 000),
+     con un `--dry-run` previo. Los IDs y `--gas-coin` llevan `@`: sin él en `--gas-coin`, el PTB no se armó (sin transacción). La forma
+     general `--merge-coins <INTO_COIN> <[COIN OBJECTS]>` sale de la ayuda de la CLI (`ptb --help`, vista sin red), no de una
+     ejecución. Si no alcanza, se consigue SUI de testnet por otra vía; el upgrade no se intenta con menos.
+   - Es una cota con margen: **la cifra que manda es la del dry run del paso U3** (`Gas estimado: N MIST`); si ese `N` más el margen
+     de la CLI (`B` − `E` = 1 000 000 MIST con el precio 1000) supera el saldo, se vuelve a este paso. Con un saldo insuficiente, la CLI
+     elige una moneda que cubra el presupuesto o falla sin enviar (comportamiento del cliente, **no medido en #73**): aun así U4 no se
+     prueba "a ver si alcanza", el saldo se verifica antes; con margen se evita reintentar.
 
 #### U3. Dry run
 
@@ -1523,10 +1563,11 @@ node scripts/publish.mjs upgrade --network testnet --dry-run; echo "exit=$?"
 `packageVersion + 1`** avanzando **el** `UpgradeCap` del json, y que `Move.lock` no cambie. Cualquier otra salida es un
 fallo y no se sigue. En particular:
 
-- **Cota de control sobre el `Gas estimado` (`N`): STOP si `N` difiere de `E` = 1 146 667 363 MIST en más de 0,02 SUI (20 000 000
-  MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para el mismo bytecode, la misma PV y el mismo
-  paquete base (tres mediciones en la localnet con la misma cifra), así que un `N` lejos de `E` es la última señal barata, antes de
-  algo irreversible, de que cambió el bytecode, la PV, el framework o el paquete base. El margen cubre el reembolso de la moneda de
+- **Cota de control sobre el `Gas estimado` (`N`): STOP si `N` difiere de `E` = 1 146 667 363 MIST (medido con la PV 147, CLI
+  `1.86.1`, en #73) en más de 0,02 SUI (20 000 000 MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para
+  el mismo bytecode, la misma PV y el mismo paquete base (la misma cifra en las mediciones de la localnet con la PV 146 y con la PV
+  147; con el pago desde el saldo de dirección el dry run dio la misma), así que un `N` lejos de `E` es la última señal barata, antes
+  de algo irreversible, de que cambió el bytecode, la PV, el framework o el paquete base. El margen cubre el reembolso de la moneda de
   gas del owner, que varía en ≈ 1 000 000 MIST. Un dry run no ejecuta nada en la cadena ni cobra.
 - **Un error de compatibilidad local de la CLI (p. ej. `EUC01009`) o un dry run que falle por compatibilidad es STOP.**
   **Nunca** `--skip-verify-compatibility` (el script no lo pasa y la lista blanca de la CLI lo rechaza): con `compatible` la
@@ -1563,7 +1604,7 @@ git diff -- Published.toml
 
 Debe mostrar **solo** `published-at`, `version` y `toolchain-version` (la forma que deja `test-upgrade`; el formato de
 `sui client upgrade` en testnet lo ve por primera vez el owner). Si cambia **otra cosa** o **no cambia nada**: **STOP, no se
-registra ni se reintenta** (un reintento con el `Published.toml` viejo falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143, ≈ 1,06 SUI): se busca
+registra ni se reintenta** (un reintento con el `Published.toml` viejo falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143: 1 061 000 262 MIST, medidos en #73 con la PV 147): se busca
 el digest y se sigue por "Recuperación del upgrade". El script toma el ID nuevo, la versión y el digest de la salida de la
 CLI y **no** depende de cómo ella reescribió este archivo: si no coincide con el json armado, **no escribe el json**.
 
@@ -1616,7 +1657,7 @@ Antes de invocar el upgrade, el script crea un directorio temporal (`0700`) con 
 escritos.
 
 - **No se reintenta** `upgrade` sin buscar antes el digest (en el mensaje del script o en el explorador). Con el
-  `Published.toml` viejo, un segundo `upgrade` **falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143 (≈ 1,06 SUI según el PR 28637; no medido en #73)**, y no crea la versión 3 (antes de cualquier nuevo intento, volver a U2.5: saldo ≥ 1,40 SUI en una moneda); si
+  `Published.toml` viejo, un segundo `upgrade` **falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143 (1 061 000 262 MIST, ≈ 1,06 SUI; medido en #73 con la PV 147)**, y no crea la versión 3 (antes de cualquier nuevo intento, volver a U2.5: saldo ≥ `S1` = 1,40 SUI en una sola fuente, una moneda de gas o el saldo de dirección; `S2` = 2,55 SUI si se quiere margen para otro reintento); si
   `Published.toml` ya quedó actualizado y el json no, un nuevo `upgrade` sería un upgrade **real** (v2 → v3): no se corre.
 - Si la transacción existe y solo falló el registro, `record --upgrade` rearma el json **sin repetir el upgrade y sin tocar
   la red** (todo offline; en testnet tampoco admite `--out`). El digest se busca **a mano** (paso del owner), con su config:
@@ -1655,8 +1696,8 @@ solo por su **forma** (comandos del PTB, `published`, `UpgradeCap`). `Published.
 `Published.upgrade.localnet.toml` son el pubfile efímero de `test-publish` antes y después del upgrade (`source.local` con
 el placeholder `<SMOKE_DIR>`); `localnet-upgrade-retry-error.txt` es el error real de reintentar el upgrade con el pubfile
 viejo (`PackageIDDoesNotMatch`). Llevan la cuenta efímera de la misma génesis desechable, sin valor y con la clave
-destruida. Son historia de la 1.84.0 y no se recapturan; la forma se verificó igual con la 1.86.0 en #73 (2.8), contra un upgrade
-real de la génesis de esa re-medición: mismas claves, salvo los **largos de array** de `effects.created` (la fixture de ensayo trae
+destruida. Son historia de la 1.84.0 y no se recapturan; la forma se verificó igual con la 1.86.0 (PV 146) y con la 1.86.1 (PV 147) en
+#73 (2.8 de cada re-medición), contra un upgrade real de la génesis de esa re-medición: mismas claves, salvo los **largos de array** de `effects.created` (la fixture de ensayo trae
 2 elementos por su módulo de ensayo; el upgrade real, 1) y de `objectChanges` (4 contra 3).
 
 `localnet-type-origins-upgraded.json` (#73, TASK-1b) es la respuesta real de `LedgerService.GetObject` con `read_mask`
@@ -1667,7 +1708,7 @@ solo por la **forma** de la tabla de orígenes (V-6 de TASK-4). No trae cuentas.
 no la usa (lee la de la CLI, abajo); sirve de referencia de la verificación independiente del owner (runbook "Upgrade", U7).
 
 Fixtures del script de upgrade (#73, TASK-4), de una misma localnet aislada y desechable (el v1 es el árbol `26f2676`
-publicado con la CLI `1.83.0`; el upgrade, con la `1.86.0`, agrega `duel` y `coinflip` a la `House` real, no a un
+publicado con la CLI `1.83.0`; el upgrade, con la `1.86.1` (PV 147), agrega `duel` y `coinflip` a la `House` real, no a un
 sandbox):
 
 - `localnet-upgrade-base.deployment.json`: el `record` del v1 (el despliegue **base** del upgrade; `packageVersion` 1).
