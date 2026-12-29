@@ -1459,7 +1459,8 @@ git diff --stat "$C" "$H" -- . ':(exclude)documents' ':(exclude,glob)**/*.md'   
 git diff --quiet "$C" "$H" -- . ':(exclude)documents' ':(exclude,glob)**/*.md' && echo "sin cambios fuera de la documentación"   # debe imprimir esa línea
 ```
 
-Si `C` no es ancestro de `H`, si el `git diff` muestra **cualquier** archivo fuera de `documents/`, o el `<H>` no coincide con
+Si `C` no es ancestro de `H`, si el `git diff` de arriba muestra **cualquier** archivo (el comando ya excluye `documents/` y los
+`.md`: lo que queda es todo lo que no es documentación), o el `<H>` no coincide con
 el que le pasó el orquestador: **STOP**, no se sigue (la entrada de autorización no cubre ese árbol). Después:
 
 ```bash
@@ -1512,7 +1513,8 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
      cuenta real del owner, cuyo saldo no se cifra) hizo el upgrade sin `--gas` ni `--gas-budget`: con éxito, `gasData.payment` vacío
      (lo paga el nodo desde el saldo de dirección), `E` = 1 146 667 363
      (igual que el dry run con moneda), `B` = 1 147 667 363, cómputo 1 061 000 000 y **`R` = 1 145 679 363** (99 MIST menos que con
-     moneda: storage 86 313 200 y reembolso 1 633 837, contra 87 301 200 y 2 621 738; la diferencia de 99 MIST no se explicó); el saldo
+     moneda: storage 86 313 200 y reembolso 1 633 837, contra 87 301 200 y 2 621 738; los 99 MIST son el cargo no reembolsable de reescribir
+     la moneda de gas, que aquí no existe: `nonRefundableStorageFee` 262 con moneda y 163 sin ella, según los crudos); el saldo
      de dirección bajó exactamente `R`. **No se midió:** la salida de `sui client upgrade` pagado desde el saldo de dirección **en
      testnet** (solo `test-upgrade` en localnet; la salida así pagada trae `payment` vacío y `effects.accumulatorEvents`, y `publish.mjs upgrade`
      no se corrió con esa vía: `parseUpgradeOutput` lee las dos formas, el resto no se probó), el caso **mixto** (monedas y saldo de
@@ -1565,11 +1567,15 @@ node scripts/publish.mjs upgrade --network testnet --dry-run; echo "exit=$?"
 fallo y no se sigue. En particular:
 
 - **Cota de control sobre el `Gas estimado` (`N`): STOP si `N` difiere de `E` = 1 146 667 363 MIST (medido con la PV 147, CLI
-  `1.86.1`, en #73) en más de 0,02 SUI (20 000 000 MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para
+  `1.86.1`, en #73) en más de 0,005 SUI (5 000 000 MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para
   el mismo bytecode, la misma PV y el mismo paquete base (la misma cifra en las mediciones de la localnet con la PV 146 y con la PV
   147; con el pago desde el saldo de dirección el dry run dio la misma), así que un `N` lejos de `E` es la última señal barata, antes
   de algo irreversible, de que cambió el bytecode, la PV, el framework o el paquete base. El margen cubre el reembolso de la moneda de
-  gas del owner, que varía en ≈ 1 000 000 MIST. Un dry run no ejecuta nada en la cadena ni cobra.
+  gas del owner, que varía en ≈ 1 000 000 MIST, y es más corto que un módulo de más (el paquete del sandbox, con 5 módulos en lugar
+  de 4, dio un `E` 16 688 000 MIST más alto; un módulo suma al menos 10 000 000 solo de cargo). **No es una prueba de identidad**: un
+  cambio chico de bytecode puede quedar dentro; la barrera de fondo es el `git diff` vacío contra `C` de U1. Un dry run no ejecuta
+  nada en la cadena ni cobra. **Que el dry run pase no se toma como prueba de que haya saldo** (según la lectura del fuente del
+  MAYOR se simula sin exigirlo; no se midió): el saldo se verifica aparte (U2.5).
 - **Un error de compatibilidad local de la CLI (p. ej. `EUC01009`) o un dry run que falle por compatibilidad es STOP.**
   **Nunca** `--skip-verify-compatibility` (el script no lo pasa y la lista blanca de la CLI lo rechaza): con `compatible` la
   bandera solo saltea la verificación local y silencia una señal temprana; la cadena sigue aplicando la política. Se avisa
@@ -1592,6 +1598,33 @@ del owner; no existe opción ni variable que lo omita, y sin terminal aborta). D
 el paquete, el digest de la transacción, cuántos tipos tiene `typeOrigins` y el directorio temporal (`battleship-upgrade-*`,
 `0700`, con `meta.json`, `upgrade-output.json` y `object-output.json`, `0600`). Solo si todo cierra escribe
 `deployments/testnet.json`; ante cualquier error, "Recuperación del upgrade" (**nunca reintentar sin mirar el digest**).
+
+**Antes de escribir `testnet`** (el script ya imprimió su segundo dry run; el script **no compara** nada de esto, lo comparan el
+owner y el orquestador):
+
+- (a) el `Gas estimado` **de esta corrida** cumple la misma cota de U3 (`E` ± 5 000 000 MIST); es el `N` que corresponde a lo que
+  se va a enviar.
+- (b) en otra terminal se repite la lectura de la PV de U2.1 y da **147** (el script no lee la PV, y la CLI solo avisa si la
+  diferencia es de más de 2 versiones).
+- Entre U3 y U4 no se mueve SUI de la cuenta ni se usa el `UpgradeCap`.
+
+Si algo no cumple, se responde cualquier otra cosa que no sea `testnet` (el script aborta sin enviar) y se avisa al orquestador.
+
+**Si el upgrade falla después de confirmar: STOP.** Si el mensaje trae "Digest de la transacción", la transacción **se envió y
+cobró ≈ 1,06 SUI** (1 061 000 262 MIST en los dos fallos medidos en #73, con la PV 147). Si **no** trae digest, eso **no prueba**
+que no se haya enviado: se lee el `UpgradeCap` por lectura pública (`version` `"2"` = el upgrade se hizo; `"1"` = no se hizo) y su
+`previousTransaction`, que es el digest de la última transacción que lo tocó (si se hizo, es el del upgrade). No se reintenta
+hasta que el orquestador identifique la causa. La lectura (sin claves ni la CLI):
+
+```bash
+curl -fsSL -X POST -H 'content-type: application/json' \
+  -d "{\"query\":\"{ object(address: \\\"$UCAP\\\") { previousTransaction { digest effects { status } } asMoveObject { contents { json } } } }\"}" \
+  https://graphql.testnet.sui.io/graphql | jq '.data.object | {prev: .previousTransaction, cap: .asMoveObject.contents.json}'
+```
+
+(Probada en #73 contra testnet antes del upgrade: responde con `version` `"1"`, `policy` 0 y un `previousTransaction` igual al
+`publishTxDigest` de `deployments/testnet.json`. Que un upgrade **fallido** también actualice el cap es una inferencia de los
+crudos —el storage del fallo, 2 622 000, es la moneda de gas 988 000 más el cap 1 634 000—, no una medición directa.)
 
 ```bash
 D=<directorio temporal que imprimió el script>

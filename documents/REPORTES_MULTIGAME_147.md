@@ -7797,3 +7797,228 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 | `echo` a pantalla / símbolos `echo_=` | 1 / 2 (declarados) |
 | `sui` por nombre sin guarda de hash | 1 (P4-1, no declarado) |
 | Hallazgos | 0 🔴, 0 🟠, 1 🟡, 7 🔵 |
+
+---
+
+## Parte 4 — notas del orquestador tras la revisión del MAYOR de la compuerta
+
+El MAYOR revisó la compuerta regenerada y la evidencia de seguridad de las partes 3 y 4 (texto completo más abajo, "Parte 4 — revisión del MAYOR"): **APPROVE CON CAMBIOS, sin 🔴/🟠 abiertos** (0 🔴, 0 🟠, 3 🟡, 5 🔵), sobre el HEAD `cd86bac59e3b943641356c8a9b2b82973aaa3ce7`. Respondió las seis preguntas: Q-1 mantiene su respuesta (no se repiten las sondas de V-14); Q-2 acepta la fila 15 por identidad de bytecode; Q-3 acepta 3b-min; Q-4 acepta lo no medido del saldo de dirección **con M-1 aplicado**; Q-5 confirma `S1` = 1,40 SUI y `S2` = 2,55 SUI en una sola fuente, los tres tramos y que no se pase `--gas-budget`; Q-6 acepta los deslices de proceso. No pide mediciones nuevas. **Esta revisión no autoriza nada**: la autorización es una entrada nueva de `DECISIONES.md`, del owner, y todavía no existe.
+
+**Lo que el orquestador comprobó por su cuenta antes de aplicar nada** (solo lectura):
+
+- **M-8 (cota de U3).** `E` del sandbox (5 módulos) = 1 163 355 363 contra `E` del upgrade real = 1 146 667 363: diferencia **16 688 000 MIST**, menor que los 20 000 000 de la cota vigente. Cierto: el margen de ±0,02 SUI dejaba pasar un módulo de más.
+- **M-1 (U4).** `publish.mjs` imprime `Dry run ok. Gas estimado: … MIST.` (`contracts/scripts/publish.mjs:1188`) y **después** pide la confirmación (`:1199`), sin comparar el número con nada; tampoco lee la PV. El mensaje de fallo trae el digest si la CLI lo imprimió, sin la cifra del cobro (`:512-535`). **La consulta del `UpgradeCap` que propone el MAYOR la corrió también el orquestador** (lectura pública, sin claves, antes de escribir el texto): responde con `version` `"1"`, `policy` 0 y un `previousTransaction` **igual** al `publishTxDigest` de `deployments/testnet.json`.
+- **M-3 (los 99 MIST).** En los crudos de este mismo reporte, `nonRefundableStorageFee` es **262** en el upgrade pagado con moneda (`R147:2517`) y **163** en el pagado desde el saldo de dirección (`R147:3004`); en las transacciones que solo reescriben la moneda de gas (`send-funds`) es 99 y su reembolso 987 901 (`R147:2971`), que suman los 988 000 de storage de la moneda. La explicación del MAYOR cuadra con los números. Es una **explicación derivada de los crudos**, no una medición dedicada: el README la rotula así.
+- **Sin cambios de código.** `git diff --stat` de lo que se tocó = solo `.md`; la fórmula de `C″` sigue dando `ebeefc126abc1ca4c82e01c2c459e79e92cf904e`.
+
+**Lo que se aplicó (solo documentación):**
+
+- **M-1** → `contracts/README.md`, U4 (`:1602-1627`): qué comparar **antes de escribir `testnet`** (el `Gas estimado` de esa corrida contra la cota de U3 y la PV = 147 releída en otra terminal; nada de mover SUI ni usar el `UpgradeCap` entre U3 y U4), un **STOP si el upgrade falla después de confirmar** (con digest: se envió y cobró ≈ 1,06 SUI, 1 061 000 262 MIST medidos en dos fallos; sin digest: no prueba que no se envió; se lee el `UpgradeCap` por lectura pública), la consulta, y la aclaración de que "un upgrade fallido también actualiza el cap" es **una inferencia** de los crudos (storage 2 622 000 = moneda de gas 988 000 + cap 1 634 000), no una medición. El script **no se tocó**.
+- **M-2** → `contracts/README.md`, U1 (`:1462-1463`) y la compuerta (§8, "Qué es el head autorizado"): "fuera de la documentación (`documents/` y archivos `.md`)"; en U1 se dice que el comando ya excluye ambos.
+- **M-8** → `contracts/README.md`, cota de U3 (`:1569-1578`): **±0,005 SUI (5 000 000 MIST)**, con el dato del sandbox y la aclaración de que **no es una prueba de identidad** (la barrera de fondo es el `git diff` vacío de U1). La compuerta (§1, fila 7 y §8) cita la cifra nueva. **La entrada de autorización la llevará.** Los textos de `DECISIONES.md` de entradas anteriores (`D-20261215-01`, caduca) y los handoffs y revisiones ya cerrados **no se tocan**: son registro de lo que decían.
+- **M-3** → `contracts/README.md` (`:1516-1517`) y la compuerta (§4.3 y limitación 8): la diferencia de 99 MIST es el cargo no reembolsable de la moneda de gas, derivada de los crudos. Ya no dice "no se explicó".
+- **M-4, M-5, M-6** → la compuerta: "Ninguno de esos 8 toca…", "el head de la primera compuerta, `3b109f3`" donde decía "el v1 `3b109f3`", y el resultado de la CI (el orquestador lo leyó: sobre `32e366b` y sobre `cd86bac`, los cuatro jobs en `success`; `framework-drift` con 0 anotaciones en los dos; sobre `32e366b` la única anotación del run fue el aviso `OK (positivo)` de `deploy-image`).
+- **M-7** (comparar por lectura pública los bytes de los 4 módulos en cadena con los sha256 del punto 4, después de U8) **no se agregó al runbook**: es un dato, no un STOP, y no hay un procedimiento probado; sigue en la compuerta (§6, MAYOR) como opcional.
+- Como el README ganó 33 líneas netas (37 agregadas, 4 quitadas), **se corrigieron los punteros de línea del README en la compuerta** (U0-U8 `:1402-1684`, Recuperación `:1686-1713`, U2.1 `:1476-1477`, U2.5 `:1495-1556`, cota de U3 `:1569-1578`, U4 `:1602-1627`, U5 `:1641`, Recuperación `:1693-1695`); los de `R147` no cambian (esta parte se agrega al final). La compuerta lleva una sección nueva (§9) con la lista de lo que cambió después de la revisión del MAYOR, para que quede claro qué texto revisó él y qué texto hay hoy.
+
+**Notas.**
+
+- **El encargo del orquestador al MAYOR decía** que `git diff 3b109f3..C″` estaba vacío en `contracts/sources` **y** `contracts/tests`; para `contracts/tests` no es cierto (`house_tests.move`, 19+/19−, de #85). **La compuerta lo dice bien** (fila 2) y el MAYOR lo detectó; el error fue de la redacción del encargo, no de la compuerta.
+- **Higiene del MAYOR** (declarada en su §6): creó su archivo con `Write` y lo corrigió con `Edit` (su archivo, en el scratchpad); no tocó el repo; solo lecturas públicas (`gh api` GET y dos GraphQL de solo lectura). No ejecutó `sui`, `node`, `npm` ni `docker`.
+- **Límite que el MAYOR declaró:** no pudo recalcular los sha256 de los `.mv` (las copias `bc147-*` ya no están en el scratchpad); acepta la fila 15 apoyado en el anexo pegado y en que los cuatro valores coinciden con `R146:1465-1468`. No leyó enteros los anexos que no son de seguridad ni de costo.
+- **§R-6 sobre su revisión (orquestador):** 40 a 64 hex = 3 valores, los tres SHAs de commit del repo (`32e366b…`, `cd86bac…`, `ebeefc1…`); `0x` de 8 o más = 0; el patrón 3 = 0; el patrón 4 = 0; los siete conjuntos de direcciones (C-7) = 0; usuario, login y nombre de sesión = 0; palabras de cierre con número = 0 en las dos pasadas.
+- **Lo que sigue** (el orden del MAYOR, condición 1 a 9): esta nota y los cambios van en un commit solo de documentación; después la PV de testnet medida justo antes, la entrada nueva de `DECISIONES.md` con `C″` completo y **±0,005 SUI**, la CI en verde sobre el `H` que la contenga, y la autorización explícita del owner. **Ningún agente corre nada contra testnet.**
+
+---
+
+## Parte 4 — revisión del MAYOR de la compuerta y de la evidencia de las partes 3 y 4 (transcrita sin editar)
+
+# Revisión del MAYOR: compuerta de pre-upgrade sobre `C″` (CLI 1.86.1 / PV 147) y evidencia de seguridad de las partes 3 y 4
+
+**Refs #73** · PR #83 · Fecha: 2026-12-28 · Revisor: AGENTE MAYOR
+
+- Head de contrato `C″` = `ebeefc126abc1ca4c82e01c2c459e79e92cf904e`
+- HEAD revisado = `cd86bac59e3b943641356c8a9b2b82973aaa3ce7` (`H₀` `32e366b276083632e3f8d557a4e0108b28a9a17a` + el commit de la compuerta)
+- Abreviaturas: `COMPUERTA` = `documents/COMPUERTA_PREUPGRADE_MULTIGAME.md`; `R147` y `R146` = `documents/REPORTES_MULTIGAME_147.md` y `_146.md`; `README` = `contracts/README.md`.
+
+## Veredicto: APPROVE CON CAMBIOS, sin 🔴/🟠 abiertos
+
+**La compuerta se puede presentar al owner.** El contrato que se congela es el ya revisado, y la evidencia de seguridad de la PV 147 se sostiene en los crudos anexados, no solo en la prosa.
+
+Pido 3 cambios 🟡 (M-1, M-2 y M-8), todos solo de documentación (no mueven `C″`). Tienen que estar en el commit de la entrada de autorización o antes, porque el owner va a ejecutar ese runbook y esa entrada.
+
+**Conteo: 🔴 0 · 🟠 0 · 🟡 3 · 🔵 5.**
+
+---
+
+## 1. Hallazgos
+
+### M-1 🟡 U4 no dice qué mirar antes de escribir `testnet`, ni qué hacer y cuánto se pagó si el envío falla
+
+**Dónde:** `README:1590-1595` (U4), `README:1475` (U2.1), `README:1567` (cota de U3), `README:1660` (Recuperación).
+
+**Problema.** Son tres huecos del mismo paso, el único irreversible:
+
+1. **La cota solo está en U3.** El script no la aplica: imprime `Gas estimado` y sigue. U4 repite el dry run y vuelve a imprimir `N` justo antes de pedir la confirmación, pero el texto no manda compararlo otra vez. Ese segundo `N` es el que corresponde a lo que se va a enviar.
+2. **La PV se lee en U2.1 y no se vuelve a mirar.** Si testnet cambia de época y sube a la PV 148 entre U2 y U4, el script no lo detecta (no lee la PV) y la CLI solo avisa con más de 2 versiones de diferencia. Se ejecutaría un upgrade irreversible sobre una PV sin medir.
+3. **El cobro no se dice donde ocurre.** Si el upgrade se envía y falla, el mensaje del script trae el digest y "paga gas", sin la cifra (`contracts/scripts/publish.mjs:63-66` y `:512-535`), y U4 remite a Recuperación sin decirla. Si la CLI se corta sin imprimir el digest, el owner no tiene en el runbook una forma directa de saber si hubo envío. La cifra sí está en U2.5, U5 y Recuperación, por eso es 🟡 y no 🟠.
+
+**Propuesta.** Agregar a U4, sin tocar el script:
+
+> **Antes de escribir `testnet`** (el script ya imprimió su segundo dry run): (a) el `Gas estimado` de esta corrida cumple la misma cota de U3 (`E` ± 5 000 000 MIST, según M-8); (b) en otra terminal se repite la lectura de la PV de U2.1 y da **147**. Si algo no cumple, se responde cualquier otra cosa (el script aborta sin enviar) y se avisa al orquestador. Entre U3 y U4 no se mueve SUI de la cuenta ni se usa el `UpgradeCap`.
+>
+> **Si el upgrade falla después de confirmar: STOP.** Si el mensaje trae "Digest de la transacción", la transacción se envió y cobró ≈ 1,06 SUI (1 061 000 262 MIST en los dos fallos medidos en #73). Si no trae digest, eso **no prueba** que no se haya enviado: se lee el `UpgradeCap` por lectura pública (`version` `"2"` = el upgrade se hizo; `"1"` = no se hizo) y su `previousTransaction`, que da el digest de la última transacción que lo tocó. No se reintenta hasta que el orquestador identifique la causa.
+
+La lectura pública es `{ object(address: "<UCAP>") { previousTransaction { digest effects { status } } asMoveObject { contents { json } } } }`. **La probé hoy en testnet:** responde, el cap está en `version` `"1"`, `policy` 0, y su `previousTransaction` es el `publishTxDigest` de `deployments/testnet.json` (nada lo tocó desde la publicación).
+
+Que un upgrade **fallido** también actualice el cap es una inferencia, no una medición directa. La apoyan los crudos: el storage del fallo (2 622 000) es exactamente la moneda de gas (988 000) más el cap (1 634 000), es decir, los dos se reescribieron.
+
+### M-2 🟡 La compuerta y U1 dicen "fuera de `documents/`" donde la condición real es "fuera de la documentación"
+
+**Dónde:** `COMPUERTA:197` ("Cualquier cambio fuera de `documents/` después de `C″` **invalida la compuerta**"); `README:1462` (U1: "si el `git diff` muestra cualquier archivo fuera de `documents/`").
+
+**Problema.** Leída a la letra, la frase de la compuerta **ya la invalida**: desde `C″` cambiaron `agents.md` y `contracts/README.md`. También impediría aplicar M-1. El comando que manda excluye además `**/*.md`, y la lista de la misma §8 lo dice bien ("fuera de la documentación"). Como la entrada de autorización se redacta a partir de este texto, la ambigüedad pasaría a la condición de validez.
+
+**Propuesta.** En los dos lugares: "fuera de la documentación (`documents/` y archivos `.md`)", y en U1 "si el `git diff` de arriba muestra **cualquier** archivo".
+
+### M-8 🟡 La cota de U3 (± 0,02 SUI) deja pasar un módulo de más
+
+**Dónde:** `README:1567-1573`; `COMPUERTA:26` y `:194`.
+
+**Problema.** La cota existe para detectar, antes de lo irreversible, que se va a subir otro paquete. Las medidas de este ciclo muestran que no lo logra: el paquete del **sandbox** (5 módulos, con `testgame` y las constantes de reloj recortadas) dio `E` = 1 163 355 363, solo **16 688 000 MIST** por encima del upgrade real. Está **dentro** del margen de 20 000 000. El margen lo propuse yo en el ciclo anterior (G-2) y era demasiado ancho.
+
+Es 🟡 y no 🟠 porque la cota es la segunda barrera. La primera es el diff vacío contra `C″`, el árbol limpio que exige el script y la CLI verificada, y con ellas el sandbox no puede estar en `contracts/sources`.
+
+**Propuesta.** Bajar el margen a **0,005 SUI (5 000 000 MIST)** en U3, en U4 (M-1) y en la entrada de autorización. Un módulo de más suma al menos 10 000 000 solo de cargo, así que siempre quedaría fuera. La variación legítima conocida es el reembolso de la moneda de gas, de ≈ 1 000 000, y queda dentro.
+
+### M-3 🔵 Los 99 MIST sí tienen explicación
+
+**Dónde:** `README:1515` ("la diferencia de 99 MIST no se explicó"); `COMPUERTA:95` y `:129`.
+
+Es el cargo no reembolsable del storage de la moneda de gas: 988 000 de storage menos 987 901 de reembolso. Al pagar desde el saldo de dirección no hay moneda que reescribir. Los crudos lo muestran: `nonRefundableStorageFee` es 262 con moneda y 163 sin ella (diferencia 99), y vale 99 en cada `create`, donde el único reembolso es el de la moneda.
+
+**Propuesta:** "corresponde al cargo no reembolsable de la moneda de gas, que no existe en este pago". No cambia ninguna cifra.
+
+### M-4 🔵 Ambigüedad al final de la §3
+
+**Dónde:** `COMPUERTA:50`. "Ninguno toca `contracts/sources`, `contracts/tests`, … `Move.lock`" es verdad para los **8** archivos contra `C′`. Es falso para los **27** contra `3b109f3`, que incluyen `Move.lock` y `contracts/tests/house_tests.move`. **Propuesta:** "Ninguno de esos 8 toca…".
+
+### M-5 🔵 Rótulo "v1" aplicado a dos commits
+
+**Dónde:** `COMPUERTA:20` dice "Contra el v1 `3b109f3`"; la fila 2 llama v1 a `26f2676`. El v1 publicado es `26f2676`; `3b109f3` es el head de la primera compuerta. **Propuesta:** "Contra el head de la primera compuerta, `3b109f3`".
+
+### M-6 🔵 La fila 1 ya se puede cerrar para el HEAD actual
+
+**Dónde:** `COMPUERTA:20`, `:180`. Leí la CI de `cd86bac` (detalle en la §3): verde en los 4 jobs. La condición sigue vigente para el `H` que contenga la entrada.
+
+### M-7 🔵 Dato posterior al upgrade (sigue de mi G-4 anterior)
+
+Después de U8, comparar por lectura pública los bytes de los 4 módulos en cadena con los sha256 de `COMPUERTA:23`. Es un dato, no un STOP.
+
+---
+
+## 2. Respuestas a Q-1…Q-6
+
+**Q-1 (sondas V-14): mantengo mi respuesta, no pido repetirlas.** `Collected` sigue declarado sin abilities (`contracts/sources/duel.move:116`, leído por mí) y el bytecode de `duel` es el mismo. Además, la barrera contra un paquete hostil es el verificador del nodo y no nuestro compilador, y el clique caliente se midió en la PV 147.
+
+**Q-2 (fila 15 por identidad): acepto.** `_for_testing` y las visibilidades son función de los bytes, y los bytes son los mismos. Comprobé que los cuatro sha256 de `R147:1279-1293` son los de `R146:1465-1468`. Sobre aquellos bytes yo mismo corrí `strings` y leí el desensamblado en el ciclo anterior. El rótulo `[ID]` es el correcto. **Límite:** esta vez no pude recalcular los hashes desde los `.mv`, porque las copias ya no están en el scratchpad; me apoyo en el anexo pegado.
+
+**Q-3 (3b-min): acepto.** El fuente y el bytecode no cambiaron. C2 y C4 cubren las dos salidas con reloj que mueven fondos sin la cooperación del rival, y coinciden en gas con `duel-clock`. El dry run prematuro de C4 abortó con el código 23, así que la frontera de tiempo también se ejerció. La parte (iii) es lectura de fuentes y está rotulada así. Si una PV futura toca `Clock` o los objetos compartidos, esta justificación no se hereda.
+
+**Q-4 (saldo de dirección no medido en testnet): acepto, con M-1 aplicado.** `upgrade` y `test-upgrade` comparten en la CLI el mismo comando y la misma selección de gas (lo leí en el fuente del tag en mi revisión v1.1). Los modos de fallo quedan acotados:
+
+| Caso | Qué pasaría | Guarda |
+|---|---|---|
+| Ninguna fuente alcanza | la CLI falla sin enviar (según el fuente) | verificación de saldo en U2.5 |
+| Caso mixto | paga una sola fuente; no hay cobro doble (según el fuente) | `S1`/`S2` "en una sola fuente" |
+| La salida tiene una forma no prevista | el upgrade ya se hizo; falla solo el registro | `record --upgrade`, sin repetir el upgrade |
+
+Un matiz que el owner debe conocer: **que U3 pase no prueba que haya saldo**, porque el dry run se simula sin exigirlo. Por eso el saldo se verifica aparte, como ya dice U2.5. A-7 queda como nota de smoke: afecta a la app, no al contrato.
+
+**Q-5 (costo y saldo): confirmo `S1` = 1,40 SUI y `S2` = 2,55 SUI en una sola fuente**, los tres tramos con sus rótulos y que no se pase `--gas-budget`. Recalculé las dos cifras. Además, tras un fallo de 1 061 000 262 MIST, a `S2` le quedan ≈ 1,489 SUI, por encima de `S1`: el reintento está cubierto de verdad.
+
+**Q-6 (proceso): acepto, sin efecto sobre la evidencia.** El `sui --version` sin guarda no produjo ninguna medición. La lectura de la transcripción propia solo recuperó comandos. Los anexos tocados a mano cambiaron rutas y un comentario, no cifras (en esto me apoyo en el MID, que regeneró los 14 de la parte 3).
+
+---
+
+## 3. Qué verifiqué yo y en qué me apoyo
+
+### Verificado por mí (solo lectura)
+
+| Punto | Resultado |
+|---|---|
+| `git diff C′..C″ -- contracts/sources contracts/tests` | vacío |
+| `git diff 3b109f3..C″ -- contracts/sources` | vacío |
+| `git diff 3b109f3..C″ -- contracts/tests` | **no** vacío: `house_tests.move`, 19+/19− (de #85). La compuerta lo dice bien (`COMPUERTA:21`); el encargo que recibí lo daba por vacío |
+| Huella `C′..C″` no `.md` | 8 archivos, 156+/156−, `697603b0a565f0f8` |
+| `C″..HEAD` fuera de documentación | vacío; árbol limpio |
+| `26f2676..C″` en `sources` y `tests` | 5 archivos, 5408+/19− |
+| Artefactos congelados, contra el fuente | `Duel` con 10 campos; `DuelState` con 6 variantes en el orden declarado; 7 eventos; abort codes 0-25; 4 `entry` y 6 `public(package)` en `duel`; 2 `entry` en `coinflip` |
+| P-1 | verbatim: la línea 682 de `ef0e8c3:documents/HANDOFF_TOOLCHAIN_147.md` aparece una vez, idéntica, en `README:1247` |
+| Sandbox del README | recalculé el sha256 del bloque: empieza con `38fa6bfea70adf27` |
+| CI de `cd86bac` | 4 jobs en `success`; `contracts`: hash de la CLI OK, `sui 1.86.1-a303423c9359`, 309/309 y 173/173; `framework-drift` con 0 anotaciones; la única anotación es el `OK (positivo)` de `deploy-image` |
+| Testnet hoy | PV **147**, época 1328, `referenceGasPrice` 1000 |
+
+### Evidencia de seguridad leída por mí en los anexos
+
+No la re-ejecuté: es lectura de las salidas pegadas.
+
+- **SEG-5, bolsa A:** 4 `accept`, 2 y 2, con `gasUsed` idéntico (1 000 000 / 6 399 200 / 4 924 308).
+- **SEG-5, bolsa B:** revisé las 16 partidas en los dos anexos. Todas fallan con 2 474 891 y todas pasan con 2 474 892; ganadores 7 y 9. El gasto no revela el resultado.
+- **Restricción posterior a `Random`:** el atacante se rechaza en el dry run y enviado, sin digest y con el saldo de la moneda igual; el control se acepta. Los PTB están pegados (`R147:7405-7409`) y son los correctos.
+- **`ListEvents`:** 10 literales responden, 11 dan `INVALID_ARGUMENT`, el prefijo responde.
+- **Clique caliente:** AT-1, AT-2 y AT-3 fallan en el comando 1 con `InvalidArgumentToPrivateEntryFunction`, 0 eventos, `D1` sigue `Active` con 20 000 000 y `fees_collected` no cambia. CT-1 usa el mismo PTB sobre otro duelo y tiene éxito, así que lo que se rechaza es el clique y no la forma del PTB.
+- **C2 y C4:** estados, pagos y gas como dice `COMPUERTA:113`.
+- **Costo:** los dos fallos cobraron 1 061 000 262 y la baja de saldo coincide en ambos. En el pago desde el saldo de dirección, `payment` es `[]` y la baja es exactamente `R`.
+
+### Me apoyo en el MID, el DEV o el orquestador
+
+- Los gates locales de la parte 4 (la CI los repite en otra máquina).
+- `cmp` de los `.mv` entre CLI.
+- La comparación M-9 de las fixtures (437 y 1 254 caminos).
+- La regeneración de anexos y los controles de direcciones con sus conjuntos.
+
+### Rótulos de U2.5 (`README:1494-1553`)
+
+Los leí frase por frase: **ninguno presenta como medido lo inferido o lo no medido.** El tramo (i) y el (ii) están como medidos, el (ii) limitado a un punto; el (iii) como inferido; la precedencia y el error temprano, según el fuente; el caso mixto, testnet y el saldo insuficiente, como no medidos. El único ajuste es M-3.
+
+### Limitaciones de la §5
+
+**Acepto las 15.** Las 7 a 11 y la 14 están bien dichas, con el ajuste de M-3 en la 8.
+
+---
+
+## 4. Riesgos que busqué aparte
+
+- **Upgrade irreversible.** Lo que se congela no cambió desde la primera compuerta y no encontré motivo nuevo para reabrirlo. El PTB es atómico: un fallo cuesta gas, pero no deja un estado a medias.
+- **Sube la PV antes del upgrade.** Como ya está en 147, "≤ máxima de la CLI" equivale a "= 147". El hueco es la ventana entre U2 y U4: M-1.
+- **Error temprano de la PV 147.** Puede cobrar el cargo previo a un upgrade que falle antes de ejecutar (según el fuente). El efecto para el owner es el de un intento fallido y `S2` lo cubre si el monto es similar; el monto no está medido.
+- **Cota de U3.** Sirve para las dos fuentes de pago, porque `E` fue igual en ambas, pero el margen actual es demasiado ancho: M-8. Aun con el margen nuevo no es una prueba de identidad: un cambio pequeño de bytecode puede quedar dentro.
+- **Cobro sin que el owner lo sepa.** Es el tercer hueco de M-1. No encontré otro camino.
+
+---
+
+## 5. Condiciones vigentes hasta la autorización y el upgrade
+
+1. M-1, M-2 y M-8 aplicados en commits **solo de documentación**; la fórmula de `C″` sigue dando `ebeefc126abc1ca4c82e01c2c459e79e92cf904e`.
+2. Entrada **nueva** en `documents/DECISIONES.md` con `C″` completo y el contenido de `COMPUERTA:189-196`, con el margen de U3 de M-8 en lugar de 0,02 SUI. `D-20261215-01` queda anotada como caducada. El veredicto que cita es "APPROVE CON CAMBIOS, sin 🔴/🟠, 2026-12-28".
+3. PV de testnet = **147** medida justo antes de pedir la autorización, y otra vez por el owner en U2 y antes de confirmar en U4. Si es mayor: STOP.
+4. CI en verde sobre el `H` que contenga la entrada, con `framework-drift` sin anotaciones y la CLI 1.86.1 verificada.
+5. `git diff C″..H -- . ':(exclude)documents' ':(exclude,glob)**/*.md'` vacío, y `origin/master` integrado. Si `master` avanza con algo que no sea documentación, se revisa de nuevo.
+6. PR #98 sin integrar hasta después del upgrade y del recorrido de UX (`D-20261228-02`).
+7. Saldo verificado en una sola fuente: `S1` 1,40 SUI como mínimo, `S2` 2,55 SUI recomendado.
+8. Solo el owner ejecuta U0-U8. Ningún agente corre `sui` contra testnet, tampoco con `--dry-run`.
+9. Control de cuentas, usuario y login repetido sobre los archivos ya commiteados, incluida esta revisión.
+
+No pido ninguna medición nueva.
+
+---
+
+## 6. Declaraciones
+
+- **Acceso a red:** solo `gh api` GET (check-runs, anotaciones y logs de la CI) y dos lecturas GraphQL públicas de testnet (época y PV; `UpgradeCap`). No ejecuté `sui`, `node`, `npm` ni `docker`.
+- **Repo:** no edité, commiteé ni borré nada. El único archivo de esta tarea es este.
+- **Herramienta:** el archivo se creó con `Write`; las correcciones posteriores (M-8 y ajustes) se hicieron con `Edit`, no con un segundo `Write`.
+- **§R-6 sobre este archivo:** el patrón 1 (40 a 64 hex) acierta en 3 líneas (4 valores), todos SHAs de commit públicos; los patrones 2, 3 y 4 dan 0. Usuario, login y palabras de cierre con número: 0.
+- **Alcance de la lectura:** la compuerta, el runbook U0-U8, los reportes del DEV, las notas y las revisiones del MID de las partes 3 y 4 los leí por tramos. De los anexos leí los de seguridad y costo. No leí enteros los demás anexos de las partes 3 y 4 (listados de tests y de `npm`, ayuda de la CLI, capturas de fixtures, diffs de documentos).
+- **Fallo en la búsqueda de las copias de bytecode:** intenté leer `bc147-1861` y `bc147-1860` para recalcular los hashes; ya no existen y no se escribió nada.
