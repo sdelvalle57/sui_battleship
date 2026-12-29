@@ -229,7 +229,7 @@ borradas al cerrar. Nada en `~/.sui/`.
    antes no existen); y, como los ignora `.gitignore`, cada uno por separado: `test ! -e contracts/deployments/localnet.json`
    y `! compgen -G 'contracts/Pub.*.toml'` (bash), los dos con estado 0. Nunca con un único `ls` de las dos rutas: `ls`
    sale ≠ 0 si falta **cualquiera** de ellas, así que un `Pub.*.toml` sobrante pasaría por limpio (m-1 de #8).
-   `sui start` sale terminado por la señal ante SIGTERM (código 143 o 144 según el arnés); el harness marca el comando como fallido: es
+   `sui start` sale terminado por la señal ante SIGTERM (código 143 o 144: 144 en las medidas de #75, #85 y #94, y 144 y 143 en las dos génesis de #73; la causa de la diferencia no se midió y no se atribuye a la CLI); el harness marca el comando como fallido: es
    esperado. Lo que vale es: `kill -0` falla, con un puerto distinto de 9000 el `ss -ltn | grep -c ':<puerto> '` da 0 (el puerto
    queda libre), el 9000 sigue como estaba (el servicio de otro proyecto no se toca) y no queda ningún `sui` vivo.
 8. **Nota de proceso (R-12): los reportes y las ediciones de docs con comandos `sui`/`suiup` se escriben solo con las herramientas

@@ -7550,3 +7550,250 @@ ef12fd09615f
 0
 {"puerto_9000_ajeno":"igual que la linea base"}
 exit=0
+
+
+---
+
+## Parte 4 — notas del orquestador tras la revisión del MID
+
+El MID revisó la parte 4 (texto completo más abajo, "Parte 4 — revisión del MID"): **PASA CON CAMBIOS** (0 🔴, 0 🟠, 1 🟡, 7 🔵). Confirmó por su cuenta que 4.1 a 4.9 están completos, que ningún STOP aplicaba, que cada afirmación nueva del README tiene respaldo y rótulo correcto (ningún dato inferido presentado como medido ni ninguna medida de la 1.83.0 presentada como de la 1.86.1), que P-1 es literalmente el texto aprobado, que `check-deploy-image.sh` está bien justificado y que el reporte, los 32 anexos y los dos commits tienen **0** direcciones (conjuntos de 20 y de 5). El texto del DEV no se edita; lo que sigue se declara aquí.
+
+- **P4-1 🟡 (C-3, no declarado por el DEV).** `c2-147-4.sh:21` (el script de arranque, anexo 4.0) corrió `printf 'n\n' | sui --version` con el **nombre** `sui` y **sin** la comprobación del hash del binario en el mismo comando, y el reporte dice (en "Branch y árbol de partida") que se comprobó "en el mismo comando de cada `sui move`" sin mencionarlo. **Se declara.** La versión impresa es `sui 1.86.1-a303423c9359` (la esperada), el sha256 completo del binario se verificó en la parte 1 y en cada `sui move` de los anexos 4.5a a 4.5c, `~/.sui` quedó idéntico (`ef12fd09615f`) y es el **único** caso: el orquestador buscó el nombre `sui` desnudo en todos los comandos de la transcripción del DEV y en los scripts `*-147-*.sh` y no hay otro. No se repite la medida. La auditoría mecánica del orquestador (punto 1 de la nota de la parte 4) buscaba solo la ausencia de `printf 'n\n' |`; **desde la próxima parte también busca un `sui` fuera de una línea con `sha256sum`**.
+- **P4-2 y P4-4 🔵 ("según el arnés").** Era una causa que nadie midió. El orquestador **corrigió el texto vigente**: `agents.md:232` y `documents/STATUS.md` (H14 y la fila de la localnet) ya no dicen "según el arnés"; dicen que el código es 143 o 144, que fue **144** en las medidas de #75, #85 y #94 y 144 en G-1 y 143 en G-2 de #73, y que **la causa de la diferencia no se midió** ni se atribuye a la CLI. La fila 26 del reporte del DEV ("el texto ya lo dice así, sin atribuirlo a una versión") queda como la escribió el DEV: el texto vigente ya no atribuye ninguna causa.
+- **P4-3 🔵 (STATUS, fila 1).** La fila conserva el paréntesis del snippet del handoff ("los 7 rojos de la fusión eran la CLI de `REAL_SUI_VERSION_OUTPUT` y la fixture de upgrade"), que es más completo que el "Snippet de STATUS usado" que pegó el DEV; el archivo es el fiel al handoff. El `npm audit` completo en **13** (y no 12) es el *high* `parse5`, una dependencia transitiva de **desarrollo** (parte 1, 1.5); producción sigue en 0.
+- **P4-5 🔵 (fuente de la precedencia).** El orquestador agregó al README el nombre de las funciones del fuente del tag que respaldan la precedencia (`select_gas` de `sui-rpc-api` y `select_gas_with_fullnode`) y que se leyeron al preparar el handoff de la re-medición, no en la TASK-4; sigue rotulada "no medida en el caso mixto".
+- **P4-6 🔵 (`exit=1` al final del anexo 4.0).** Es el `pgrep` sin coincidencias (cero procesos `sui`), no un error del arranque.
+- **P4-7 🔵 (A-7).** La nota de la fila P6 de `SMOKE_MULTIGAME.md` ya no cita una etiqueta que ningún anexo muestra: dice que `sui client gas` muestra el saldo de dirección aparte de las monedas (en JSON, `addressMistBalance` y `addressSuiBalance`).
+- **P4-8 🔵 (higiene).** Los 12 espacios finales están dentro de salidas pegadas literalmente (no se tocan); el script `jq` del anexo 4.4 solo comprueba la aritmética de los valores medidos que recibe (las cifras coinciden con las partes 2 y 3); la diferencia de 99 MIST se calcula y su causa no se midió, como dice el README.
+- **Para la regeneración de la compuerta (apartado (G) del MID).** El MID dice que los datos de las partes 1 a 4 **alcanzan sin volver a medir**, con estas salvedades que la compuerta nueva tiene que rotular: la fila 15 (`_for_testing`) va "por identidad de bytecode, no re-medido con la 1.86.1" (ninguna parte corre `strings`); la fila 13 (sondas de compilación de `Collected`, V-14) sigue siendo de la 1.84.0; la CI sobre el head final no está todavía; la autorización D-20261215-01 está obsoleta; las cifras viejas ("≥ 1,40 SUI en una sola moneda", "≈ 1,06 SUI no medido", "≈ 2,5 SUI") se reemplazan por `S1` 1,40 y `S2` 2,55 SUI en una sola fuente y el cobro medido de 1 061 000 262 MIST; y se declaran **no medidos**: el caso mixto, `sui client upgrade` pagado desde el saldo de dirección en testnet, el cargo previo a un error temprano de la PV 147, el tramo "desde el neto" y la selección de varias monedas de la 1.86.1.
+- **Borrados.** El MID ya no necesita los crudos de la parte 4 ni el `<SMOKE_DIR>` de G-2; la lista de borrados (decisión (f) de la nota anterior) puede ir al dueño. Los **conjuntos de direcciones** (`direcciones-*.txt`) se conservan hasta revisar la compuerta regenerada, porque el control C-7 de ese archivo los usa; se borran con el resto de la lista cuando el dueño lo autorice.
+
+---
+
+## Parte 4 — revisión del MID (transcrita sin editar)
+
+# Revisión del MID: parte 4 del reporte del DEV (TASK-4 de `HANDOFF_MULTIGAME_147`) y las ediciones de documentos
+
+Rol: MID. Árbol revisado: HEAD `c3f2e5b` (limpio), con `5b5cdc7` (ediciones de documentos del DEV y del orquestador) y `c3f2e5b` (nota del orquestador, reporte del DEV y la fila P6 de `SMOKE_MULTIGAME.md`). El último commit de contrato sigue siendo `ebeefc1` (C″). Solo lectura: `git diff/show/log`, `grep`, `jq`, `sed -n`, `stat`, `wc`, `cmp`. No corrí gates, ni `sui`, ni nada contra testnet; no edité ningún archivo del repo.
+
+## Veredicto
+
+**PASA CON CAMBIOS.** La TASK-4 está completa, no hay STOP sin levantar, las cifras del README coinciden con lo medido en las partes 2 y 3 y los rótulos "medido en #73" / "según el fuente del tag, no medido" / "inferido" están bien puestos. El cambio que pido es **uno** (🟡 P4-1: una violación de C-3 no declarada, de bajo riesgo real) y se resuelve con una nota del orquestador, sin tocar el README ni los anexos. El resto son sugerencias.
+
+| Severidad | Cantidad | Hallazgos |
+|---|---|---|
+| 🔴 BLOCKER | 0 | |
+| 🟠 MAJOR | 0 | |
+| 🟡 MINOR | 1 | P4-1 |
+| 🔵 SUGERENCIA | 7 | P4-2 a P4-8 |
+
+---
+
+## Respuestas por pregunta
+
+### (A) ¿Se hizo todo 4.1 a 4.9? ¿Algún STOP? ¿Algo a medias o cambiado sin declarar?
+
+- **4.1 a 4.9 completos.** 4.1: 16 hunks en `contracts/README.md` (20 `Edit` del DEV: 559, 563-570, 576-580, 582-585, 588-589 en el índice de herramientas de la transcripción), todos en pasajes que el handoff nombra (§6, `:243-252`). 4.2: `agents.md` (dos ediciones), `ESTANDARES.md:32`, `SMOKE_MULTIGAME.md:112` (P4). 4.3: `git diff origin/master -- .github/workflows/ci.yml` = 3 inserciones y 3 borrados en un solo hunk `@@ -243,12 +243,12 @@`, sin ediciones nuevas (el archivo no se toca desde `d66bff6`); `actionlint` no se corre, como manda 4.3. 4.4: costo y saldo (anexo 4.4 y reporte `:6242-6258`). 4.5: gates completos (anexos 4.5a-4.5o). 4.6: `check-deploy-image.sh` justificado. 4.7: controles finales (anexo 4.7a). 4.8: STATUS (dos filas, H14, "Siguiente"). 4.9: V-7 final (anexos 4.9a-4.9c) y "Datos para la compuerta" (`:6320-6334`, 13 puntos).
+- **STOP.** Ninguno aplicaba. S-1 (PV distinta de 147): no, PV 147 en la época 1328 (anexo 4.8b, consulta a la API pública, `referenceGasPrice` 1000). S-2 (release posterior o `lib.rs`/manifest distintos): no, `cmp` de `lib.rs` (300 900 B) y `manifest.json` (107 340 B) contra los de 1.3 sale idéntico; `MAX_PROTOCOL_VERSION` 147; la entrada "147" del manifest es `null`; la lista de releases `testnet-v*` empieza en `testnet-v1.86.1` (publicado 2026-12-15) sin nada posterior. S-9 y S-10 (gates y bytecode): 309 PASS / 0 FAIL, 173/173, `check` verde, `npm audit --omit=dev --audit-level=high` = "found 0 vulnerabilities". Un STOP de "fuera de §6" tampoco: ver (D).
+- **`check-deploy-image.sh` justificado.** Rehice los dos comandos de 4.6 contra el árbol de trabajo (solo lectura): 0 y 0. El pathspec es exactamente la lista blanca del `.dockerignore` (`package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`, `app/`, `contracts/scripts/{publish,deployment}.mjs`, `contracts/Published.toml`, `contracts/deployments/testnet.json`) y `git log 6f89dc3..HEAD` sobre esas rutas está vacío; `6f89dc3` (C′) es ancestro de HEAD. El bundle `index-Bqk2BeEe.js` (963 258 B, sha256 `4ac515b3…fa00`) es el de la 1.5 (`REPORTES_MULTIGAME_147.md:80` y `:1466`). El DEV lo declara como "justificado, no corrido", bien rotulado.
+- **V-7 final (4.9) cumple.** PV 147, época 1328 (la 1.3 dio 1327; el cambio de época está declarado y el orquestador lo escribió en U2.5 como "épocas 1327 y 1328, el mismo precio"), sin release posterior a 1.86.1, `lib.rs` y manifest idénticos a 1.3.
+- **Desviaciones declaradas** (`:6265-6270`): la lista está completa salvo **un** punto: ver P4-1 (C-3 con `sui --version`).
+
+### (B) Fidelidad de los documentos a lo medido
+
+Revisé cada afirmación nueva del README contra las partes 2 y 3 y contra el fuente que el handoff cita. Resultado: **todas tienen respaldo y rótulo correcto**; ninguna medición de la 1.83.0 se presenta como de la 1.86.1; ninguna inferencia se presenta como medida.
+
+U2.5 (`contracts/README.md:1494-1553`):
+- **E/R/B/P.** `:1499-1503`: P = 1 060 000 000 (4 módulos y 2 dependencias), cómputo 1 061 000 000, almacenamiento 87 301 200, `E` 1 146 667 363, `R` 1 145 679 462, `B` 1 147 667 363 (= `E` + 1 000 000). Coinciden con la parte 2 (`:2191-2197`) y con el anexo 4.4. La fórmula `1 SUI + 0,01 SUI por módulo + 0,01 SUI por dependencia` (`:1496-1498`) se atribuye al release y al PR 28637 (fuente, no medición) y el valor P se rotula "medido en #73". La frase "con el precio 1000 son 1000 veces el precio de gas o una constante: con un solo precio no se distinguen" es honesta.
+- **Sandbox de 5 módulos:** `E` 1 163 355 363, `R` 1 162 367 462, `B` 1 164 355 363: coinciden con la parte 3 (`P` = 1 070 000 000).
+- **S1 y S2 (recalculados).** S1 = ⌈máx(`B`, `E`, `R`) × 1,2⌉ = ⌈1 147 667 363 × 1,2⌉ = ⌈1 377 200 835,6⌉ = 1 377 200 836 MIST → 1,40 SUI (múltiplo de 0,05 al alza). S2 = S1 + máx(`B`, 1 061 000 262) = 1,40 + 1,147667363 = 2,547667363 → 2,55 SUI. Ambas, "en una sola fuente" (una moneda **o** el saldo de dirección), `:1494-1495` y `:1507-1509`. Coinciden con el anexo 4.4 y con la decisión (a) del orquestador. Nota: el script `jq` del anexo 4.4 trae los valores medidos escritos a mano (solo aritmética, ver P4-8).
+- **Tres tramos del presupuesto** (`:1523-1531` en la numeración del bloque): (i) por debajo de 1 061 000 000: rechazado al firmar, sin digest y sin cobro (medido con `test-upgrade --gas-budget` 1 060 000 000; texto en `REPORTES_MULTIGAME_147.md:2112` y `:3642-3645`); (ii) entre el mínimo y el neto: `InsufficientGas`, cobra **1 061 000 262** = 1 061 000 000 + 2 622 000 − 2 621 738 (medido con 1 100 000 000, **un solo punto**; el README lo dice y "no extiende el cobro a todo el tramo", exactamente lo que pidió F-2 de la nota del orquestador de la parte 2); (iii) desde el neto: éxito, rotulado "inferido del éxito con `B` > `R`; **no se midió como tramo**". Correcto.
+- **Reintento fallido** (`PackageUpgradeError { PackageIDDoesNotMatch }` en el comando 1, cobra 1 061 000 262, `gasData.budget` 1 062 988 163): coincide con la parte 2 (`:2160-2179`) y con el texto pegado por el orquestador en `:3660` y siguientes.
+- **Upgrade pagado desde el saldo de dirección** (`:1511-1517`): ADMIN con 0 monedas y 5 000 000 000 MIST de saldo de dirección, `gasData.payment` vacío, `E` = 1 146 667 363 igual a la corrida con moneda, `B` 1 147 667 363, almacenamiento 86 313 200 y reembolso 1 633 837 contra 87 301 200 y 2 621 738, `R` 1 145 679 363 (−99), saldo bajó exactamente `R`. Verifiqué la resta: 86 313 200 − 87 301 200 = −988 000 y 1 633 837 − 2 621 738 = −987 901, neto −99. El README conserva el límite que pidió F-10: "se midió con `test-upgrade` en la localnet; **no se midió** `sui client upgrade` pagado así en testnet", "se reprodujo la configuración de poco saldo de dirección, no la cuenta real del owner". `parseUpgradeOutput` lee las dos formas (el DEV lo dice y la parte 2 lo midió con `effects.accumulatorEvents`).
+- **Precedencia** (`:1526-1529`): rotulada "según el fuente del tag `testnet-v1.86.1`, **no medida en el caso mixto**; medido son los dos casos puros". Correcto como rótulo. Ver P4-5 (la fuente la leyeron el MID y el MAYOR en el handoff, no el DEV en la TASK-4).
+- **Error temprano de la PV 147** (`:1543-1545`): "según el fuente del tag, **no medido en #73**" y cita la línea del changelog de `lib.rs` ("Charge the pre-execution charge to transactions with an early error"). Correcto.
+- **Dos formas de juntar monedas** (`:1545-1553`): `merge-coin` con tercera moneda = 2 976 000 (1 000 000 + 1 976 000); PTB `sui client ptb --merge-coins gas "[@ID]" --gas-coin "@ID"` = 1 988 000 (1 000 000 + 988 000); `--gas-coin` sin `@` no arma el PTB (texto del error en `REPORTES_MULTIGAME_147.md:3677-3680`). Coinciden con la parte 2. Y el README **no** afirma la selección de varias monedas de la 1.86.1 (F-3): lo deja "comportamiento del cliente, no medido en #73" (`:1559`).
+- **U3** (`:1566-1571`): "`E` = 1 146 667 363 (medido con la PV 147, CLI `1.86.1`…)" y la cota de control sobre el `Gas estimado`: correcta. **`:1178`**: el reintento con el pubfile viejo "paga el cargo de la PV 143: medido en #73 con la PV 147, 1 061 000 262 MIST, ≈ 1,06 SUI" (sin el viejo "según el PR 28637; no medido"). **U5** (`:1607`) y **Recuperación** (`:1660`): la misma cifra y el mismo rótulo. Sin contradicción entre U2.5, U3, U5 y Recuperación.
+- **Reglas del nodo** (`:985-1008`, "Dependencias del protocolo"): "Medida con la **PV 147** (CLI `1.86.1`) en #73 (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146 y la CLI `1.86.0`, el 2026-12-15, el mismo resultado)". Coincide con las filas 18 y 19 de la parte 3 (atacante rechazado, control aceptado, cota de `ListEvents` 10/11/prefijo, clique caliente con `InvalidArgumentToPrivateEntryFunction` en el comando 1). Se conserva "se re-verifican en cada task de toolchain que suba la PV".
+- **Fixtures del grupo D** (`:599-609`): "las tres se capturaron con la CLI `1.86.0` (PV 146) y **siguen así por diseño**", "las cifras de gas de estas fixtures son 'medidas con la PV 146'", `duel-clock` "no se recapturó con la PV 147; verificada la identidad de bytecode de los 4 módulos". Es exactamente la rama 3b-min (M-9). Verifiqué los hashes de bytecode contra la parte 1 (`:108-111`) y contra `REPORTES_MULTIGAME_146.md:1465-1468`: `coinflip` ad956b0b…, `duel` 035b82c2…, `game` 477c83e5…, `house` 326b82e8…, iguales. Esto cierra la brecha de M-9 (ii) que dejé abierta en la revisión de la parte 3.
+- **Sandbox** (`:658-661`): "compiló sin ajustes con la CLI `1.86.1` en #73 (147), con los mismos tres avisos" (dos `WC09014` y un `WC09011`): los tres avisos están en los anexos de la parte 3 (`:5143-5163`).
+- **Restos viejos (iv).** Grepeé `contracts/README.md`, `agents.md`, `documents/ESTANDARES.md`, `documents/SMOKE_MULTIGAME.md` y `documents/STATUS.md`:
+  - "≥ 1,40 SUI en una moneda", "≈ 1,06 SUI según el PR 28637; no medido", "≈ 2,5 SUI": 0 restos en el README; la única mención del PR 28637 (`:1497`) es la fuente de la fórmula, no un rótulo de medida.
+  - Las 17 menciones de `1.86.0` / `PV 146` / `dea419e` en el README son todas **intencionales** y coinciden con la clasificación del DEV en el anexo 4.7a: grupo D (`:599`, `:603`, `:609`), historia de la 1.86.0 en el sandbox (`:658`), "con la PV 146 y la CLI `1.86.0`, el mismo resultado" (`:992`, `:998`, `:1006`, `:1499`, `:1568`, `:1699`).
+  - `STATUS.md:204` (la fila larga de #73) conserva "saldo de gas ≥ 0,5 SUI (el dry run de la localnet estimó ≈ 0,087 SUI)", "sin autorización de upgrade" y las cifras de TASK-1a con la CLI 1.84.0: es historia fechada de esa fila y no es un resto de la parte 4. No pido tocarla.
+- **Vallas de código:** 52 antes y 52 después (`^```), 0 líneas de valla en el diff, 72 con indentadas (par). Las tablas y listas tocadas (fila `duel-clock` `:609`, bloque U2.5 en viñetas) renderizan sin romperse (solo lectura; revisé que cada fila de tabla conserve el mismo número de columnas).
+- **Referencias de línea.** Las que el DEV cita en el reporte coinciden con el árbol: `:985` ("Dependencias del protocolo"), `:1247` (P-1), `:1473` (U2), `:1494-1553` (U2.5), `:1555` (U3), `:1652` (Recuperación). Sin referencias rotas.
+
+### (C) P-1
+
+- El párrafo nuevo en `contracts/README.md:1247` es **literalmente** el texto aprobado: extraje la línea 682 de `git show ef0e8c3:documents/HANDOFF_TOOLCHAIN_147.md` sin el prefijo "> " (1055 caracteres) y `grep -cFx` sobre el README da **1**. El hunk `@@ -1236,4 +1247 @@` reemplaza solo el párrafo viejo de 4 líneas ("`protocolVersion` debe ser la PV del framework de `Move.lock`…"). D-20261228-01 y D-20261228-02 existen en `documents/DECISIONES.md:13-27`.
+- U2.1 (`:1476`) conserva su semántica: "la CLI `1.86.1` cubre la PV 147; **si es mayor: no se sigue**". El texto nuevo de P-1 es compatible: la PV de testnet ≤ la `MAX_PROTOCOL_VERSION` de la CLI; el lock puede estar en un piso menor; "no publicar" si testnet > máximo de la CLI o el job dice "CLI atrasada" o "lock atrasado".
+
+### (D) Otros documentos
+
+- **`agents.md:232`.** La extensión autorizada: "`sui start` sale terminado por la señal ante SIGTERM (código 143 o 144 según el arnés); el harness marca el comando como fallido: es esperado. Lo que vale es: `kill -0` falla, con el 9000 el que sea (…) y no queda ningún `sui` vivo." Sustituye la frase vieja "1.83, 1.84, 1.86.0 y 1.86.1 salen con código 144". No lo atribuye a la CLI. Ver P4-2 sobre "según el arnés".
+- **`agents.md:316`.** La cota de `ListEvents` pasa a "medida … con la PV 147, CLI `1.86.1`, en #73 (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28)". Respaldo: fila 19 de la parte 3.
+- **`documents/ESTANDARES.md:32`.** Solo cambia el paréntesis de SEG-5 (el diff por palabras muestra `-146`/`+147`, nada más); las cifras de SEG-5 (4 397 200 / 7 399 200) están en la parte 3.
+- **`documents/SMOKE_MULTIGAME.md`.** P4 (`:112`): `1.86.1-a303423c9359` (solo eso cambia). P6 (`:114`, **A-7 redactado por el orquestador**): correcto y honesto. Dice que una cuenta que solo recibió SUI por faucet o por transferencia puede no tener moneda de gas, que la app arma la apuesta con `splitCoins(gas)` (verificado por el orquestador en `app/src/sui/transactions/duel.ts:63,94` y `game.ts:39`), que **no se midió con una cuenta así** (la localnet usó cuentas con monedas), que se verifica en el primer `create` y el primer `accept`, y que un fallo se registra como hallazgo de la app, no del contrato. Un matiz en P4-7.
+- **`documents/STATUS.md`.**
+  - *Fila 1* (`:56`): 0 warnings / 0 lints / 309 PASS, bytecode idéntico, `node --test` 173/173, app 2138 tests en 97 archivos, bundle 963 258 B, `npm audit` 13 (producción 0), testnet PV 147 (época 1328). Cada cifra está en el reporte (anexos 4.5a-4.5o).
+  - *Fila 2* (`:57`): `E`/`R`/`B`, sandbox, reintento, tramos, 2.8c, S1/S2, reglas del nodo con fecha y PV, SEG-5, grupo D, "143 o 144": todas coinciden con el reporte. Dice "(PV 147 medida)" y "medido con `test-upgrade`" donde corresponde.
+  - *H14* (`:173`): "sale terminado por señal … (código **143 o 144** según el arnés; lo que vale es: `kill -0` falla, …)": fiel a P3-12 (**no** atribuye el código a una versión). Dos detalles en P4-2.
+  - *"Siguiente"* (`:205`, reescrita por el orquestador): es verdadera y completa: la rama integró `master` y se re-midió; falta la revisión del MID y del MAYOR, la compuerta regenerada, la autorización nueva del owner (la anterior, D-20261215-01, ya no vale) y el upgrade con el recorrido de UX por el owner; P-1 editada según D-20261228-01; #98 se integra después (D-20261228-02). Desaparecieron los restos de "la branch de #73 sigue en la 1.86.0" y la cita `contracts/README.md:754-757`.
+- **Fuera de §6.** `git diff --stat` de `5b5cdc7` y de `c3f2e5b`: solo `agents.md`, `contracts/README.md`, `documents/ESTANDARES.md`, `documents/SMOKE_MULTIGAME.md`, `documents/STATUS.md` y `documents/REPORTES_MULTIGAME_147.md`. **0 archivos** fuera de `documents/**/*.md` más `agents.md` y `contracts/README.md` (ambos `.md`). `git log -1 -- . ':(exclude)documents' ':(exclude,glob)**/*.md'` = `ebeefc1`. Nada en `contracts/sources`, `tests`, fixtures ni scripts. La única edición fuera de lo escrito en §6 es la extensión autorizada de `agents.md:232`, y las tres del orquestador (fila "Siguiente", "épocas 1327 y 1328" en U2.5 y A-7 de P6), todas declaradas en la nota del orquestador (`:6097-6121`).
+
+### (E) Gates (recontados desde los anexos, no de la prosa)
+
+- `sui move build`, `--lint`, `sui move test`: **309 líneas `[ PASS`**, 0 `FAIL`, "Total tests: 309; passed: 309; failed: 0", **0 avisos**, 0 lints (anexos 4.5a-4.5c). Cada comando muestra `test "$(sha256sum <ruta literal sui-v1.86.1> …)" = 2eff15ea…12ae6c && … printf 'n\n' | <ruta literal> move …` **en el mismo comando** (C-3 cumplido en los `sui move`).
+- `node --test`: **173 `✔`, 0 `✖`** (0 fallos, cancelados, omitidos ni todo); `check`: "1 despliegue(s) válidos y coherentes con Published.toml".
+- App: `npm ci` (293 paquetes añadidos, 295 auditados), `npm audit signatures` (292 firmados, 143 con atestaciones), **`npm audit --omit=dev --audit-level=high` = "found 0 vulnerabilities"**, lint y typecheck en 0, vitest **97 archivos / 2138 tests**, bundle `index-Bqk2BeEe.js` 963 258 B con el mismo sha256 que 1.5.
+- **`npm audit` completo en 13** (`{"info":0,"low":0,"moderate":10,"high":1,"critical":2,"total":13}`; solo de desarrollo: `cross-spawn` y `vite` críticos, `parse5` *high*, el resto *moderate*). El handoff y #94 decían 12. **Está explicado y declarado**: la parte 1 (`:24`, `:38`, `:82`) dice que el *high* nuevo es `parse5` (GHSA-wp8c-jm64-5g84, dependencia transitiva de desarrollo) y que producción sigue en 0; la parte 4 lo vuelve a medir en 13 sin cambio. La fila de STATUS dice "13 (producción 0)" sin nombrar la causa (P4-3).
+
+### (F) Reglas y limpieza
+
+- **Direcciones (solo conteos).** Conjunto de 20 y conjunto de 5: **0 y 0** sobre el tramo de la parte 4 (1456 líneas), **0 y 0** sobre la suma de los 32 `anexo-147-4.*.txt`, **0 y 0** sobre `git show 5b5cdc7` y sobre `git show c3f2e5b`; 0 sobre `README`, `STATUS` y `agents.md`. Controles con dientes (para saber que el conteo detecta): `duel-tx.localnet.json` contra el conjunto de fixtures da 86 y `localnet-upgrade-duel-coinflip.json` contra el de 20 da 10. Los 33 `raw-147-4.*.txt` dan 0 con el conjunto de 5 (esperado: la TASK-4 no abrió ninguna localnet).
+- **Patrones.** Nombre de usuario del sistema o del repositorio: 0 y 0 (diff y tramo). `/home/` o `/Users/`: 1 y 1, **la misma línea**, la que cita el patrón de §R-6. Carpetas de sesión del arnés: 1 y 1 (la misma línea). Claves y frases (`suiprivkey`, `mnemonic`, `seed phrase`): 2 en el diff (una línea de contexto de SEG-3 en `ESTANDARES.md` y la cita del patrón) y 1 en el tramo (la cita): todas benignas. Las direcciones abreviadas `xxxx…xxxx`: 0. Palabras de cierre en los mensajes de los dos commits: 0.
+- **Espacios finales.** `git diff --check`: 0 en `5b5cdc7`, 12 líneas en `c3f2e5b`, todas dentro de salidas pegadas en los anexos (🔵 P4-8).
+- **Transcripción del DEV, TASK-4** (87 `Bash` y 47 `Write`/`Edit`, como cuenta el orquestador): 0 `rm`/`rmdir`/`shred`; 0 escrituras de git (solo `status`, `diff`, `show`, `log` y `stash list`); 0 `sui client`/`keytool` en comandos directos; 0 heredoc; 0 `sed -i`/`tee`/`node -e`/`python -c`; 0 segundo plano; 0 `sudo`/Railway/Chrome/`docker` (las coincidencias de `docker` son los nombres `Dockerfile` y `.dockerignore` del comando de 4.6). Red: solo `curl` por `POST` a la API pública de testnet y `gh api` con `GET` (anexo 4.8b). Las redirecciones a archivos del scratchpad son las declaradas (extracción del texto de P-1, las líneas viejas de U2.5 y las dos copias finales de `lib.rs` y `manifest.json`); `cat anexo >> reporte` arma el reporte.
+- **Los deslices de C-13 que el DEV declara están bien contados:** un `echo done` real (llamada 536, la de `c2-147-4.sh`) y dos símbolos sin efecto `echo_=0` (llamadas 621 y 647). **No encontré otro `echo` ni `printf` suelto.** Lo que sí encontré, y no está declarado: P4-1 (C-3).
+- **Los diez `*-147-4.sh`:** revisados por patrón (sin `rm`, sin escritura de git, sin `docker`, `suiup`, `sudo`, Railway ni `sui client`); leí completos `c2-147-4.sh` y `gates-contracts-147-4.sh`. El único `sui` de los scripts es `move build/test` con la guarda de hash y `printf 'n\n' |`, **salvo** `sui --version` en `c2-147-4.sh:21` (P4-1).
+
+### (G) ¿Alcanzan "Datos para la compuerta" y las partes 1 a 3 para regenerar `COMPUERTA_PREUPGRADE_MULTIGAME.md` para C″ (`ebeefc1`) sin re-medir?
+
+**Sí, con las salvedades de abajo, que son del MID al regenerar y no un faltante del DEV** (los 13 puntos de `:6320-6334` son exactamente los que pide 4.9 del handoff). No regeneré la compuerta (es otra tarea).
+
+Cubierto con evidencia de PV 147: puntos 1 (línea base y SHA de los binarios), 2 (upgrade, 24 `typeOrigins`, `House`, `UpgradeCap`, sin delta), 3 (bytecode), 4 (SEG-5), 6 (C2 y C4), 8 (gate de app, parte 4), 9 (presupuesto, reintento y error temprano), 12 (sondas de clique caliente), 13 (cota de `ListEvents`), 14 (smoke de testnet con A-7), 16 (tabla de gasto, barrido, reglas del protocolo, upgrade), 17 (grep de §R-6), las tablas de costo y S1/S2 (`:6242-6258`).
+
+Lo que falta o que la compuerta nueva debe decir de otra forma:
+1. **Fila 15 (control de `_for_testing` y visibilidad con un `build` de producción de la 1.86.1).** Ninguna de las partes 1 a 4 corre `strings … | grep -c _for_testing` (0 coincidencias en el reporte). Se apoya en la **identidad de bytecode** de los cuatro módulos entre 1.86.1, 1.86.0 y `REPORTES_MULTIGAME_146` (parte 1, `:108-111`; punto 3 de los datos): el bytecode es idéntico, así que la salida del control es idéntica, y el handoff mismo dice que cualquier diferencia habría sido S-3(c). La compuerta nueva debe decir "**por identidad de bytecode, no re-medido con la 1.86.1**", no "CUMPLE con la 1.86.1".
+2. **Fila 13 (sondas de compilación de `Collected`):** igual que la compuerta anterior, los mensajes de V-14 son de la 1.84.0; la parte 3 midió el clique caliente con la PV 147 pero no repitió las sondas de compilación. Mantener la "pregunta al MAYOR".
+3. **Fila 1 (CI en verde sobre el `H` final):** depende de la CI del PR, que corre después del push; no está en el reporte.
+4. **"Huella" de los archivos que no son `.md` en C″:** dato de `git` (C″ = `ebeefc1`, 0 archivos fuera de `documents/**/*.md` cambiados desde entonces); lo regenero yo.
+5. **Autorización del owner:** la anterior (D-20261215-01) está obsoleta y la compuerta anterior citaba "≥ 1,40 SUI en una sola moneda", "≈ 1,06 SUI … no medido" y "≈ 2,5 SUI": hay que reemplazarlas por S1 1,40 / S2 2,55 SUI en una sola fuente, el cobro medido 1 061 000 262 y el cuadro "medido / según el fuente / inferido / no medido" de la sección 7 de los datos.
+6. **Pendientes que la compuerta debe declarar como no medidos:** el caso mixto (moneda de gas más saldo de dirección), `sui client upgrade` pagado desde el saldo de dirección en testnet, el cargo previo a un error temprano de la PV 147, el tramo "desde el neto" y la selección de varias monedas de la 1.86.1.
+
+### (H) Coherencia y redacción del reporte
+
+- **Sin contradicciones internas** entre el cuerpo del DEV, la tabla de §8, "Datos para la compuerta" y los anexos en cifras ni en rótulos.
+- **Citas sin anexo propio.** El DEV declara dos (el texto del rechazo del tramo (i) y el PTB sin `@`) que viven en la parte 2 (`:6274`). **Verificado:** el texto del rechazo está en la tabla de 2.5b (`REPORTES_MULTIGAME_147.md:2112`) y completo, con su línea de contexto, en la nota del orquestador de la parte 2 (`:3636-3645`); el error del PTB sin `@` ("Expected an address", "Addresses or object IDs require the character '@' in front") está en la misma nota (`:3677-3680`) y descrito en `:2157`. La afirmación del orquestador (punto 6 de su nota) es correcta.
+- **Tabla de §8 (filas 1 a 26, `:6223-6240`).** Las filas 1 a 11 y 10b coinciden con la tabla que el orquestador completó para la parte 2 (`:3700` y siguientes) y con la parte 1; las filas 12 a 25 remiten a la tabla de la parte 3 (que revisé). **Fila 26:** "PASA, con la diferencia ya declarada del código de `sui start`": PV 147 época 1328, `referenceGasPrice` 1000, sin release posterior, 19000 libre, 9000 ajeno igual, `~/.sui` idéntico (`ef12fd09615f`), `localnet.json` ausente, `pgrep -c -x sui` = 0, ningún `rm`; `sui start` terminó con 144 en G-1 y 143 en G-2. Todo respaldado en los anexos 4.7a y 4.9a-4.9c. Un detalle en P4-4.
+- **Afirmaciones sin anexo.** Todos los errores y rechazos que sostienen una conclusión tienen su texto pegado (anexos 4.1e-4.1g para los hunks, 4.8 para los PTB, 4.9 para V-7). Los cuatro puntos "no medido" del reporte (`:6320-6334`, puntos 7 y 9) se rotulan como tales.
+
+---
+
+## Hallazgos
+
+### P4-1 🟡 MINOR: `sui --version` sin la guarda del hash y con el nombre `sui` (C-3), no declarado
+
+- **Dónde.** `c2-147-4.sh:21` (script del scratchpad corrido por `capture.sh`; salida en el anexo 4.0, línea "sui 1.86.1-a303423c9359", reporte `:6339` y siguientes). El DEV declara en `:6152` que "el binario … de hash `2eff15ea…12ae6c` se comprobó **en el mismo comando** de cada `sui move`, anexos 4.5a-4.5c; `printf 'n\n' |` delante de cada `sui`".
+- **Qué.** El script ejecuta `printf 'n\n' | sui --version` con el **nombre** `sui` y sin `test "$(sha256sum …)" = …` en el mismo comando. C-3 (`HANDOFF_MULTIGAME_147.md:169`) dice: "Toda invocación de `sui` (también `--version`) lleva `printf 'n\n' |` delante **y** la comprobación del hash en el mismo comando … **no se usa el nombre `sui`**". Lo del `printf 'n\n' |` sí se cumple. La lista de deslices de C-13 (`:6265-6270`) y la frase de `:6152` no lo mencionan. La auditoría mecánica del orquestador (`:6101`, punto 1: "`sui` sin `printf 'n\n' |` delante: 0") busca la ausencia del `printf`, no la ausencia del hash, así que no lo atrapa.
+- **Por qué importa.** C-3 viene de una lección de #94: confiar en el nombre `sui` es lo que dejó pasar un binario equivocado una vez. Aquí el riesgo real es **bajo**: la salida (`sui 1.86.1-a303423c9359`) es la esperada, el hash del binario se verificó completo en 1.1 y en cada `sui move` de 4.5a-4.5c (el handoff dice que el `sui` por defecto es un archivo con el mismo hash), y `~/.sui` quedó idéntico (`ef12fd09615f`). Pero la regla es explícita y el reporte afirma lo contrario sin matiz, y un reporte que se transcribe sin editar tiene que traer sus deslices declarados.
+- **Propuesta.** Una nota del orquestador (no se edita el texto del DEV) que declare: "El anexo 4.0 corrió `sui --version` con el nombre `sui` sin la guarda de hash (C-3); la versión impresa es la 1.86.1, el hash se verificó completo en 1.1 y en 4.5a-4.5c, y `~/.sui` no cambió. No se repite." No hace falta re-medir. La auditoría del orquestador debería buscar también `sui` fuera de una línea con `sha256sum` (para la próxima parte).
+
+### P4-2 🔵: "según el arnés" y el paréntesis de H14
+
+- **Dónde.** `agents.md:232`, `documents/STATUS.md:173` (H14), `REPORTES_MULTIGAME_147.md:6240` (fila 26).
+- **Qué.** (a) El texto nuevo dice "código 143 o 144 **según el arnés**": atribuye la diferencia a una causa (el arnés) que **nadie midió**; lo que se midió es 144 en G-1 y 143 en G-2 de la misma CLI en el mismo equipo (P3-12 recomendó "143 o 144 (cierre por SIGTERM…)" y **sin** atribuir la causa). (b) El paréntesis de H14 sigue listando "la 1.84 se midió en #75, … la 1.86.0 en #85 … y la 1.86.1 en #94" justo detrás de "143 o 144": se puede leer como que esas mediciones dieron 143 o 144 (dieron 144), y no cita la medición de #73 donde apareció el 143.
+- **Por qué importa.** Es un texto de referencia que el próximo agente leerá; una causa no medida escrita como hecho se repite.
+- **Propuesta.** Quitar "según el arnés" (o "que no se atribuye a la CLI ni a una causa medida") y añadir "(144 en #75, #85 y #94; 143 y 144 en #73)". No bloquea.
+
+### P4-3 🔵: STATUS fila 1 (wording) y la causa del `npm audit` 13
+
+- **Dónde.** `documents/STATUS.md:56`; `REPORTES_MULTIGAME_147.md:6316` ("Snippet de STATUS usado") contra `:6613` (diff real en el anexo 4.2b); parte 1 `:40` y `:220`.
+- **Qué.** (a) El archivo trae "(los 7 rojos de la fusión eran la CLI de `REAL_SUI_VERSION_OUTPUT` y la fixture de upgrade)", que **sí** es el texto del snippet del handoff (`HANDOFF_MULTIGAME_147.md:361`), pero el "Snippet de STATUS usado" del reporte (`:6316`) no lo trae, y la parte 1 (`:40`) dice "una única causa" (`REAL_SUI_VERSION_OUTPUT`); el handoff (`:11`, discrepancia 2) explica el segundo acoplamiento (la fixture comparada byte a byte). El archivo es fiel al handoff; es el snippet del reporte el que se acortó. (b) La parte 1 (`:220`) prometió que el snippet diría 13 "con esa causa" (`parse5`); la fila dice solo "13 (producción 0)".
+- **Por qué importa.** Trazabilidad menor: quien compare la fila con el reporte ve dos textos distintos.
+- **Propuesta.** Una frase en la nota del orquestador ("la fila 1 conserva el paréntesis del snippet del handoff; el 13 es el *high* `parse5` de desarrollo, ver 1.5"). No hace falta tocar STATUS.
+
+### P4-4 🔵: la fila 26 y el tramo "terminó con 144 en G-1 y 143 en G-2"
+
+- **Dónde.** `:6240`.
+- **Qué.** La fila 26 dice que el texto "ya lo dice así, sin atribuirlo a una versión", pero con "según el arnés" (P4-2) lo atribuye a una causa. Por lo demás la fila es correcta y completa.
+- **Propuesta.** Se resuelve con P4-2.
+
+### P4-5 🔵: la fuente de la precedencia no la releyó el DEV en la TASK-4
+
+- **Dónde.** `contracts/README.md:1526-1529`.
+- **Qué.** "Según el fuente del tag `testnet-v1.86.1`" se apoya en la lectura de `select_gas_with_fullnode` que hicieron el MID y el MAYOR en el handoff (M-13, discrepancia 4, v1.1/v1.2); en la TASK-4 el DEV solo trae `lib.rs` y el manifest para S-2. El rótulo es correcto ("no medida en el caso mixto"), pero el README no dice **qué archivo ni qué función** del tag.
+- **Propuesta.** Citar en el README el nombre de la función (`select_gas_with_fullnode`) y que se leyó en el tag `testnet-v1.86.1`; así el owner puede ir al fuente si el caso mixto le toca.
+
+### P4-6 🔵: el anexo 4.0 termina con `exit=1` sin explicación
+
+- **Dónde.** Anexo 4.0 (`:6339` y siguientes), línea final.
+- **Qué.** El anexo termina en `exit=1`: es el `pgrep -c -x sui` = 0 (sin procesos; `pgrep` devuelve 1 cuando no hay coincidencias), no un error del arranque. No se explica en el texto.
+- **Propuesta.** Una frase en la nota del orquestador. Sin consecuencias.
+
+### P4-7 🔵: A-7 cita una etiqueta que ningún anexo muestra
+
+- **Dónde.** `documents/SMOKE_MULTIGAME.md:114` ("`sui client gas` lo muestra como 'address balance'").
+- **Qué.** Los anexos muestran los **campos** `addressMistBalance` y `addressSuiBalance` en JSON, no una etiqueta "address balance" en la salida de texto.
+- **Propuesta.** Decir "`sui client gas` muestra el saldo de dirección aparte de las monedas (campos `addressMistBalance` y `addressSuiBalance` en JSON)" o quitar las comillas. No cambia lo que el owner tiene que hacer.
+
+### P4-8 🔵: higiene menor
+
+- **Dónde.** `git diff --check` de `c3f2e5b` (12 líneas con espacios finales dentro de salidas pegadas en los anexos); anexo 4.4 (script `jq` con los valores medidos escritos a mano); README `:1515` ("la diferencia de 99 MIST no se explicó").
+- **Qué.** (a) Los espacios finales son parte de la salida literal pegada; no se tocan. (b) El script del anexo 4.4 solo comprueba la aritmética de los valores que le pasa (que sí coinciden con los anexos de las partes 2 y 3, que revisé); no recalcula desde los JSON. (c) La diferencia de 99 MIST (almacenamiento −988 000 y reembolso −987 901, neto −99) se calcula pero la causa no se midió; el README lo dice bien ("no se explicó").
+- **Propuesta.** Ninguna acción; queda anotado.
+
+---
+
+## Qué le pido al orquestador
+
+1. **Una nota del orquestador** (después del reporte del DEV, como las de las partes 2 y 3) que declare P4-1 (C-3 con `sui --version`) y absorba P4-2 a P4-6 en una o dos frases. No hay que editar ni el README ni los anexos ni el reporte del DEV.
+2. Opcional (🔵 P4-2, P4-5, P4-7): tres retoques de redacción en `agents.md:232`, `STATUS.md:173`, `contracts/README.md:1526-1529` y `SMOKE_MULTIGAME.md:114`. Pueden esperar al housekeeping de después del merge si el orquestador prefiere no abrir otro commit antes de la compuerta.
+3. **Regenerar `COMPUERTA_PREUPGRADE_MULTIGAME.md` para C″** (`ebeefc1`) es posible con la parte 4 y las partes 1 a 3; ver (G) para lo que la compuerta tiene que rotular distinto (fila 15 por identidad, fila 13, el cuadro de "no medido").
+4. La lista de borrados del scratchpad que el orquestador reserva para el dueño (decisión (f)) **no tiene que esperar por mí**: ya no necesito los conjuntos de direcciones ni los crudos de la parte 4.
+
+Propuesta de mensaje de commit para la nota (en inglés, sin palabras de cierre seguidas de un número de issue):
+
+```
+docs: add the MID review of part 4 and declare the C-3 slip in the multigame 147 report
+
+The review passes with changes: one MINOR (a bare `sui --version` without the
+hash guard in the part-4 startup script) and seven suggestions. No contract,
+fixture, script or test file is touched.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+## Lo que no verifiqué
+
+- **No corrí ningún gate ni ningún `sui`**: recontamos los 309 PASS, los 173 `✔`, el 2138 de vitest y los hashes **desde los anexos** (mis conteos son de líneas pegadas, no de una corrida mía).
+- **No releí `lib.rs` ni el manifest del tag** ni la función `select_gas_with_fullnode`: el cargo previo a un error temprano y la precedencia se aceptan como "según el fuente del tag, no medido", tal como rotula el README.
+- **No leí línea por línea las 1456 líneas del tramo de la parte 4**: conté y busqué por patrones (direcciones, claves, rutas, palabras de cierre), leí completos el reporte del DEV (`:6124-6335`), la nota del orquestador (`:6097-6121`) y los anexos 4.0, 4.4, 4.8b y 4.9; revisé por muestreo y por conteo los de gates (4.5a-4.5o).
+- **De los diez `*-147-4.sh`** leí completos dos (`c2-147-4.sh`, `gates-contracts-147-4.sh`); los demás por patrones de comandos prohibidos.
+- **No verifiqué** que el render de GitHub de las tablas y listas del README sea el esperado (solo la estructura: 52 vallas, mismas columnas por fila).
+- **No verifiqué la CI del PR** sobre el head final (todavía no hay PR actualizado).
+- **No revisé** la clasificación completa del anexo 4.7a del DEV más allá de los restos que busqué yo mismo (README, `agents.md`, `ESTANDARES.md`, `SMOKE_MULTIGAME.md`, `STATUS.md`).
+- **No verifiqué** la afirmación del orquestador de que las líneas `+` del diff "no traen" valores de 40 a 64 hex (solo conté direcciones y patrones sensibles).
+
+## Controles (solo conteos)
+
+| Control | Resultado |
+|---|---|
+| Conjunto de 20 direcciones sobre el tramo de la parte 4 (1456 líneas) / conjunto de 5 | 0 / 0 |
+| Ídem sobre la suma de los 32 `anexo-147-4.*.txt` | 0 / 0 |
+| Ídem sobre `git show 5b5cdc7` y sobre `git show c3f2e5b` | 0 / 0 y 0 / 0 |
+| Ídem sobre `contracts/README.md`, `documents/STATUS.md`, `agents.md` (conjunto de 20) | 0, 0, 0 |
+| Controles con dientes (`duel-tx.localnet.json` contra el conjunto de fixtures; `localnet-upgrade-duel-coinflip.json` contra el de 20) | 86 y 10 |
+| `raw-147-4.*.txt` con el conjunto de 5 | 0 de 33 |
+| Nombre de usuario del sistema o del repositorio en diff y tramo | 0 / 0 |
+| `/home/` o `/Users/` en diff y tramo | 1 / 1 (la misma línea, el patrón de §R-6) |
+| Carpetas de sesión del arnés en diff y tramo | 1 / 1 (la misma línea) |
+| `suiprivkey`, `mnemonic`, `seed phrase` en diff y tramo | 2 / 1 (benignas) |
+| Direcciones abreviadas `xxxx…xxxx` | 0 |
+| Palabras de cierre en los dos commits | 0 |
+| `git diff --check` en `5b5cdc7` / `c3f2e5b` | 0 / 12 (salidas pegadas) |
+| `[ PASS` / `FAIL` / avisos / lints | 309 / 0 / 0 / 0 |
+| `node --test` `✔` / `✖` | 173 / 0 |
+| vitest (archivos / tests) | 97 / 2138 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilidades |
+| `npm audit` completo (moderate / high / critical / total) | 10 / 1 / 2 / 13 |
+| Vallas de código del README antes / después | 52 / 52 |
+| Hunks del README | 16 |
+| Archivos cambiados fuera de `documents/**/*.md` más `agents.md` y `contracts/README.md` desde `ebeefc1` | 0 |
+| Comandos de 4.6 | 0 y 0 |
+| `ci.yml` contra `origin/master` | 3 inserciones, 3 borrados, 1 hunk |
+| Transcripción del DEV, TASK-4: `rm`/`rmdir`/`shred`; escrituras de git; `sui client` directo; heredoc; `sed -i`/`tee`/`node -e`/`python -c`; segundo plano; `sudo`/Railway/Chrome | 0 en cada uno |
+| `echo` a pantalla / símbolos `echo_=` | 1 / 2 (declarados) |
+| `sui` por nombre sin guarda de hash | 1 (P4-1, no declarado) |
+| Hallazgos | 0 🔴, 0 🟠, 1 🟡, 7 🔵 |

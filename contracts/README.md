@@ -1517,7 +1517,8 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
      testnet** (solo `test-upgrade` en localnet; la salida así pagada trae `payment` vacío y `effects.accumulatorEvents`, y `publish.mjs upgrade`
      no se corrió con esa vía: `parseUpgradeOutput` lee las dos formas, el resto no se probó), el caso **mixto** (monedas y saldo de
      dirección a la vez) y la cuenta real del owner.
-   - **Precedencia (según el fuente del tag `testnet-v1.86.1`, no medida en el caso mixto):** si el saldo de dirección cubre el
+   - **Precedencia (según el fuente del tag `testnet-v1.86.1`, `select_gas` de `sui-rpc-api` y `select_gas_with_fullnode`, leídos al
+     preparar el handoff de la re-medición; no medida en el caso mixto):** si el saldo de dirección cubre el
      presupuesto, la CLI lo usa **aunque haya monedas**; si no, usa las monedas; las dos fuentes **no se suman** para un upgrade. Lo
      medido son los dos casos puros (con moneda; sin monedas y con saldo de dirección suficiente).
    - **El presupuesto, en tres tramos** (medido en #73 con la PV 147 con `test-upgrade --gas-budget` en el upgrade de 4 módulos y 2
