@@ -6090,3 +6090,1463 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - Anexos regenerados desde crudos y comparados: 14 de 14 idénticos.
 - Anexos del reporte contra los archivos `anexo-147-3.*.txt`: idénticos (1 640 líneas).
 - Archivos del repo modificados por mí: 0. Procesos que lancé: 0.
+
+
+---
+
+## Parte 4 — TASK-4 (punto de control 4): nota del orquestador
+
+**Verificaciones del orquestador (2026-12-28; solo lectura sobre el árbol y el scratchpad; la única escritura en el repo fueron las ediciones de documentos que se declaran abajo).**
+
+1. *Auditoría mecánica de la transcripción del DEV* (`audit_dev.sh`; acumulada de las cuatro partes, deduplicada: 422 comandos Bash distintos y 167 Write/Edit; con la parte 3 eran 335 y 120, es decir, la TASK-4 agrega 87 y 47). Heredoc 0, `sed -i` 0, `node -e`/`python3 -c` 0, `rm`/`rmdir`/`shred` 0, `pkill`/`killall` 0, `docker` 0, `suiup` 0, faucet/`new-address`/regenesis 0, `gh` con `-f`/`-F`/`-X` 0, Railway/Chrome/`sudo`/segundo plano (`&`) 0, `cat`/`head`/`tail` de `~/.sui` 0, `sui` sin `printf 'n\n' |` delante 0. `sui client`/`keytool`: 43, **los mismos de las partes 2 y 3** (la TASK-4 no agrega ninguno: no abrió ninguna localnet). El `echo` sube de 10 a 11 (el `echo done` que el DEV declara, a pantalla); los dos símbolos `echo_=` que declara no son llamadas a `echo`. Escrituras con Write/Edit de la TASK-4 en el repo: solo `agents.md` (2 en total), `contracts/README.md` (20), `documents/ESTANDARES.md` (1), `documents/SMOKE_MULTIGAME.md` (1) y `documents/STATUS.md` (2); los 8 + 5 de `deployment.test.mjs` y `publish.test.mjs` son de la TASK-2 (ya commiteados en `ebeefc1`). Las redirecciones de salida a archivos nuevos del scratchpad son las de las excepciones del handoff (`sed -n … > p1-texto-147-4.txt`, `awk 'NR>=1493 && NR<=1520' contracts/README.md > u25-antes-147-4.txt`, `gh api … > lib147.final.rs`, `cat anexo >> reporte`).
+2. *Scripts auxiliares de la parte 4* (los diez `*-147-4.sh`, que la auditoría no ve porque viven en archivos escritos con Write): leídos por el orquestador; ninguno contiene `rm`, `git` que escriba, `docker`, `suiup`, `sudo`, Railway ni `sui client`; el único `sui` es `move build`/`move test` con la guarda de hash del binario 1.86.1 en el mismo comando y `printf 'n\n' |` delante; las únicas llamadas de red son las lecturas públicas de 4.9 (consulta GraphQL por `POST` a la API pública de testnet y `gh api` con `GET`).
+3. *Cierre al recibir la parte*: HEAD `d66bff6`, exactamente cinco archivos modificados y ninguno sin seguimiento, sin stash, ningún proceso `sui`, 19000 libre, el 9000 ajeno con las mismas dos líneas de escucha, `~/.sui` con una sola entrada (`client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`), `~/.move` 229136, y los tres scripts auxiliares con los mismos sha256.
+4. *Lectura completa*: el orquestador leyó entero el diff de los cinco documentos (212 líneas) y el reporte (1427 líneas, incluidos los anexos 4.0 a 4.10; las 309 líneas `PASS` y las 173 `✔` de `node --test` se contaron en vez de releerse una por una: 309 `PASS`, 0 fallos, 173 `✔`, 0 `✖`). **P-1 verbatim, verificada de forma independiente:** el texto extraído de `git show ef0e8c3:documents/HANDOFF_TOOLCHAIN_147.md` (línea 682, sin el `> `) aparece **una** vez como línea idéntica en `contracts/README.md` (`grep -cFx` = 1), y el hunk reemplaza solo el párrafo anterior.
+5. *Aritmética recalculada*: `S1` = ⌈1 147 667 363 × 1,2⌉ = ⌈1 377 200 835,6⌉ = 1 377 200 836 MIST → 1,40 SUI; `S2` = 1,40 + 1,147667363 = 2,547667363 → 2,55 SUI; cobro de 1 061 000 262 = 1 061 000 000 + 2 622 000 − 2 621 738; `merge-coin` 1 000 000 + 1 976 000 = 2 976 000 y PTB 1 000 000 + 988 000 = 1 988 000; upgrade desde el saldo de dirección: storage −988 000 y rebate −987 901 ⇒ `R` −99 (86 313 200 − 87 301 200 = −988 000; 1 633 837 − 2 621 738 = −987 901). Todo coincide con lo que dicen el README y la tabla del reporte.
+6. *Evidencia citada que el reporte dice no tener en anexo propio* (decisión (c) del DEV): el texto del rechazo del tramo (i) (`Gas selection failed … Gas budget: 1060000000 is lower than min: 1061000000`) **sí está en este archivo**, en la tabla de 2.5b y en la nota del orquestador de la parte 2 (F-1), y el primer intento de 2.8b con `--gas-coin` sin `@` (error de análisis del PTB, sin transacción ni digest) también está en la nota de la parte 2.
+7. *Bundle*: `index-Bqk2BeEe.js`, 963 258 B, sha256 `4ac515b3…fa00`, es el mismo que consta en la parte 1 (1.5).
+8. *§R-6 y control de direcciones sobre el reporte de la parte 4 y sobre las líneas `+` del diff de documentos*: grep 1: 29 valores distintos de 40 a 64 hex en el reporte (4 no estaban en `HEAD`: el SHA `d66bff6…` y tres IDs de objetos de partidas de la génesis desechable de G-2, `DOPEN`, `DA5` y `DA20`, que trae el anexo 4.8) y **0** en las líneas `+` del diff; grep 2: 14 valores `0x` + 8 o más hex en el reporte (IDs de paquete y de objeto de G-2, y los de `Move.lock`/`STATUS.md` ya citados) y 0 en el diff; grep 3: 1 línea en el reporte, la que cita el patrón, y 0 en el diff; grep 4: **0** en las dos. **C-7, solo conteos: 0 con cada uno de los siete conjuntos** (3, 7, 10, 5 de G-1, 15, 5 de G-2 y 20) sobre el reporte, **0** sobre cada uno de los 32 archivos `anexo-147-4.*.txt` (suma 0) y 0 sobre el diff. Nombres de usuario, de login y de sesión: 0. Palabras de cierre de issues: 0 y 0 (dos pasadas).
+
+**Ediciones del orquestador sobre los documentos (no sobre el texto del DEV), ya en el mismo commit que las del DEV:** (1) `documents/STATUS.md`, fila "Siguiente": reescrita (la rama ya integró `master` y se re-midió; falta la revisión del MID y del MAYOR, la compuerta, la autorización nueva y el upgrade con el recorrido de UX del owner; P-1 editada; #98 se integra después, D-20261228-02); (2) `contracts/README.md`, U2.5: "época 1327" pasa a "épocas 1327 y 1328, el mismo precio" (el V-7 final dio 1328). **Y una edición posterior, en el commit de esta nota:** `documents/SMOKE_MULTIGAME.md`, fila P6, **A-7**: una cuenta que solo recibió SUI por faucet o por transferencia puede tener solo saldo de dirección; la app arma la apuesta con `splitCoins(gas)` y eso **no se midió con una cuenta así** (la localnet de #73 usó cuentas con monedas); se verifica en el primer `create` y el primer `accept` del recorrido de UX y, si falla, es un hallazgo de la app y no del contrato.
+
+**Decisiones del orquestador sobre lo que pide el DEV (no hay STOP levantado).**
+
+- **(a)** `S1` = 1,40 SUI y `S2` = 2,55 SUI **confirmados** como cifras del README (mínimo para un intento y recomendado para un intento y un reintento, en una sola fuente); la aritmética coincide (punto 5). Lo que haya que pedir o juntar lo calcula el orquestador **fuera del repo** con el saldo real del owner (C-6).
+- **(b)** P-1 **editada**, verificada, y **no queda pendiente** (Q-8).
+- **(c)** Las dos citas de la parte 2 se aceptan sin anexo nuevo (punto 6): el texto vive en este archivo.
+- **(d)** La época: se actualizó a "épocas 1327 y 1328" (ver arriba).
+- **(e)** Se guarda esta parte con sus anexos 4.0 a 4.10 (el reporte del DEV se transcribe sin editar) y el orquestador **corrió `audit_dev.sh`** (punto 1).
+- **(f)** La lista de borrados del DEV es del orquestador y **solo con la autorización del dueño**: `<scratchpad>/g2-147`, los crudos `raw-147-*`, los conjuntos de direcciones y los temporales de las partes 3 y 4; **se pide al dueño después de la revisión del MID de esta parte**, porque el MID puede necesitar los conjuntos de direcciones y los crudos. Se conservan `capture.sh`, `forma.sh`, `audit_dev.sh`, `mkannex.sh` y los `anexo-147-*`.
+- **(g)** Para el MID de la parte 4: revisar el diff de los cinco documentos contra lo medido (en particular las frases "medido en #73" contra "según el fuente del tag, no medido": el tramo (iii), la precedencia en el caso mixto, el cargo previo a un error temprano de la PV 147, la forma de `sui client upgrade` pagado desde el saldo de dirección en testnet) y regenerar `COMPUERTA_PREUPGRADE_MULTIGAME.md` para C″ (`ebeefc1`) con los datos de "Datos para la compuerta". El MAYOR revisa la evidencia de seguridad de las partes 3 y 4 juntas con la compuerta.
+
+---
+
+## Parte 4 — reporte del DEV (transcrito sin editar)
+
+## Task completado: HANDOFF_MULTIGAME_147 — TASK-4 (punto de control 4, parte 4 de 4: runbook, documentos, costo y saldo, gates completos, V-7 final y datos para la compuerta)
+
+**Solo se editaron documentos (5 archivos); código, tests y fixtures no cambian. Todos los gates están en verde con la 1.86.1 y Node 26; sin STOPs.** `contracts` 309 PASS con 0 avisos y 0 lints, `Move.lock`/`Published.toml`/`testnet.json` sin delta, `node --test` 173/173, `check` = `1 despliegue(s) válidos y coherentes con Published.toml`; `app` lint 0, typecheck 0, 97 archivos / 2138 tests / 0 fallos, bundle `index-Bqk2BeEe.js` de 963 258 B con el **mismo sha256** que en 1.5; `npm audit --omit=dev --audit-level=high` = 0. **Diferencia de cómputo o `storageCost` respecto de la PV 146: NO** (todas las cifras medidas en la PV 147 son iguales a las de la PV 146; la única diferencia de storage/rebate es la del upgrade pagado desde el saldo de dirección, que es una forma que la 146 no midió).
+
+> Fecha de la corrida: 2026-12-28. Alcance de esta sesión: solo la TASK-4 (pasos 4.1 a 4.9). Las salidas de cada comando están en los anexos que siguen a este texto (cada una lleva su línea `$ <comando>` y `exit=<código>`); rutas y usuario sustituidos por `<repo>`, `<HOME real>`, `<scratchpad>`, `<SMOKE_DIR>` (= `<scratchpad>/g2-147`, que **no se tocó**), `<usuario>` y `<login GitHub>`; las cuentas por su rol o por `<cuenta G-2>`. Los anexos `anexo-147-4.*` se generaron con `mkannex.sh` (`sed` sin `-i` desde el crudo de `capture.sh` a un archivo nuevo; el original de cada uno es su `raw-147-4.*`, con rutas reales: **no se anexa**). La TASK-4 **no abrió ninguna localnet y no corrió ningún `sui` contra ninguna red**: solo `sui move build/test`, `node --test`, `npm`, `git` y las lecturas públicas de 4.9.
+
+### Lo que el orquestador tiene que leer primero
+
+1. **Edición de documentos (5 archivos, nada más; sin commit).** `contracts/README.md` (P-1 verbatim, "Dependencias del protocolo", fixtures del grupo D, sandbox, U2.1, U2.5, cota de U3, `:1168`, U5, "Recuperación", fixtures del script de upgrade), `agents.md` (`:316` y, por la extensión que autorizó el orquestador, `:232`), `documents/ESTANDARES.md` (solo el paréntesis de SEG-5), `documents/SMOKE_MULTIGAME.md` (`:112`, P4), `documents/STATUS.md` (las dos filas del snippet y la frase de `sui start` de H14). El diff completo de README está en el anexo 4.1f y el de los otros cuatro en el anexo 4.2b.
+2. **P-1 (Q-8, `D-20261228-01`) editada tal cual** con el texto aprobado: el párrafo de `protocolVersion debe ser la PV del framework de Move.lock …` (hoy `:1247`; antes `:1236-1239`) se reemplazó entero; verificado con `git diff -U0` (un solo hunk, `@@ -1236,4 +1247 @@`) y con `grep -cFx` del texto extraído de `git show ef0e8c3:documents/HANDOFF_TOOLCHAIN_147.md` (línea 682) = **1** línea idéntica (anexo 4.1e). "Si es mayor" ya solo aparece en U2.1 (`:1476`), cuya semántica quedó intacta.
+3. **U2.5 reescrita solo con lo medido y separando las tres cosas (H-1).** (1) Presupuesto en tres tramos: (i) por debajo de `P` + 1 000 000 = 1 061 000 000 se rechaza antes de firmar, sin digest y sin cobro (medido con 1 060 000 000); (ii) entre ese mínimo y el neto, se envía, falla con `InsufficientGas` y cobra **1 061 000 262 MIST**, **no el presupuesto entero** (medido con 1 100 000 000; el cobro no se extiende a todo el tramo); (iii) desde el neto, éxito (inferido del éxito con `B` > `R`, **no medido como tramo**). (2) Reintento fallido (`PackageIDDoesNotMatch` en el comando 1): **cobró 1 061 000 262**, "medido en #73". (3) Error temprano de la PV 147: **"según el fuente del tag `testnet-v1.86.1`, no medido"**. `:1512` (elección de moneda con saldo insuficiente) quedó con "no medido en #73".
+4. **Saldo (Q-5), una sola fuente (moneda de gas o saldo de dirección), sin cifra de faucet ni saldo del owner:** `S1` = ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = ⌈ 1 147 667 363 × 1,2 ⌉ = 1 377 200 836 MIST → **1,40 SUI**; `S2` = `S1` + máx(`B`, reintento 1 061 000 262) = 1,40 + 1,147667363 → **2,55 SUI** (aritmética con `jq -n` en el anexo 4.4). **Ninguna diferencia PV 146 → PV 147.** El README las trae como `S1` mínimo para un intento y `S2` recomendado; **la confirmación de `S2` es del orquestador** (Q-5).
+5. **Upgrade pagado desde el saldo de dirección (2.8c, H-15), con la salvedad F-10 escrita:** medido con `test-upgrade` en la localnet (éxito, `payment` vacío, `E` = 1 146 667 363, `B` = 1 147 667 363, `R` = 1 145 679 363, 99 MIST menos que con moneda); **no medido**: la salida de `sui client upgrade` pagado así **en testnet**, que `publish.mjs upgrade` no se corrió con esa vía, el caso **mixto** y la cuenta real del owner. La **precedencia** (si el saldo de dirección cubre el presupuesto, la CLI lo usa aunque haya monedas; si no, usa las monedas; no se suman) está rotulada "según el fuente del tag, no medida en el caso mixto". **No escribí que la 1.86.1 elija varias monedas** (F-3): solo se conserva "la CLI acepta varias con `--gas`, pero este runbook no depende de eso".
+6. **Juntar monedas (2.8b):** las dos formas, **ejecutadas**: `merge-coin` con tercera moneda 2 976 000 MIST; PTB `--merge-coins gas "[@<ID>]" --gas-coin "@<ID>"` 1 988 000 MIST; los IDs y `--gas-coin` llevan `@` (sin `@` en `--gas-coin` el PTB no se armó, sin transacción). La forma general sale de `ptb --help`, rotulada como ayuda.
+7. **Reglas del nodo y cota de `ListEvents` con fecha y PV:** "medidas con la PV 147 (CLI `1.86.1`) en #73 (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28)", con la medición de la PV 146 como antecedente y "se re-verifican en cada task de toolchain que suba la PV" conservado (README "Dependencias del protocolo", `agents.md:316`, `ESTANDARES.md:32`). El texto del clique caliente se ubicó por su texto (`:996-1002` de la rama editada; antes `:988-993`), no en `:866-867` (P3-2).
+8. **Grupo D (M-9, 3b-min):** el README dice que `duel-reads`, `duel-tx` y `duel-clock` **siguen por diseño** con `_meta.suiCliVersion` `1.86.0-dea419e6261a` y "medidas con la PV 146"; la frase de `duel-clock` **no** pasa a la PV 147 y agrega "verificada la identidad de bytecode de los 4 módulos de producción con la 1.86.1 en #73". C2 y C4 sí se midieron en la PV 147 (van abajo, en "Datos para la compuerta").
+9. **V-7 final (4.9): PV 147, época 1328** (en 1.3 fue 1327), `referenceGasPrice` 1000, `MAX_PROTOCOL_VERSION` del tag 147, `manifest.json` máximo 146 sin entrada 147 (`lib.rs` y manifest **idénticos** byte a byte a los de 1.3), sin `testnet-v*` posterior a la 1.86.1: **S-1 no se levanta**.
+10. **`check-deploy-image.sh`: justificado, no se corrió** (los dos comandos de 4.6 dan 0 y 0: ningún archivo del contexto cambió desde `C′`, y el bundle es idéntico).
+11. **Lo que el orquestador debe resolver o saber:** (a) `documents/STATUS.md` fila "Siguiente" (`:205`) sigue diciendo que "la branch de #73 sigue en la 1.86.0" y cita `contracts/README.md:754-757`: es de M-12, no la toqué; (b) el texto de rechazo del tramo (i) y el del PTB sin `@` en `--gas-coin` viven en la parte 2 (la `<SMOKE_DIR>` de G-1 ya no existe, así que no puedo re-pegarlos en un anexo nuevo; ver "Riesgos"); (c) deslices míos de C-13 (un `echo` real y dos símbolos `echo_`), declarados en "Desviaciones".
+12. **Nada en segundo plano, nada borrado por el DEV, `~/.sui` idéntico, 19000 libre, 9000 ajeno igual, sin `rm`.**
+
+### Branch (con SHA corto del HEAD) y árbol de partida
+
+- Worktree `<repo>`, rama `feature/issue-73-multigame`, **HEAD `d66bff6`** (`d66bff6867d6b943080e79c1e0cfc3efb06f54c6`): C-2 cumplido; `git status --porcelain --untracked-files=all` = 0 y `git stash list` = 0 al arrancar (anexo 4.0). El último commit que toca `contracts/sources`, `tests`, `Move.toml` o `Move.lock` sigue siendo el de #85 (`4e14f1e`, la fusión; `git log --oneline -3` de esas rutas, anexo 4.0): ningún commit de la serie de #73 los modificó desde entonces.
+- **Sin `git fetch`** (lo prohibía el mensaje): `git rev-parse origin/master` = `11dc6bf40caa62133b4d2eba8e52c61e35de4c83` (= el esperado) y `git diff origin/master...HEAD --stat | tail -1` = `154 files changed, 51492 insertions(+), 530 deletions(-)`; `origin/master` es ancestro de `HEAD` (anexo 4.0). S-2 no se levanta.
+- Scripts auxiliares: `sha256sum` completo de `capture.sh` `a60728ef3ca450ef67fdbab7b3c9723c0bae65a22f16192efe43467bbb23e396`, `forma.sh` `1f367e0b8341964ecea9163e37985e6d000ff0c410dce5952738d9c4612a7e7d` y `audit_dev.sh` `dff8ab1afa2d028547da1e06ca14ff5c8fcf302dc8a804919cc18e9e1f83697c`: los tres coinciden con el mensaje de reanudación (anexo 4.0). S-10 no se levanta.
+- Node `v26.13.0`; CLI `sui 1.86.1-a303423c9359` (el binario `suiup` de hash `2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c` se comprobó **en el mismo comando** de cada `sui move`, anexos 4.5a-4.5c; `printf 'n\n' |` delante de cada `sui`).
+- Puertos y guardas al arrancar: 19000 libre (conteo 0), 9000 ajeno igual a la línea base de la parte 3 (`diff` sin salida), `~/.sui/sui_config/`: solo `client.yaml`, 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`; `du -sk <HOME real>/.move` = 229136; ningún proceso `sui` vivo (anexo 4.0).
+
+### Archivos modificados/creados
+
+`git status --porcelain --untracked-files=all` y `git diff --stat` al entregar (anexo 4.7a; sin archivos nuevos en el repo):
+
+```
+ M agents.md
+ M contracts/README.md
+ M documents/ESTANDARES.md
+ M documents/SMOKE_MULTIGAME.md
+ M documents/STATUS.md
+ agents.md                    |   8 +--
+ contracts/README.md          | 151 +++++++++++++++++++++++++++----------------
+ documents/ESTANDARES.md      |   2 +-
+ documents/SMOKE_MULTIGAME.md |   2 +-
+ documents/STATUS.md          |   4 +-
+ 5 files changed, 105 insertions(+), 62 deletions(-)
+```
+
+Exactamente los cinco de §6 (4.1, 4.2 y 4.8) y la extensión de `agents.md:232` autorizada. **No se tocó** `contracts/sources`, `tests`, `Move.toml`, `Move.lock`, `Published.toml`, `deployments/testnet.json`, `scripts/{publish,deployment}.mjs`, ninguna fixture ni test, `app/**`, `ci.yml`, `COMPUERTA_PREUPGRADE_MULTIGAME.md`, `DECISIONES.md`, `PLAN_MULTIGAME.md`, `HANDOFF_*`, `REPORTES_*` ni el resto de `ESTANDARES.md` (`git diff --exit-code HEAD` sobre las rutas protegidas = 0, anexo 4.7a).
+
+### Qué se implementó (3 líneas máx)
+
+- `contracts/README.md`: P-1 con el texto aprobado; reglas del nodo con su PV; U2.1 con la 1.86.1/PV 147; U2.5 y la cota de U3 con las cifras medidas (`E`/`R`/`B`/`P`, tres tramos de presupuesto, reintento, formas de juntar monedas, upgrade desde el saldo de dirección, `S1`/`S2` en una sola fuente), separando "medido en #73" de "según el fuente del tag, no medido".
+- `agents.md` (`:316`, `:232`), `ESTANDARES.md` (paréntesis de SEG-5), `SMOKE_MULTIGAME.md` (P4) y `STATUS.md` (dos filas de baselines de la PV 147 y la frase de `sui start` de H14) al día.
+- Gates completos de `contracts`, `scripts` y `app` con la 1.86.1 y Node 26, V-7 final y los datos para la compuerta (M-11).
+
+### Tests y gates (output pegado COMPLETO en los anexos; paths con placeholders)
+
+- **Tabla ruta → viejo → nuevo de cada literal:** no aplica en la TASK-4 (no se cambia ningún literal de scripts ni de `app`); lo editado son textos de documentos (anexos 4.1f y 4.2b).
+- **Contracts (1.86.1)**, cada gate por `capture.sh` con el hash del binario en el mismo comando:
+  - `sui move build -e testnet --warnings-are-errors`: exit 0, sin avisos (anexo 4.5a). `… --lint --warnings-are-errors`: exit 0, sin avisos ni lints (anexo 4.5b).
+  - `sui move test -e testnet --warnings-are-errors`: **`Total tests: 309; passed: 309; failed: 0`**, exit 0 (anexo 4.5c, completo; 309 líneas `PASS`).
+  - `cmp contracts/Move.lock Move.lock.antes` y `git diff --exit-code -- Move.lock Published.toml deployments/testnet.json`: exit 0 los dos, **sin delta** (anexo 4.5d).
+  - `node --test scripts/*.test.mjs` (Node `v26.13.0`): **tests 173, pass 173, fail 0**, cancelled 0, skipped 0, todo 0 (anexo 4.5e, completo).
+  - `node scripts/publish.mjs check`: **`1 despliegue(s) válidos y coherentes con Published.toml`** (anexo 4.5f).
+  - `git status` y `git diff --stat` tras los gates de `contracts`: solo los cinco archivos de documentos (anexo 4.5g).
+- **App (Node 26):** `npm ci` (293 paquetes añadidos, 295 auditados; el aviso de vulnerabilidades del propio `npm`: 13, 10 *moderate* + 1 *high* + 2 *critical*; anexo 4.5h), `npm audit signatures` (292 firmados, 143 con atestaciones; anexo 4.5i), **`npm audit --omit=dev --audit-level=high`: `found 0 vulnerabilities`, exit 0** (anexo 4.5j), `npm audit` completo informativo (`{"info":0,"low":0,"moderate":10,"high":1,"critical":2,"total":13}`, solo desarrollo, el *high* es `parse5` como en 1.4; sin `npm audit fix`; anexo 4.5k), `npm run lint -w app` y `npm run typecheck -w app`: exit 0 los dos (anexo 4.5l), **`npm test -w app`: 97 archivos, 2138 tests, 0 fallos** (anexo 4.5m), **`VITE_SUI_NETWORK=testnet npm run build -w app`: `index-Bqk2BeEe.js` 963 258 B, sha256 `4ac515b35eefad58e30f22616ecade8f8bd1fdac9fe06291f335e62280c9fa00` = el de 1.5** (anexo 4.5n); `git status`/`git diff --stat` solo con los cinco archivos (anexo 4.5o).
+- **`check-deploy-image.sh` (4.6, anexos 4.6 y 4.6b):** (1) `git diff --name-only 6f89dc3c3ae762348c189e9a8165cfc11d2983b8 -- Dockerfile .dockerignore .npmrc .nvmrc package.json package-lock.json app contracts/scripts/publish.mjs contracts/scripts/deployment.mjs contracts/Published.toml contracts/deployments/testnet.json ':(exclude)app/scripts'` = **0 archivos**; (2) `git ls-files --others --exclude-standard -- app ':(exclude)app/scripts'` = **0 archivos**. Comparan el árbol de trabajo (no `C′..HEAD`). **Ambos vacíos ⇒ se justifica y no se corre** (la CI lo corre sobre el PR igual): ningún archivo del contexto de la imagen cambió desde `C′`, y el bundle idéntico de 4.5 lo respalda. No se ejecutó `rmi`, `rm` ni `prune`.
+- `actionlint`: **no se corrió** (no se editó `ci.yml`, 4.3).
+- Al cierre: `git diff --stat`, `git status --porcelain --untracked-files=all`, `git stash list` (0) y `du -sk <HOME real>/.move` = 229136 antes y después (anexo 4.7a).
+
+### Verificación manual / smoke (4.1 a 4.9)
+
+**4.1 `contracts/README.md` (anexos 4.1e, 4.1f, 4.1g).** Cada pasaje se ubicó por su texto; las líneas de abajo son las de la rama editada (hoy; antes entre paréntesis).
+- **(a) "Dependencias del protocolo" (`:985-1008`, antes `:978-998`).** Regla 1 (restricción posterior a `Random`): "medida con la **PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; la medición anterior, con la PV 146 y la CLI `1.86.0`, dio el mismo resultado)", con la forma real del atacante medido en 3.3: `[SplitCoins, accept, house::fees_collected]` → `Client specified an invalid argument … Commands following a command with Random can only be TransferObjects or MergeCoins`, en el dry run y enviado (anexo 3.5 de la parte 3); el control se acepta. Regla 2 (clique caliente): la misma redacción con la PV 147, el sandbox "extraído de este README" y `InvalidArgumentToPrivateEntryFunction` en el comando 1 (AT-1/2/3, 0 eventos, gas 1 000 000 de cómputo, D1 `Active`; CT-1 éxito). Cota de `ListEvents`: PV 147, 10 sí / 11 `INVALID_ARGUMENT` / prefijo sí. **"se re-verifican en cada task de toolchain que suba la PV" se conserva.** Las **tres fixtures del grupo D** (párrafo nuevo antes de la tabla de `fixtures/duel-*`, `:599-603`): siguen por diseño con `_meta.suiCliVersion` `1.86.0-dea419e6261a` y "medidas con la PV 146"; la fila de `duel-clock` (`:609`) conserva la PV 146 y agrega "no se recapturó con la PV 147; verificada la identidad de bytecode de los 4 módulos de producción con la 1.86.1 en #73".
+- **(b) U2.1 (`:1474-1476`, antes `:1465-1468`):** "la CLI `1.86.1` cubre la PV 147", semántica intacta (la PV de testnet debe ser ≤ la máxima de la CLI; si es mayor, no se sigue). Menciones vigentes de "1.86.0"/"PV 146" clasificadas con el grep de 1.6 (anexo 4.7a): `:18` (tabla de archivos: `1.86.1`), `:1699` (forma de las fixtures de TASK-1a: "1.86.0 (PV 146) y 1.86.1 (PV 147)", mediciones pasadas conservan su PV) y `:1711` (el upgrade de las fixtures del script, ahora `1.86.1` (PV 147)) cambiaron; `:658` (sandbox "tal como compiló con la CLI `1.86.0`", medición pasada) conserva su PV; `:1178` (antes `:1168`), `:1607` (antes `:1566`) y `:1660` (antes `:1619`) se reescribieron con el cobro medido. **`:1225` (antes `:1214`) ya dice `1.86.1-a303423c9359`: V, verificado sin editar** (anexo 4.1g).
+- **(c) U2.5 (`:1494-1553`, antes `:1486-1513`), cota de U3 (`:1566-1572`, antes `:1526-1530`) y las frases de `:1178`, `:1607` y `:1660`** con lo medido: ver "Costos y saldo" y los puntos 3 a 6 de arriba. La cota de STOP de U3 se rotula con "`E` = 1 146 667 363 MIST (medido con la PV 147, CLI `1.86.1`, en #73)" **también porque la cifra no cambia**; el texto "tres mediciones" se cambió por "la misma cifra en las mediciones de la localnet con la PV 146 y con la PV 147; con el pago desde el saldo de dirección el dry run dio la misma". El `referenceGasPrice` de testnet pasa de "época 1314" a "leído el 2026-12-28 (época 1327)".
+- **(d) Sandbox (`:658-661`):** una frase: "**compiló sin ajustes con la CLI `1.86.1` en #73 (147)**, con los mismos tres avisos" (3b.1 lo verificó: hash `38fa6bfea70adf27…`, tres avisos `WC09014`, `WC09014`, `WC09011`; anexo 3.9 de la parte 3). El bloque no se reescribió.
+- **(e) P-1:** editada (ver punto 2 de arriba). `git diff -U0 -- contracts/README.md`: 16 hunks, el de P-1 es `@@ -1236,4 +1247 @@` (anexos 4.1e y 4.1f). 52 vallas de código antes y después; `git diff --check` = 0 líneas.
+
+**4.2 Otros documentos (anexos 4.2, 4.2b).** `agents.md:316` (cota de `ListEvents`: "medida de nuevo con la PV 146, CLI `1.86.0`, y con la **PV 147, CLI `1.86.1`**, en #73: re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28"; 3.3 (c) lo confirmó). `agents.md:232`: "`sui start` sale terminado por la señal ante SIGTERM (código 143 o 144 según el arnés); … Lo que vale es: `kill -0` falla, con un puerto distinto de 9000 el `ss -ltn | grep -c ':<puerto> '` da 0, el 9000 sigue como estaba y no queda ningún `sui` vivo" (sin atribuirlo a la CLI ni a una versión). `documents/ESTANDARES.md:32`: solo el paréntesis, "medidas con la PV 147 en #73 —restricción posterior a `Random` y clique caliente— y **re-verificadas en cada task de toolchain que suba la PV**" (3.3 (a) y 3b.4 las midieron). `documents/SMOKE_MULTIGAME.md:112` (P4): `1.86.0-dea419e6261a` → `1.86.1-a303423c9359`; `:16` y la parte localnet son historia, sin tocar. El grep de `pre-vuelo` (anexo 4.2) solo acierta en `DECISIONES.md:221` y `:312`, `SMOKE_MULTIGAME.md:110` y `STATUS.md:170`: ninguno afirma algo que lo medido contradiga.
+
+**4.3 `ci.yml` (anexo 4.3).** `git diff origin/master -- .github/workflows/ci.yml`: **3 líneas cambiadas** (`3 insertions(+), 3 deletions(-)`, en el hunk `@@ -243,12 +243,12 @@`: el aviso "CLI atrasada", el veredicto "lock atrasado" y su aviso); `git status -- .github` = 0 (no se editó). No hay TASK de `ci.yml` y `actionlint` **no** se corrió.
+
+**4.4 Costo y saldo (anexo 4.4 y "Costos y saldo").** Ver abajo.
+
+**4.5 Gates completos y 4.6 `check-deploy-image.sh`.** Ver "Tests y gates".
+
+**4.7 Controles finales (anexos 4.7a, 4.10).**
+- `git diff --stat` = solo los cinco archivos de §6 (arriba). **Anti-fuga de 3b.7 otra vez** (sin `-i`): líneas `+` de `git diff -U0 -- contracts/sources contracts/tests` con `SANDBOX|testgame` = **0**; archivos nuevos en `contracts/sources`/`tests` = **0**; `git diff --exit-code -- contracts/sources contracts/tests` = 0; en `app/src` = **0**; también sobre todo el ciclo (`git diff -U0 origin/master...HEAD -- contracts/sources app/src`) = **0**.
+- **Valores viejos de G-1** (`git grep -nI -F -f viejo-g1-patrones.txt`, los 17 patrones incluidos los prefijos de 6 caracteres): fuera de `documents/`, **solo** los permitidos por el mapa: `contracts/fixtures/{duel-clock,duel-reads,duel-tx,game-reads,game-tx,house-admin}.localnet.json` (`suiCliVersion` `1.86.0-dea419e6261a`; el grupo D por diseño, M-9; los otros tres sin tocar), `deployment.test.mjs:43` (`SUI_CLI_VERSION`), `publish.test.mjs:69` (`N`), `contracts/scripts/fixtures/localnet.deployment.json:14` (fixture de forma de TASK-1a) y `contracts/README.md:603` (mi frase nueva que **cita** ese valor). En `documents/`: solo historia y artefactos del ciclo (`COMPUERTA_PREUPGRADE_MULTIGAME.md` 6, `HANDOFF_MULTIGAME_146.md` 10, `HANDOFF_MULTIGAME_147.md` 7, `REPORTES_MULTIGAME_146.md` 62, `REPORTES_MULTIGAME_147.md` 264, las dos `REVISION_*` 2 y 1, `STATUS.md` 7: filas de baselines viejas y H1/H13/H14, que son historia). **Ninguna afirmación vigente fuera del mapa: S-9 no se levanta.** El grep de 1.6 sobre lo que esta tarea tocó (`1\.86\.0|dea419e6261a|PV 146|PV146|29e4faac`) solo acierta en citas históricas rotuladas con su PV (mediciones de la 146, `agents.md:82` "antes `1.86.0`"), en la frase del grupo D y en filas históricas de `STATUS.md` (anexo 4.7a).
+- Guardas: `~/.sui` idéntico (`client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, 1 archivo en `sui_config` y 1 en `~/.sui`), `git stash list` = 0, `du -sk <HOME real>/.move` = 229136 (igual que al empezar y que en 1.2), `pgrep -c -x sui` = 0, 19000 libre, 9000 ajeno igual. **Ningún `rm` en la transcripción** (el DEV no borra; `npm ci` borra y repone `node_modules` por su cuenta, como en 1.4).
+- §R-6 y control de direcciones (C-7): ver "§R-6".
+
+**4.8 `documents/STATUS.md` (M-12).** Se insertaron **dos filas** arriba de las de #73-PV146 de la tabla "Baselines de gates" (`:56-57`) y se cambió la frase de H14 (`:173`, antes `:171`). Fila 1: "re-medición de #73 sobre la PV 147 @ `feature/issue-73-multigame`, CLI `1.86.1-a303423c9359`, Node `v26.13.0`, 2026-12-28": 309 PASS, bytecode idéntico entre 1.86.0 y 1.86.1, sin delta de `Move.lock`/`Published.toml`/`testnet.json`, `node --test` 173/173, `app` 0/0/2138 tests en 97 archivos, bundle `index-Bqk2BeEe.js` 963.25 kB, `deploy-image` justificado, `npm audit` completo **13** (producción 0), testnet PV 147 (época 1328). Fila 2: "localnet aislada G-1 y G-2 …, v1 con `1.83.0-16d2dc1e05ed` y red y upgrade con `1.86.1-a303423c9359` (PV 147 medida)": los costos, los dos puntos de presupuesto, el reintento, el upgrade desde el saldo de dirección (con la salvedad de que `sui client upgrade` en testnet no se midió), `S1`/`S2`, las reglas del nodo, SEG-5, el clique caliente, el grupo D no sustantivo y `sui start` terminado por señal (143 o 144 según el arnés). Sin recuentos de contenedores o imágenes del host; no se tocó "Siguiente" ni ninguna otra fila (anexo 4.2b).
+
+**4.9 V-7 final y datos para la compuerta (anexos 4.9a-4.9c).** GraphQL público (POST de consulta) `{"data":{"epoch":{"epochId":1328,"protocolConfigs":{"protocolVersion":147}}}}` y `referenceGasPrice` `"1000"`; release `testnet-v1.86.1` `[false,false,"2026-12-15T20:01:35Z"]` y la lista de los cinco últimos `testnet-v*` (el más nuevo es el `testnet-v1.86.1`); `lib.rs` y `manifest.json` del tag releídos con `gh api` GET a archivos nuevos y comparados con `cmp` contra los de 1.3 (**idénticos**, 300 900 y 107 340 B); `MAX_PROTOCOL_VERSION` 147; `manifest.json` máximo 146, `.["147"]` = `null`, `.["146"].git_revision` = `2177079a531428cdd05fc726d1fe539ea82ca34c` (el de `Move.lock`). **PV = 147: S-1 no se levanta.** Los datos para la compuerta están abajo.
+
+### Tabla de §8 (las 26 filas; la 26 se completa aquí)
+
+| # | Veredicto | Evidencia (parte y anexo) |
+|---|---|---|
+| 1 | **PASA** | parte 1 (1.1a-1.3c): PV 147, época 1327, `MAX_PROTOCOL_VERSION` 147, sin entrada 147, changelog; hashes de los cuatro binarios antes de ejecutar. **Repetido al cierre (4.9, anexos 4.9a-4.9c): PV 147, época 1328** |
+| 2 | **PASA** | parte 1 (1.2g-1.2i): cuatro hashes de bytecode idénticos entre 1.86.1, 1.86.0 y REPORTES_146 |
+| 3 | **PASA** | parte 2 (2.1): receta P, guardas, PV de G-1 por gRPC = 147 |
+| 4 | **PASA** | parte 2 (2.2): cliente 1.83.0 contra el nodo 1.86.1 anda (solo el aviso de PV 140) |
+| 5 | **PASA** | parte 2 (2.3): publicar v1 1 041 000 000 / 46 246 000 / 0 / 1 088 246 000, igual que la PV 146 |
+| 6 | **PASA** | parte 2 (2.5): `E` = 1 146 667 363 |
+| 7 | **PASA** | parte 2 (2.5b): (a) 1 060 000 000 rechazado al firmar, sin digest, saldo igual; (b) 1 100 000 000 enviado, `InsufficientGas`, cobra 1 061 000 262; ninguno con éxito (S-5 no) |
+| 8 | **PASA** | parte 2 (2.6, 2.7): versión 2, mismo `UpgradeCap`, 24 `typeOrigins` = cadena, `House` intacta, sin delta; `R` 1 145 679 462, `B` 1 147 667 363, `P` 1 060 000 000 |
+| 9 | **PASA** | parte 2 (2.7): `record --upgrade` idéntico a la variante A; `check` = `2 despliegue(s)…` |
+| 10 | **PASA** | parte 2 (2.8, 2.8b): reintento `PackageIDDoesNotMatch`, cobra 1 061 000 262; las dos formas de juntar monedas: 2 976 000 y 1 988 000; formas de TASK-1a iguales (largo de arreglo declarado) |
+| 10b | **PASA** | parte 2 (2.8c): upgrade pagado desde el saldo de dirección, `payment` vacío, `E` = `E_ctl`, `B` = `E` + 1 000 000, `R` 1 145 679 363 (= `R` − 99); sin S-14 |
+| 11 | **PASA** | parte 2 (2.9) y, con todo editado, esta parte (anexos 4.5e y 4.5m): `node --test` 173/173; app 97 archivos / 2138 tests / 0 fallos |
+| 12-25 | **PASA** | parte 3 (anexos 3.1-3.13), con la rama 3b-min (M-9): ver la tabla de la parte 3 (filas 12 a 25) |
+| 26 | **PASA, con la diferencia ya declarada del código de `sui start`** | V-7 final (anexos 4.9a-4.9c): PV 147, época 1328, `referenceGasPrice` 1000, sin release posterior; 19000 libre y 9000 ajeno igual (anexo 4.7a); `~/.sui` idéntico (`ef12fd09615f`); `contracts/deployments` = solo `testnet.json` (`localnet.json` ausente); nada en segundo plano (`pgrep -c -x sui` = 0); **ningún `rm`**. `sui start` terminó con **144 en G-1 y 143 en G-2** (terminado por señal; el texto de `agents.md:232` y de H14 ya lo dice así, sin atribuirlo a una versión) |
+
+### Costos y saldo (4.4; todas las cifras en MIST, iguales a las de la PV 146)
+
+| Operación | Cómputo | Storage | Rebate | `E` | `R` (neto) | `B` | `B − E` | `P` (módulos + deps) |
+|---|---|---|---|---|---|---|---|---|
+| Publicar v1 (1.83.0), G-1 y G-2 | 1 041 000 000 | 46 246 000 | 0 | — | 1 087 246 000 | 1 088 246 000 | — | — |
+| Upgrade v1→v2, G-1 (variante A) y G-2 (variante B) | 1 061 000 000 | 87 301 200 | 2 621 738 | 1 146 667 363 | 1 145 679 462 | 1 147 667 363 | 1 000 000 | 1 060 000 000 (4 + 2) |
+| Upgrade pagado desde el saldo de dirección (G-1, `test-upgrade`) | 1 061 000 000 | 86 313 200 | 1 633 837 | 1 146 667 363 (= `E_ctl`) | 1 145 679 363 | 1 147 667 363 | 1 000 000 | 1 060 000 000 |
+| Upgrade del sandbox v2→v3, G-2 | 1 071 000 000 | 93 989 200 | 2 621 738 | 1 163 355 363 | 1 162 367 462 | 1 164 355 363 | 1 000 000 | 1 070 000 000 (5 + 2) |
+| Sonda 2.5b (a): `--gas-budget` 1 060 000 000 | rechazado antes de firmar (mínimo 1 061 000 000), sin digest y sin cobro | | | | 0 | | | |
+| Sonda 2.5b (b): `--gas-budget` 1 100 000 000 | 1 061 000 000 | 2 622 000 | 2 621 738 | | **1 061 000 262** (`InsufficientGas`) | | | |
+| Reintento con el pubfile viejo (comando 1) | 1 061 000 000 | 2 622 000 | 2 621 738 | | **1 061 000 262** (`PackageIDDoesNotMatch`) | `gasData.budget` 1 062 988 163 | | |
+| `merge-coin` con tercera moneda de gas | 1 000 000 | 1 976 000 | 0 | | 2 976 000 | | | |
+| PTB `--merge-coins gas "[@ID]" --gas-coin "@ID"` | 1 000 000 | 988 000 | 0 | | 1 988 000 | | | |
+
+- **PV 146 → PV 147: ninguna diferencia** en ninguna fila de cómputo, storage ni rebate (la diferencia del upgrade desde el saldo de dirección, storage −988 000 y rebate −987 901, es de una forma que la PV 146 no midió y no se explicó más que por la predicción de la regla 2.8c (7); "sin explicar" en cuanto a causa). `computationCost − (1 000 000 + P)` = 0 en las tres mediciones de `P` (4 módulos + 2 dependencias dos veces; 5 + 2 en el sandbox: cuentan **todos** los módulos del paquete). `gasData.price` = 1000 = `referenceGasPrice` de testnet (época 1327 en 1.3, 1328 en 4.9): relación de precios 1, el factor no sube.
+- **`S1`** = ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = ⌈ 1 147 667 363 × 1,2 ⌉ = 1 377 200 836 MIST → al alza a 0,05 SUI = **1,40 SUI**, en **una sola fuente** (una moneda de gas **o** el saldo de dirección; con solo monedas rige "una sola moneda"): el mínimo para un intento. **`S2`** = `S1` + máx(`B`, costo medido del reintento 1 061 000 262) = 1,40 + 1,147667363 = 2,547667… → al alza a 0,05 SUI = **2,55 SUI**: la cifra **recomendada** (un intento y un reintento). La regla (ii) (sin reintento) queda solo como dato. Sin cifra de faucet y sin el saldo del owner: lo que hay que pedir (la cifra elegida menos lo disponible, más el gas de juntar monedas medido —2 976 000 o 1 988 000— y ≈ 0,05 SUI por cuenta para el smoke) lo calcula el orquestador fuera del repo (C-6). Atenuante: `publish.mjs upgrade` corta si su dry run falla, así que un intento fallido pagado es poco probable, no imposible. **Nunca se recomienda un `--gas-budget` manual por debajo de lo que 2.5b midió** (README: "al menos el `B` del dry run de U3"). La cifra que manda en testnet es la del dry run de U3.
+- **Separación (H-1):** *medido en #73:* los tres tramos con los dos puntos de 2.5b, el reintento fallido, las dos formas de juntar monedas, el upgrade desde el saldo de dirección con `test-upgrade` en la localnet. *Según el fuente del tag `testnet-v1.86.1`, no medido:* el cargo previo de la PV 147 a un error temprano; la precedencia en el caso mixto. *No medido:* el tramo (iii) como tramo; la salida de `sui client upgrade` pagado desde el saldo de dirección en testnet; la selección de monedas con saldo insuficiente (`:1512`); que la 1.86.1 elija o sume varias monedas (solo la 1.83.0 mostró 5 al publicar v1, parte 2).
+
+### Control de direcciones de cuenta, solo conteos, y guardas
+
+- Conjuntos (no se imprimen): `direcciones-g2.txt` de tamaño **5**; `direcciones-todas-147-3.txt` de tamaño **20**. `grep -cFf` sobre `git diff -U0` completo (los cinco archivos de documentos) y sobre **este reporte armado**, con los dos conjuntos: ver "§R-6" (todos = 0). Sobre **cada uno de los anexos `anexo-147-4.*`** = 0 (verificado al generarlos, 31 de 31). No hay archivos nuevos en el repo; `git ls-files --others --exclude-standard` = 0.
+- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls`, 12 hex de `sha256sum`; nunca `cat`): al arrancar (anexo 4.0), tras la edición y los gates (anexo 4.7a) y al armar este reporte (anexo 4.10): **idéntica** (244 B, `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`).
+
+### Desviaciones del handoff (o "ninguna")
+
+- **Qué cambió:** (1) el arranque (C-2) se corrió como un script (`c2-147-4.sh`) por `capture.sh`, en vez de comandos sueltos; (2) los dos comandos de 4.6 se corrieron primero **juntos** en un `bash -c` (salida vacía, anexo 4.6) y después **por separado con `wc -l`** (0 y 0, anexo 4.6b), para que cada uno diera su propio dato; (3) el anexo de los PTB (P3-7) salió en dos pasos: el primero (4.8) cortó la función `txr` de `lib.sh` en la línea 27 y la cola (líneas 28-31) está en el anexo 4.8b (no se editó a mano ningún anexo; el original nuevo es otro `sed -n`); (4) `lib.rs` y `manifest.json` del tag se releyeron con `gh api` GET **a archivos nuevos** (`lib147.final.rs`, `manifest147.final.json`; redirección del propio comando) y solo la comparación pasó por `capture.sh`; (5) el párrafo de U2.5 se reorganizó en viñetas (el contenido previo, incluida la frase de `:1512`, se conserva; lo reescrito es lo que el handoff manda); (6) en H14 de `STATUS.md` quité la lista de versiones ("1.83, 1.84, 1.86.0 y 1.86.1") al cambiar "código 144" por "143 o 144 según el arnés", porque el mensaje del orquestador pide no atribuirlo a una versión; el paréntesis histórico (cuándo se midió el 144) quedó como estaba; (7) en `contracts/README.md:1178` el texto "no medido en #73" pasa a "medido en #73 con la PV 147" también para el reintento, porque 2.8 lo midió.
+- **Deslices de C-13 (los declaro todos; el recuento lo da `audit_dev.sh`, no afirmo ninguno):** (a) un `echo done` real **a pantalla** pegado al final de la primera llamada de la sesión (la de `c2-147-4.sh`); (b) dos símbolos sin efecto con el prefijo `echo_` (`echo_=0` dentro de un `for` de inspección de la cabecera de `raw-147-1.3*`, y `&& echo_=0` tras un `cmp` de `REPORTE_MULTIGAME_147.txt` contra `_parte1`): no son llamadas a `echo` pero el patrón del auditor puede rozarlas; (c) `printf 'n\n' |` delante de cada `sui` (excepción (iii)), incluido el de `c2-147-4.sh` y los de `gates-contracts-147-4.sh`. No escribí ningún texto a mano con heredoc, `sed -i`, `node -e`, `python3 -c`, `tee` o `awk` con redirección; los scripts auxiliares (`c2-147-4.sh`, `gates-contracts-147-4.sh`, `gates-app-147-4.sh`, `ptb-raw-147-4.sh`, `v7-147-4.sh`, `s1s2-147-4.sh`, `final-147-4.sh`, `mk-annexes-147-4.sh`, `r6-147-4.sh`) se escribieron con Write; las redirecciones de salida a archivos nuevos son las de las excepciones (ii) y (iv) (`sed -n … > p1-texto-147-4.txt` con el texto de P-1 extraído de `git show ef0e8c3:…`, `awk`/`sed` de la copia `u25-antes-147-4.txt` del texto viejo de U2.5, `gh api … > lib147.final.rs`, `cat anexo >> reporte`).
+- **Por qué (motivo técnico):** (1)-(4) y (7) son de forma y no cambian ninguna evidencia; (5) y (6) son consecuencia del mensaje del orquestador (separar tres cosas; no atribuir a la CLI); los deslices son errores míos de tecleo.
+- **Verificación extra realizada:** extracción del texto de P-1 desde `ef0e8c3` y `grep -cFx` de línea idéntica en el README; conteo de vallas de código del README antes y después (52 y 52); `git diff --check` = 0; mismo `sha256` del bundle que en 1.5; V-7 final con `cmp` de `lib.rs` y `manifest.json` contra los de 1.3; el anti-fuga también sobre todo el ciclo (`origin/master...HEAD`).
+
+### Riesgos / pendientes
+
+- **Citas que no tienen un anexo propio:** el texto de rechazo del tramo (i) (`Gas selection failed … Error checking transaction input objects: Gas budget: 1060000000 is lower than min: 1061000000`) y el hecho de que `--gas-coin` sin `@` no armó el PTB están en el reporte de la parte 2 (que el orquestador y el MID revisaron), pero su salida cruda vivía en la `<SMOKE_DIR>` de G-1 (`probe-a.out`, `merge2.dry.err`), que el orquestador ya borró; el anexo 2.5b de la parte 2 trae solo el recuento de líneas y el saldo (idéntico antes y después), y el anexo 2.8b trae el `jq: parse error` posterior. El README cita el texto del tramo (i) como en la parte 2 y dice del PTB solo "no se armó (sin transacción)". Si el orquestador prefiere exigir el anexo, habría que repetir esas dos sondas (otra génesis).
+- **El tramo (iii)** (desde el neto, éxito) se **infiere** del éxito con `B` > `R`; no se midió un presupuesto entre `R` y `B`: el README lo dice así.
+- **El error temprano de la PV 147** (cargo previo) sigue "según el fuente del tag, no medido".
+- **`S2` = 2,55 SUI** es la cifra recomendada del README; la confirmación (Q-5) es del orquestador. Si cambia la regla, hay que reeditar U2.5 (`:1495` y `:1506-1508`) y la fila de STATUS.
+- **`documents/STATUS.md` "Siguiente" (`:205`)** sigue desactualizada (M-12: la actualiza el orquestador).
+- **La época** del `referenceGasPrice` que cita U2.5 es la de 1.3 (1327); el V-7 final dio 1328 con la misma PV y el mismo precio.
+- Quedan sin cambios, por diseño, las 3 fixtures del grupo D con `1.86.0-dea419e6261a` (M-9); si el MAYOR exige re-medir C1, C3, C5-C8 o `duel-clock`, es otra corrida de G-2.
+
+### STOPs levantados y decisiones que pide al orquestador
+
+- **STOPs levantados: ninguno** (revisados sin disparo: S-1 (PV de testnet 147 en 4.9), S-2 (HEAD, árbol, `origin/master`), S-9 (valores viejos solo donde el mapa los permite), S-10 (hashes de scripts), gates de 4.5 en verde, `npm audit --omit=dev` = 0).
+- **Decisiones pedidas:** (a) **confirmar `S1` = 1,40 SUI y `S2` = 2,55 SUI** y que el README las trae como "mínimo" y "recomendado" en una sola fuente (Q-5); (b) **tomar nota de que P-1 quedó editada tal cual** (Q-8) y no queda pendiente; (c) decidir si acepta que las dos citas de la parte 2 (tramo (i) y PTB sin `@`) se queden sin anexo nuevo; (d) **guardar esta parte** (con los anexos 4.0 a 4.10) en `documents/REPORTES_MULTIGAME_147.md`, correr `audit_dev.sh` y pasar al MID/MAYOR (la compuerta de C″ la regenera el MID con los datos de abajo); (e) borrar lo de la lista de "Cierre" (M-10: el DEV no borra).
+
+### §R-6: los 4 greps sobre el diff, los archivos nuevos y este reporte, y control de direcciones
+
+Corridos con `/usr/bin/grep -nE` sobre el **reporte armado** (texto y anexos 4.0 a 4.9, antes de anexar el 4.10 y antes de poner en esta sección el texto que sigue) y sobre `git diff -U0` (líneas `+`) con `r6-147-4.sh` (anexo 4.10: los comandos y las salidas); **no hay archivos nuevos en el repo**. Lo que cambia entre ese borrador armado y el reporte final es solo esta sección y el propio anexo 4.10; el orquestador puede repetir los cuatro greps sobre el archivo final.
+
+- **Grep 1 (`[0-9a-fA-F]{40,64}`)** sobre el reporte armado: 41 líneas, 29 valores distintos. Todos son públicos y de la clase permitida: SHAs de commit de git (`d66bff6…`, `11dc6bf…`, `6f89dc3…`, `05ad86a…` —la revisión de la fila vieja de `STATUS.md:170` citada en el anexo 4.7a—, `2177079a…` —la revisión del framework de `Move.lock`, pública—), `sha256` de scripts auxiliares, de binarios, del bundle y de bytecode (`capture.sh`, `forma.sh`, `audit_dev.sh`, el binario `1.86.1`, el `1.83.0`, `4ac515b3…`, `ad956b0b…`, `035b82c2…`, `477c83e5…`, `326b82e8…`), IDs de paquete y de objetos **de la localnet desechable de G-2** (`v1`, `v2`, sandbox `v3`, `House`, `UpgradeCap`; el anexo 4.8 trae además los de las partidas `DOPEN`, `DINV2`, `DA5`, `DA20`, `D1`, `D2`, `DATK`, `C2D`, `C4D`). **Ninguna es una dirección de cuenta** (control C-7 abajo).
+- **Grep 2 (`0x[0-9a-fA-F]{8,}`)**: 15 líneas, 14 valores distintos; los mismos IDs de objetos y paquetes de G-2 (anexo 4.8 y el párrafo de los datos para la compuerta) más los de `Move.lock`/de `STATUS.md` ya citados; ninguna cuenta.
+- **Grep 3 (`suiprivkey|mnemonic|seed phrase|/home/|/Users/|claude-[0-9]+|-home-`)** sobre el reporte armado: **sin aciertos** (vacío; en el reporte final solo acierta la línea de esta sección que cita el patrón). Sobre las líneas `+` del diff: 0. (La salida de `stat` y de `du` en los anexos ya sale con `<HOME real>`.)
+- **Grep 4 (`[0-9a-fA-F]{4}(…|\.\.\.)[0-9a-fA-F]{4}`, hashes abreviados con puntos suspensivos)**: **0 líneas** en el reporte armado y 0 en las líneas `+` del diff. Los IDs que el texto abrevia lo hacen con `0x…` por delante o con un prefijo sin puntos suspensivos entre dos cuartetos.
+- **Rastros de ejecución accidental:** el conteo de la frase de error del intérprete por comando inexistente es **0** en el texto y en los anexos 4.0 a 4.9 del reporte final (en el borrador acertaba 1 línea, que era la mención de esa frase en el texto de "Auditoría de C-13": ya se reescribió; en el archivo final el conteo da 2, **las dos dentro del anexo 4.10**: la etiqueta que imprime el script y la línea del borrador que ese anexo cita); la búsqueda de `Cannot run genesis|sui_config|Address already in use` acierta 7 líneas del borrador, **todas menciones de la guarda de `<HOME real>/.sui/sui_config/`** (las líneas de "Branch", "Controles finales", "Control de direcciones", "Cierre" y "Auditoría", y la salida de `stat` con su ruta de `client.yaml` en los anexos 4.0 y 4.7a/4.10): **no** es un `Cannot run genesis` ni un `Address already in use`.
+- **Control de direcciones de cuenta (C-7, solo conteos):** conjunto `direcciones-g2.txt` = 5; `direcciones-todas-147-3.txt` = 20. `grep -cFf` con el conjunto de 20 sobre el reporte armado = **0**, con el de 5 = **0**; sobre las líneas `+` de `git diff -U0` = **0** y **0**; sobre cada uno de los 31 anexos `anexo-147-4.*` = **0** (31 de 31). `git ls-files --others --exclude-standard` = 0 y `git status --porcelain --untracked-files=all` = 5 líneas (los cinco archivos autorizados).
+- **Guardas al correr los greps:** `~/.sui/sui_config/` con 1 archivo, `client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`; `du -sk <HOME real>/.move` = 229136; `git stash list` = 0; `pgrep -c -x sui` = 0; 19000 libre; 9000 ajeno igual a la línea base.
+
+### Cierre (C-14), guardas y lo que el orquestador debe borrar
+
+- **Lanzado en segundo plano en esta parte:** nada (ninguna localnet, ningún monitor, ningún `sui start`). `pgrep -c -x sui` = 0; 19000 libre (conteo 0); 9000 ajeno **igual que la línea base** (`diff` sin salida); `~/.sui/sui_config/` idéntico (`ef12fd09615f`); `du -sk <HOME real>/.move` = 229136; `contracts/deployments` = `testnet.json` (sin `localnet.json`); `git stash list` = 0; `git status` con solo los cinco archivos de documentos.
+- **El DEV no borró nada** (ni `rm`, ni `rmdir`, ni `docker`). Para el orquestador, con ruta literal en mi respuesta (no aquí, porque el reporte va a un archivo versionado): el `<SMOKE_DIR>` de G-2 (`<scratchpad>/g2-147`), los crudos con rutas reales (`raw-147-1.*` a `raw-147-4.*`, `tmp-anexo-147-3.*`, `raw-147-3.30.noansi.txt` si existe), los conjuntos de direcciones (`direcciones-*.txt`, `ss9000-*`), las copias `*.antes*`, `viejo-g1*.txt`, `bc147-1861`, `bc147-1860`, `lib147.rs`, `lib147.final.rs`, `manifest147.json`, `manifest147.final.json`, `p1-texto-147-4.txt`, `u25-antes-147-4.txt` y los scripts auxiliares de esta parte; se **conserva** lo que el orquestador necesite para la auditoría (`capture.sh`, `forma.sh`, `audit_dev.sh`, `mkannex.sh`, `anexo-147-*`).
+
+### Auditoría de C-13
+
+- Ningún `echo` ni `printf` a pantalla fuera de las excepciones (i) y (iii): **no lo afirmo**; **el recuento lo da el orquestador con `audit_dev.sh`**. Los desvíos que conozco están en "Desviaciones" (un `echo done` real y dos símbolos `echo_`).
+- Guardas sobre el borrador armado: el conteo de la frase de error de shell por comando inexistente y la búsqueda de los rastros de una génesis o de un puerto ocupado (`/usr/bin/grep -nE` con los tres patrones de la guarda) están en §R-6 y en el anexo 4.10.
+
+### Documentación
+
+- **Archivos de 4.1, 4.2 y 4.8 actualizados (PROY-20):** `contracts/README.md`, `agents.md`, `documents/ESTANDARES.md` (paréntesis de SEG-5), `documents/SMOKE_MULTIGAME.md` (`:112`) y `documents/STATUS.md` (baselines y H14). Menciones restantes de 1.83 / 1.84 / 1.86.0 / PV 142 / PV 146: justificadas (historia rotulada con su PV, la fixture del grupo D, o filas históricas de `STATUS.md`).
+- **Regla P-1:** **editada** con el texto aprobado por el owner (D-20261228-01).
+- **Snippet de STATUS usado** (las dos filas de 4.8, ya insertadas):
+
+```
+| re-medición de #73 sobre la PV 147 @ `feature/issue-73-multigame`, CLI `1.86.1-a303423c9359`, Node `v26.13.0`, 2026-12-28 | gates de `contracts`/`scripts`/`app` sobre la CLI y el lock de #94 | 🟢 `sui move` 0 warnings / 0 lints / **309 tests PASS**; bytecode de los 4 módulos idéntico entre 1.86.0 y 1.86.1; `Move.lock`, `Published.toml` y `testnet.json` sin delta; `node --test` **173/173**; `app` lint 0 / typecheck 0 / **2138 tests en 97 archivos** / bundle `index-Bqk2BeEe.js` 963.25 kB (963 258 B); `deploy-image` justificado: contexto sin cambios desde `C′`; `npm audit` completo 13 (producción 0); testnet PV 147 (época 1328) |
+| localnet aislada G-1 y G-2 @ `feature/issue-73-multigame`, v1 con `1.83.0-16d2dc1e05ed` y red y upgrade con `1.86.1-a303423c9359` (PV 147 medida), 2026-12-28 | ensayo de upgrade, costo, reglas del nodo, SEG-5, clique caliente y fixtures | (el texto completo de la fila, con los costos, los dos puntos de presupuesto, el reintento, el upgrade desde el saldo de dirección, `S1`/`S2`, las reglas del nodo, SEG-5, el grupo D y `sui start`, está en el anexo 4.2b: es el diff de `documents/STATUS.md`) |
+```
+
+### Datos para la compuerta (M-11; `documents/COMPUERTA_PREUPGRADE_MULTIGAME.md` no se edita: lo regenera el MID para C″)
+
+1. **Línea base y SHA de los binarios** (parte 1, anexos 1.1a-1.1c): CLI de la red y del upgrade `1.86.1-a303423c9359`, binario sha256 `2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c`, tgz `9a632333…` (= `ci.yml:24` y el `digest` del asset del release); cliente de v1 `1.83.0-16d2dc1e05ed`, sha256 `29e1beb96434d0d2e00642929dbab1d8813039b80c3eb514bbae2751fb2648fa`; los hashes de 1.84.0 y 1.86.0 y de los tgz de 1.83.0 y 1.86.0 están completos en los anexos 1.1a y 1.1b. HEAD de partida de esta parte `d66bff6`; el último commit de contrato (`C″`, `ebeefc1`) no cambió; **ningún archivo fuera de documentos cambió en esta parte** (`git diff --stat` = solo documentos).
+2. **Upgrade (G-1 y G-2, PV 147):** versión 1 → 2 con el mismo `UpgradeCap` (`version` 2, `policy` 0, `package` = el paquete nuevo), **24 `typeOrigins` (13 del ID original + 11 del upgrade)** iguales a la cadena por CLI y por `SuiGrpcClient`, `House` intacta (`version` "1", `fee_rate`, `fees_collected` sin cambio por el upgrade), `check` = `2 despliegue(s)…`, `Move.lock`/`Published.toml`/`testnet.json` sin delta (partes 2 y 3, anexos 2.6-2.7 y 3.4). El pubfile queda con `toolchain-version = "1.86.1"`. Paquetes de G-2 (génesis desechable): v1 `0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b`, v2 `0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd`, sandbox v3 `0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f`.
+3. **Identidad de bytecode (1.2b, parte 1):** `coinflip` 670 B `ad956b0b72d1b468f45f327c1b3c630a60cc17be92d7c4b947f4d2a1578b4e84`; `duel` 4818 B `035b82c27ef7d951db6f3916a0412f48987e8a77b86bc5bb3b00d235565f2ad8`; `game` 2479 B `477c83e52942f83e88d6cbbf4d6087b6f32cd886b0d985a1fac740b939a7a9ab`; `house` 1794 B `326b82e8323b96fceb7ddb0750230212d503cc8609fc66143796793ab132e17a`: iguales con la 1.86.1, la 1.86.0 y `REPORTES_MULTIGAME_146.md:1465-1468`.
+4. **SEG-5 (parte 3, anexos 3.5-3.7 y 3.13):** bolsa A 2 y 2 con `gasUsed` idéntico 1 000 000 / 6 399 200 / 4 924 308 (neto 2 474 892); umbral idéntico entre resultados: bolsa B de 16 partidas, **16 de 16 fallan con `InsufficientGas` a neto − 1 (2 474 891) y 16 de 16 tienen éxito a neto (2 474 892)** (7 ganó el creador, 9 el aceptante); atacante `[SplitCoins, accept, fees_collected]` rechazado en la validación de entrada (sin digest, sin cobro, saldo igual), control `[SplitCoins, accept, TransferObjects]` aceptado; cota de `ListEvents`: 10 responde, 11 `INVALID_ARGUMENT`, prefijo responde; **clique caliente** AT-1/AT-2/AT-3 `InvalidArgumentToPrivateEntryFunction` en el comando 1, 0 eventos, gas 1 000 000 / 5 236 400 / 5 235 876, D1 `Active` con `stake` 20 000 000, y CT-1 éxito; `create` bruto 4 397 200 (abierta) / 4 640 400 (invitación) y `accept` bruto 7 399 200 / 7 642 400 / 8 387 200 (3 comandos), todos **< 10 000 000** (`CREATE_GAS_RESERVE_MIST` `app/src/sui/createGame.ts:8` y `ACCEPT_GAS_RESERVE_MIST` `app/src/sui/acceptGame.ts:13`). Conservación: `pot == payout + fee` en las 28 resoluciones con comisión; `fees_collected` 27 600 000.
+5. **`duel-clock`:** **justificada, no recapturada** (M-9, 3b-min (i)-(iv)); conserva su PV de origen (146) y la identidad de bytecode de los 4 módulos con la 1.86.1 está verificada (punto 3).
+6. **C2 y C4 re-medidos en la PV 147 (H-5), con su `gasUsed` contra la fixture** (parte 3, anexo 3.10): C2 `claim_timeout` por un tercero → `TimedOut`, ganó A, pot 20 000 000 / fee 1 000 000 / payout 19 000 000, `gasUsed` 1 000 000 / 6 399 200 / 5 235 876 (= `claimTimeoutByThirdParty`); C4 `refund_stalled` tras plazo + gracia → `Expired`, `refund_each` 10 000 000, sin comisión, `gasUsed` 1 000 000 / 5 616 400 / 3 708 429 (= `refundStalledOnePendingAfterGrace`); el dry run prematuro abortó `duel`/23.
+7. **Presupuesto, reintento y error temprano, separados:** *medido en #73:* 1 060 000 000 rechazado al firmar (mínimo 1 061 000 000; sin digest ni cobro); 1 100 000 000 falla con `InsufficientGas` y cobra 1 061 000 262; el reintento con el pubfile viejo (`PackageIDDoesNotMatch` en el comando 1) cobra 1 061 000 262. *Según el fuente del tag, no medido:* el cargo previo a un error temprano (PV 147). *Inferido, no medido:* el tramo "desde el neto".
+8. **Formas de juntar monedas medidas (2.8b):** `merge-coin` 2 976 000 MIST y PTB `--merge-coins gas "[@ID]" --gas-coin "@ID"` 1 988 000 MIST.
+9. **Upgrade pagado desde el saldo de dirección (2.8c, H-15), `E`/`R`/`B` contra la corrida con moneda:** `E` 1 146 667 363 = `E` 1 146 667 363; `B` 1 147 667 363 = 1 147 667 363; cómputo 1 061 000 000 = 1 061 000 000; `R` 1 145 679 363 contra 1 145 679 462 (−99); `gasData.payment` vacío; salida con `effects.accumulatorEvents` (clave nueva) y `payment` de largo 0. **No medido:** `sui client upgrade` en testnet, el caso mixto y la cuenta real del owner.
+10. **Costo y saldo:** `S1` 1,40 SUI y `S2` 2,55 SUI en una sola fuente; PV 146 → PV 147: ninguna diferencia; `gasData.price` 1000 = `referenceGasPrice`.
+11. **Qué NO se re-midió, con su PV de origen:** C1, C3, C5, C6, C7, C8 y `duel-clock` (PV 142 y 146; `REPORTES_MULTIGAME_146.md:239-253`); los grupos A/B/C de fixtures (`game-reads`, `game-tx`, `house-admin`, `localnet.deployment.json`, `Published.localnet.toml`): justificados con el control cruzado por tipo de la fila 18 de la parte 3 (cómputo y `storageCost` de `createOpen`, `createInvite`, `cancel` y `accept` contra `game-tx`, de `update_fee_rate` contra `updateFeeRate` de `house-admin`: 1 000 000 / 3 807 600), conservan `1.86.0-dea419e6261a`/PV 146; `duel-reads` y `duel-tx` (grupo D) conservan `1.86.0-dea419e6261a`/PV 146 por M-9.
+12. **Transacciones y partidas que hicieron falta:** bolsa A = **4 transacciones** (D_ACC1, DA2, DA3, DA4: 2 y 2), tope 20; bolsa B = **16 partidas** (DA5 a DA20), mínimo 10, tope 20.
+13. **P-1:** **editada** (Q-8) con el texto aprobado por el owner (D-20261228-01); no queda pendiente.
+
+## Anexos (salidas completas, en el orden de los pasos)
+
+Índice: **4.0** arranque y guardas (C-2) · **4.1e** P-1 verbatim y localizador · **4.1f** diff completo de `contracts/README.md` · **4.1g** línea de la CLI, vallas y `--check` · **4.2** búsqueda de `pre-vuelo` · **4.2b** diff de los otros cuatro archivos · **4.3** diff de `ci.yml` · **4.4** aritmética de `S1` y `S2` · **4.5a-4.5g** gates de `contracts` · **4.5h-4.5o** gates de `app` · **4.6, 4.6b** decisión de `check-deploy-image.sh` · **4.7a** controles finales · **4.8, 4.8b** PTB de la parte 3 · **4.9a-4.9c** V-7 final · **4.10** los 4 greps de §R-6, el control de direcciones y las guardas sobre el reporte armado (corridos antes de anexar 4.10).
+$ bash <scratchpad>/c2-147-4.sh
+{"sha256_scripts":"capture.sh, forma.sh, audit_dev.sh (completo)"}
+a60728ef3ca450ef67fdbab7b3c9723c0bae65a22f16192efe43467bbb23e396  <scratchpad>/capture.sh
+1f367e0b8341964ecea9163e37985e6d000ff0c410dce5952738d9c4612a7e7d  <scratchpad>/forma.sh
+dff8ab1afa2d028547da1e06ca14ff5c8fcf302dc8a804919cc18e9e1f83697c  <scratchpad>/audit_dev.sh
+{"head_esperado":"d66bff6867d6b943080e79c1e0cfc3efb06f54c6"}
+d66bff6867d6b943080e79c1e0cfc3efb06f54c6
+feature/issue-73-multigame
+0
+0
+{"origin_master_esperado":"11dc6bf (sin fetch)"}
+11dc6bf40caa62133b4d2eba8e52c61e35de4c83
+ 154 files changed, 51492 insertions(+), 530 deletions(-)
+{"origin_master_es_ancestro_de_HEAD":true}
+4e14f1e Merge master into feature/issue-73-multigame (the #85 toolchain: Sui CLI 1.86.0, Move.lock on PV 146)
+bec5f25 ci: bump the Sui CLI to 1.86.0 and repin Move.lock to the PV 146 framework (#85)
+8616695 test: drop the unused mut from 19 house test scenarios (#85)
+{"herramientas":"node y CLI"}
+v26.13.0
+sui 1.86.1-a303423c9359
+{"puertos":"19000 libre; 9000 ajeno contra la linea base"}
+0
+{"puerto_9000_ajeno":"igual que la linea base de la parte 3"}
+{"guarda_de_sui":"stat, ls, 12 hex de client.yaml, du de .move"}
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1
+1
+ef12fd09615f
+229136	<HOME real>/.move
+{"procesos_sui_vivos":"cuenta"}
+0
+exit=1
+$ bash -c cd <repo> && /usr/bin/grep -n 'debe ser la PV del framework' contracts/README.md; /usr/bin/grep -c 'menor o igual que la PV máxima de la CLI fijada' contracts/README.md; /usr/bin/grep -cFxf <scratchpad>/p1-texto-147-4.txt contracts/README.md; git diff -U0 -- contracts/README.md | /usr/bin/grep -n '^@@' | head -40; git diff -U0 -- contracts/README.md | /usr/bin/grep -c '^-.*protocolVersion. debe ser la PV del framework'
+1
+1
+5:@@ -18 +18 @@ código discrepan, manda el código y se corrige la tabla en el mismo PR (`agent
+8:@@ -598,0 +599,6 @@ determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt
+15:@@ -603 +609 @@ determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt
+18:@@ -654 +660,2 @@ ningún ajuste; avisos esperados: dos `WC09014`, por el `&mut TxContext` de `acc
+22:@@ -984,4 +991,5 @@ SEG-5 e INV-D1 dependen de **dos reglas del protocolo de Sui**; cada una lleva l
+32:@@ -989,3 +997,4 @@ SEG-5 e INV-D1 dependen de **dos reglas del protocolo de Sui**; cada una lleva l
+40:@@ -997,2 +1006,3 @@ seguir. También del protocolo (no del contrato): la cota de 10 literales por fi
+46:@@ -1168 +1178,2 @@ independiente (runbook "Upgrade", paso 7).
+50:@@ -1236,4 +1247 @@ curl -fsSL -X POST -H 'content-type: application/json' \
+56:@@ -1468 +1476 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
+59:@@ -1486,28 +1494,60 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
+148:@@ -1526,4 +1566,5 @@ fallo y no se sigue. En particular:
+158:@@ -1566 +1607 @@ Debe mostrar **solo** `published-at`, `version` y `toolchain-version` (la forma
+161:@@ -1619 +1660 @@ escritos.
+164:@@ -1658,2 +1699,2 @@ viejo (`PackageIDDoesNotMatch`). Llevan la cuenta efímera de la misma génesis
+169:@@ -1670 +1711 @@ Fixtures del script de upgrade (#73, TASK-4), de una misma localnet aislada y de
+1
+exit=0
+$ git -C <repo> diff -U0 -- contracts/README.md
+diff --git a/contracts/README.md b/contracts/README.md
+index 6f09009..6948a83 100644
+--- a/contracts/README.md
++++ b/contracts/README.md
+@@ -18 +18 @@ código discrepan, manda el código y se corrige la tabla en el mismo PR (`agent
+-| `scripts/*.test.mjs`, `scripts/fixtures/` | Tests (`node --test`) y salidas reales de la CLI 1.86.0 en una localnet desechable |
++| `scripts/*.test.mjs`, `scripts/fixtures/` | Tests (`node --test`) y salidas reales de la CLI 1.86.1 en una localnet desechable |
+@@ -598,0 +599,6 @@ determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt
++Las tres se capturaron con la CLI `1.86.0` (PV 146) y **siguen así por diseño**: la re-medición de la PV 147 (`HANDOFF_MULTIGAME_147`,
++2026-12-28) capturó `duel-reads` y `duel-tx` dos veces en una génesis nueva de la `1.86.1` y las comparó con estas (mismas claves y
++formas, mismos largos de arreglo, mismo orden de eventos, mismo gas por tipo en las 12 transacciones ejecutadas y mismos textos de
++error tras normalizar los ID): sin diferencia sustantiva, así que no se recapturaron y su `_meta.suiCliVersion` conserva
++`1.86.0-dea419e6261a` (las cifras de gas de estas fixtures son "medidas con la PV 146"; `duel-clock` no se recapturó).
++
+@@ -603 +609 @@ determinista: dos capturas seguidas dan el mismo archivo salvo `_meta.capturedAt
+-| `app/scripts/capture-duel-clock.mjs` | `fixtures/duel-clock.localnet.json` | **Sandbox**, recapturada con la PV 146 / CLI 1.86.0 en #73 (TASK-3b): `_meta.sandbox = true` y `_meta.sandboxConstants` (`SANDBOX_CONTROL_8_ID`, `SANDBOX_CONTROL_8_TURN_MS`, `SANDBOX_CLAIM_GRACE_MS`). Descubre el juego por los eventos con el literal **prefijo** de `DuelCreated` |
++| `app/scripts/capture-duel-clock.mjs` | `fixtures/duel-clock.localnet.json` | **Sandbox**, recapturada con la PV 146 / CLI 1.86.0 en #73 (TASK-3b; no se recapturó con la PV 147; verificada la identidad de bytecode de los 4 módulos de producción con la 1.86.1 en #73): `_meta.sandbox = true` y `_meta.sandboxConstants` (`SANDBOX_CONTROL_8_ID`, `SANDBOX_CONTROL_8_TURN_MS`, `SANDBOX_CLAIM_GRACE_MS`). Descubre el juego por los eventos con el literal **prefijo** de `DuelCreated` |
+@@ -654 +660,2 @@ ningún ajuste; avisos esperados: dos `WC09014`, por el `&mut TxContext` de `acc
+-`CLAIM_GRACE_MS` que la copia de `duel.move` ya no usa) y el diff de las tres ediciones de la copia de `duel.move`. **Solo de ensayo:
++`CLAIM_GRACE_MS` que la copia de `duel.move` ya no usa; **compiló sin ajustes con la CLI `1.86.1` en #73 (147)**, con los mismos tres
++avisos) y el diff de las tres ediciones de la copia de `duel.move`. **Solo de ensayo:
+@@ -984,4 +991,5 @@ SEG-5 e INV-D1 dependen de **dos reglas del protocolo de Sui**; cada una lleva l
+-   Medida con la **PV 146 (CLI `1.86.0`) en #73** (re-medición del handoff `HANDOFF_MULTIGAME_146`, 2026-12-15): el PTB atacante
+-   `[accept, house::fees_collected]` da `Commands following a command with Random can only be TransferObjects or MergeCoins`, en el dry
+-   run y también enviado con presupuesto explícito (sin digest, saldo de la moneda de gas sin cambio); el control
+-   `[SplitCoins, accept, TransferObjects]` se acepta.
++   Medida con la **PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; la medición anterior, con la
++   PV 146 y la CLI `1.86.0` el 2026-12-15, dio el mismo resultado): el PTB atacante `[SplitCoins, accept, house::fees_collected]` (el
++   `SplitCoins` arma la apuesta del `accept`) da `Client specified an invalid argument … Commands following a command with Random can
++   only be TransferObjects or MergeCoins`, en el dry run y también enviado con presupuesto explícito (sin digest, saldo de la moneda de
++   gas sin cambio); el control `[SplitCoins, accept, TransferObjects]` se acepta.
+@@ -989,3 +997,4 @@ SEG-5 e INV-D1 dependen de **dos reglas del protocolo de Sui**; cada una lleva l
+-   secuencia como `FailedTransaction`**, con gas cobrado y sin efectos (no la descarta el nodo sin cobrar). Medida con la **PV 146
+-   (CLI `1.86.0`) en #73**, con un sandbox `testgame` reconstruido en la TASK-3b, 3b.4 (fuente en "Sandbox de reloj: fuente de
+-   referencia"): `[collect_part, <entry privada de duel sobre el mismo duelo>, pay_part]` con `claim_timeout`, `refund_stalled` y
++   secuencia como `FailedTransaction`**, con gas cobrado y sin efectos (no la descarta el nodo sin cobrar). Medida con la **PV 147
++   (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146 y la CLI `1.86.0`, el 2026-12-15, el mismo
++   resultado), con el sandbox `testgame` extraído de este README (fuente en "Sandbox de reloj: fuente de referencia") y desplegado en
++   la TASK-3b, 3b.4: `[collect_part, <entry privada de duel sobre el mismo duelo>, pay_part]` con `claim_timeout`, `refund_stalled` y
+@@ -997,2 +1006,3 @@ seguir. También del protocolo (no del contrato): la cota de 10 literales por fi
+-PV 146 (CLI `1.86.0`) en #73** (2026-12-15): 10 literales responden, 11 dan `INVALID_ARGUMENT` (`filter contains 11 literals; at most
+-10 are allowed`) y el literal `eventType` sin parámetros de tipo (prefijo) también responde.
++PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146, el 2026-12-15, el mismo resultado):
++10 literales responden, 11 dan `INVALID_ARGUMENT` (`filter contains 11 literals; at most 10 are allowed`) y el literal `eventType`
++sin parámetros de tipo (prefijo) también responde.
+@@ -1168 +1178,2 @@ independiente (runbook "Upgrade", paso 7).
+-  `PackageIDDoesNotMatch` pagando el cargo de la PV 143, ≈ 1,06 SUI según el PR 28637; no medido en #73) o si el `chain-id` del
++  `PackageIDDoesNotMatch` en el comando 1 y paga el cargo de la PV 143: **medido en #73 con la PV 147, 1 061 000 262 MIST**, ≈ 1,06 SUI;
++  el `E` del upgrade, 1 146 667 363, está en U2.5) o si el `chain-id` del
+@@ -1236,4 +1247 @@ curl -fsSL -X POST -H 'content-type: application/json' \
+-`protocolVersion` debe ser la PV del framework de `Move.lock` (`documents/STATUS.md` → Toolchain → Framework). Si es
+-mayor: **no publicar** y avisar al orquestador. Antes hay que subir la CLI a un release `testnet` cuya PV máxima la
+-cubra (`ci.yml`, tests y fixtures de `scripts/`), repinear el lock, re-medir los gates y repetir el ensayo en la localnet
+-aislada, todo en un PR. El dry run no lo detecta: la CLI solo avisa con más de 2 versiones de diferencia.
++`protocolVersion` debe ser **menor o igual que la PV máxima de la CLI fijada** (`MAX_PROTOCOL_VERSION` del release `testnet-v<SUI_VERSION>`; la PV máxima de la CLI fijada está en `documents/STATUS.md` → Toolchain) y el job `framework-drift` de la CI tiene que decir "lock al día". **El lock puede estar en una PV menor que la de testnet:** el `manifest.json` de la CLI solo tiene una entrada cuando el framework cambia y la CLI pinea el piso (el último framework con PV ≤ la de testnet; por ejemplo la 146 con testnet en la 147; el valor vigente está en `documents/STATUS.md` → Toolchain → Framework). Si la PV de testnet es **mayor que el máximo de la CLI**, o el job avisa "CLI atrasada" o lock atrasado: **no publicar** y avisar al orquestador. Antes hay que subir la CLI a un release `testnet` cuya PV máxima la cubra (`ci.yml`, tests y fixtures de `scripts/`), verificar o repinear el lock, re-medir los gates y repetir el ensayo en la localnet aislada, todo en un PR. El dry run no lo detecta: la CLI solo avisa con más de 2 versiones de diferencia.
+@@ -1468 +1476 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
+-   (`MAX_PROTOCOL_VERSION`; la CLI `1.86.0` cubre la PV 146). Si es mayor: **no se sigue**, es otro task de toolchain.
++   (`MAX_PROTOCOL_VERSION`; la CLI `1.86.1` cubre la PV 147). Si es mayor: **no se sigue**, es otro task de toolchain.
+@@ -1486,28 +1494,60 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
+-5. **Saldo de gas de la cuenta del owner ≥ 1,40 SUI en una sola moneda de gas** (`suio gas`; no se pega). Desde la PV 143 publicar
+-   o upgradear cobra un **cargo por comando `Publish`/`Upgrade`**: 1 SUI + 0,01 SUI por módulo + 0,01 SUI por dependencia (notas del
+-   release `testnet-v1.85.1` y PR 28637 de MystenLabs/sui), incluido en el `computationCost`, en MIST fijos e **independiente del
+-   precio de gas**. Medido en la localnet aislada con la **PV 146** (CLI `1.86.0`, #73): el upgrade de la v1 a la v2 (4 módulos y 2
+-   dependencias: cargo de 1 060 000 000 MIST) da cómputo 1 061 000 000 + almacenamiento 87 301 200 − reembolso, es decir, dry run
+-   **`E` = 1 146 667 363 MIST** (`Gas estimado: 1146667363 MIST.`), real **`R` = 1 145 679 462** y presupuesto que fija la CLI
+-   **`B` = 1 147 667 363** (= `E` + 1 000 000; con el precio 1000 son 1000 veces el precio de gas o una constante: con un solo
+-   precio no se distinguen); con la PV 142 había sido ≈ 87 000 000 MIST (`E` 86 667 363, `B` 87 667 363). Saldo mínimo =
+-   ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = 1 377 200 836 MIST, redondeado al alza a 0,05 SUI = **1,40 SUI** (el precio de gas de testnet,
+-   `referenceGasPrice` 1000 en la época 1314, es el de la localnet: no sube el factor). Se pide **en una sola moneda** por prudencia:
+-   la CLI acepta varias con `--gas`, pero este runbook no depende de eso; si el saldo está repartido en varias monedas, se juntan
+-   antes. **No se pasa un `--gas-budget` manual** (`publish.mjs upgrade` deja que la CLI fije `B`). Si alguna vez hiciera falta,
+-   tiene que ser **al menos el `B` del dry run de U3**, nunca solo el cargo: el umbral de un presupuesto es el costo **neto** (≈ `R`),
+-   no el bruto (la CLI fija `B` por debajo del costo bruto y el upgrade tiene éxito), así que uno menor que el neto se queda sin gas
+-   y, según el PR 28637 (no medido en #73), **se pierde el presupuesto entero**; usar al menos `B` es la cota práctica, con margen. Y,
+-   según el mismo PR (no medido en #73), **un upgrade enviado que falla paga igual el cargo entero** (≈ 1,06 SUI, aunque el comando
+-   no llegue a correr); los dry runs no ejecutan nada en la cadena ni cobran. Por eso 1,40 SUI cubre **un** intento enviado y no un
+-   reintento: tras un upgrade fallido se repone el saldo (≥ 1,40 SUI en una moneda) antes de volver a intentar. Si el upgrade necesita más de 1 SUI y el
+-   faucet de testnet da menos por solicitud: se piden varias respetando los límites del servicio (no se anota ninguna cifra del
+-   faucet: no hay una verificada) y se juntan en una moneda con `sui client merge-coin --primary-coin <ID> --coin-to-merge <ID>`
+-   (necesita además una **tercera** moneda para pagar su gas, distinta de las dos que junta) o, con solo dos monedas, con un PTB que
+-   junte sobre la moneda de gas, `--merge-coins gas "[<ID>]"` (la forma general es `--merge-coins <INTO_COIN> <[COIN OBJECTS]>`; las
+-   dos formas existen en la ayuda de la CLI `1.86.0`, vista en la localnet aislada y sin red, y conviene un `--dry-run` antes de
+-   ejecutar), o se consigue SUI de testnet por otra vía; el upgrade no se intenta con menos. Es una cota con margen: **la cifra que
+-   manda es la del dry run del paso U3** (`Gas estimado: N MIST`); si ese `N` más el margen de la CLI (`B` − `E` = 1 000 000 MIST con
+-   el precio 1000) supera el saldo, se vuelve a este paso. Con un saldo insuficiente, la CLI elige una moneda que cubra el presupuesto o falla sin
+-   enviar (comportamiento del cliente, **no medido en #73**): aun así U4 no se prueba "a ver si alcanza", el saldo se verifica
+-   antes; con margen se evita reintentar.
++5. **Saldo de gas de la cuenta del owner, en una sola fuente** (una moneda de gas **o** el saldo de dirección; `suio gas` muestra las
++   dos; no se pega ni se anota): **`S1` = 1,40 SUI como mínimo para un intento** y **`S2` = 2,55 SUI recomendado** (un intento y un
++   reintento). Desde la PV 143 publicar o upgradear cobra un **cargo por comando `Publish`/`Upgrade`**: 1 SUI + 0,01 SUI por módulo +
++   0,01 SUI por dependencia (notas del release `testnet-v1.85.1` y PR 28637 de MystenLabs/sui), incluido en el `computationCost`, en
++   MIST fijos e **independiente del precio de gas**.
++   - **Medido en #73 con la PV 147** (CLI `1.86.1`, localnet aislada, 2026-12-28; con la PV 146 y la CLI `1.86.0`, las mismas cifras,
++     ninguna diferencia): el upgrade de la v1 a la v2 (4 módulos y 2 dependencias: cargo `P` de 1 060 000 000 MIST) da cómputo
++     1 061 000 000 (= 1 000 000 + `P`) + almacenamiento 87 301 200 − reembolso, es decir, dry run **`E` = 1 146 667 363 MIST**
++     (`Gas estimado: 1146667363 MIST.`), real **`R` = 1 145 679 462** y presupuesto que fija la CLI **`B` = 1 147 667 363** (= `E` +
++     1 000 000; con el precio 1000 son 1000 veces el precio de gas o una constante: con un solo precio no se distinguen); con la PV 142
++     había sido ≈ 87 000 000 MIST (`E` 86 667 363, `B` 87 667 363). El precio de gas de esas transacciones (1000) es el
++     `referenceGasPrice` de testnet leído el 2026-12-28 (época 1327): no sube el factor.
++   - **`S1`** = ⌈ máx(`B`, `E`, `R`) × 1,2 ⌉ = ⌈ 1 147 667 363 × 1,2 ⌉ = 1 377 200 836 MIST, redondeado al alza a 0,05 SUI = **1,40 SUI**.
++     **`S2`** = `S1` + máx(`B`, costo medido de un reintento fallido, 1 061 000 262 MIST) = 1,40 + 1,147667363 SUI, redondeado al alza a
++     0,05 SUI = **2,55 SUI**. Con solo **monedas de gas**, una **sola** moneda de al menos esa cifra: la CLI acepta varias con `--gas`,
++     pero este runbook no depende de eso; si el saldo está repartido en varias monedas, se juntan antes (abajo).
++   - **Upgrade pagado desde el saldo de dirección** (medido en #73 con `test-upgrade` en la localnet aislada, 2.8c): una cuenta **sin
++     monedas de gas** y con 5 000 000 000 MIST de saldo de dirección (se reprodujo la configuración de poco saldo de dirección, no la
++     cuenta real del owner, cuyo saldo no se cifra) hizo el upgrade sin `--gas` ni `--gas-budget`: con éxito, `gasData.payment` vacío
++     (lo paga el nodo desde el saldo de dirección), `E` = 1 146 667 363
++     (igual que el dry run con moneda), `B` = 1 147 667 363, cómputo 1 061 000 000 y **`R` = 1 145 679 363** (99 MIST menos que con
++     moneda: storage 86 313 200 y reembolso 1 633 837, contra 87 301 200 y 2 621 738; la diferencia de 99 MIST no se explicó); el saldo
++     de dirección bajó exactamente `R`. **No se midió:** la salida de `sui client upgrade` pagado desde el saldo de dirección **en
++     testnet** (solo `test-upgrade` en localnet; la salida así pagada trae `payment` vacío y `effects.accumulatorEvents`, y `publish.mjs upgrade`
++     no se corrió con esa vía: `parseUpgradeOutput` lee las dos formas, el resto no se probó), el caso **mixto** (monedas y saldo de
++     dirección a la vez) y la cuenta real del owner.
++   - **Precedencia (según el fuente del tag `testnet-v1.86.1`, no medida en el caso mixto):** si el saldo de dirección cubre el
++     presupuesto, la CLI lo usa **aunque haya monedas**; si no, usa las monedas; las dos fuentes **no se suman** para un upgrade. Lo
++     medido son los dos casos puros (con moneda; sin monedas y con saldo de dirección suficiente).
++   - **El presupuesto, en tres tramos** (medido en #73 con la PV 147 con `test-upgrade --gas-budget` en el upgrade de 4 módulos y 2
++     dependencias; **no se pasa un `--gas-budget` manual**: `publish.mjs upgrade` deja que la CLI fije `B`):
++     (i) **por debajo de `P` + 1 000 000 = 1 061 000 000**: se rechaza antes de firmar, sin digest y sin cobro (medido con
++     1 060 000 000: `Gas selection failed … Error checking transaction input objects: Gas budget: 1060000000 is lower than min:
++     1061000000`; el saldo no cambió); (ii) **entre ese mínimo y el costo neto** (≈ `R`, 1 145 679 462; no el bruto: la CLI fija `B` por
++     debajo del costo bruto y el upgrade tiene éxito): **se envía, falla con `InsufficientGas` y cobra 1 061 000 262 MIST** (cómputo
++     1 061 000 000 + storage neto 262), **no el presupuesto entero** (medido con 1 100 000 000; no se midió otro presupuesto de ese
++     tramo, así que el cobro no se extiende a todo él); (iii) **desde el neto**: el upgrade tiene éxito (inferido del éxito con `B` >
++     `R`; **no se midió como tramo**). Si alguna vez hiciera falta un presupuesto manual, tiene que ser **al menos el `B` del dry run
++     de U3**, nunca solo el cargo ni nada por debajo de lo medido arriba; los dry runs no ejecutan nada en la cadena ni cobran.
++   - **Un reintento fallido** (medido en #73 con la PV 147): reintentar el upgrade con el `Published.toml` viejo da `PackageUpgradeError {
++     upgrade_error: PackageIDDoesNotMatch { … } } in command 1`, con digest, y **cobró 1 061 000 262 MIST** (el mismo cobro que el
++     tramo (ii), con el presupuesto que armó la CLI). Por eso `S1` cubre **un** intento enviado y `S2` un intento y un reintento: tras
++     un upgrade fallido se repone el saldo antes de volver a intentar. **El error temprano** (según el fuente del tag, **no medido en
++     #73**): el `lib.rs` del tag `testnet-v1.86.1` anota, para la PV 147, que también se cobra el cargo previo a las transacciones con
++     un error temprano (`Charge the pre-execution charge to transactions with an early error`); no se midió qué error temprano alcanza
++     a un upgrade ni cuánto cobraría.
++   - **Juntar monedas** (solo si el owner tiene su saldo en **objetos moneda** repartidos; con el saldo de dirección no hace falta).
++     Si el upgrade necesita más de 1 SUI y el faucet de testnet da menos por solicitud: se piden varias respetando los límites del
++     servicio (no se anota ninguna cifra del faucet: no hay una verificada) y se juntan en una moneda. Las dos formas se **ejecutaron**
++     en #73 con la CLI `1.86.1` en la localnet aislada: (1) `sui client merge-coin --primary-coin <ID> --coin-to-merge <ID> --gas <ID>`
++     (necesita además una **tercera** moneda para pagar su gas, distinta de las dos que junta): con éxito, **2 976 000 MIST** de gas
++     (cómputo 1 000 000 + storage 1 976 000); (2) con solo dos monedas, un PTB que junta sobre la moneda de gas, `sui client ptb
++     --merge-coins gas "[@<ID>]" --gas-coin "@<ID de gas>"`: con éxito, **1 988 000 MIST** (cómputo 1 000 000 + storage 988 000),
++     con un `--dry-run` previo. Los IDs y `--gas-coin` llevan `@`: sin él en `--gas-coin`, el PTB no se armó (sin transacción). La forma
++     general `--merge-coins <INTO_COIN> <[COIN OBJECTS]>` sale de la ayuda de la CLI (`ptb --help`, vista sin red), no de una
++     ejecución. Si no alcanza, se consigue SUI de testnet por otra vía; el upgrade no se intenta con menos.
++   - Es una cota con margen: **la cifra que manda es la del dry run del paso U3** (`Gas estimado: N MIST`); si ese `N` más el margen
++     de la CLI (`B` − `E` = 1 000 000 MIST con el precio 1000) supera el saldo, se vuelve a este paso. Con un saldo insuficiente, la CLI
++     elige una moneda que cubra el presupuesto o falla sin enviar (comportamiento del cliente, **no medido en #73**): aun así U4 no se
++     prueba "a ver si alcanza", el saldo se verifica antes; con margen se evita reintentar.
+@@ -1526,4 +1566,5 @@ fallo y no se sigue. En particular:
+-- **Cota de control sobre el `Gas estimado` (`N`): STOP si `N` difiere de `E` = 1 146 667 363 MIST en más de 0,02 SUI (20 000 000
+-  MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para el mismo bytecode, la misma PV y el mismo
+-  paquete base (tres mediciones en la localnet con la misma cifra), así que un `N` lejos de `E` es la última señal barata, antes de
+-  algo irreversible, de que cambió el bytecode, la PV, el framework o el paquete base. El margen cubre el reembolso de la moneda de
++- **Cota de control sobre el `Gas estimado` (`N`): STOP si `N` difiere de `E` = 1 146 667 363 MIST (medido con la PV 147, CLI
++  `1.86.1`, en #73) en más de 0,02 SUI (20 000 000 MIST).** No se sigue a U4 y se avisa al orquestador. El costo es determinista para
++  el mismo bytecode, la misma PV y el mismo paquete base (la misma cifra en las mediciones de la localnet con la PV 146 y con la PV
++  147; con el pago desde el saldo de dirección el dry run dio la misma), así que un `N` lejos de `E` es la última señal barata, antes
++  de algo irreversible, de que cambió el bytecode, la PV, el framework o el paquete base. El margen cubre el reembolso de la moneda de
+@@ -1566 +1607 @@ Debe mostrar **solo** `published-at`, `version` y `toolchain-version` (la forma
+-registra ni se reintenta** (un reintento con el `Published.toml` viejo falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143, ≈ 1,06 SUI): se busca
++registra ni se reintenta** (un reintento con el `Published.toml` viejo falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143: 1 061 000 262 MIST, medidos en #73 con la PV 147): se busca
+@@ -1619 +1660 @@ escritos.
+-  `Published.toml` viejo, un segundo `upgrade` **falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143 (≈ 1,06 SUI según el PR 28637; no medido en #73)**, y no crea la versión 3 (antes de cualquier nuevo intento, volver a U2.5: saldo ≥ 1,40 SUI en una moneda); si
++  `Published.toml` viejo, un segundo `upgrade` **falla con `PackageIDDoesNotMatch` y paga el cargo completo de la PV 143 (1 061 000 262 MIST, ≈ 1,06 SUI; medido en #73 con la PV 147)**, y no crea la versión 3 (antes de cualquier nuevo intento, volver a U2.5: saldo ≥ `S1` = 1,40 SUI en una sola fuente, una moneda de gas o el saldo de dirección; `S2` = 2,55 SUI si se quiere margen para otro reintento); si
+@@ -1658,2 +1699,2 @@ viejo (`PackageIDDoesNotMatch`). Llevan la cuenta efímera de la misma génesis
+-destruida. Son historia de la 1.84.0 y no se recapturan; la forma se verificó igual con la 1.86.0 en #73 (2.8), contra un upgrade
+-real de la génesis de esa re-medición: mismas claves, salvo los **largos de array** de `effects.created` (la fixture de ensayo trae
++destruida. Son historia de la 1.84.0 y no se recapturan; la forma se verificó igual con la 1.86.0 (PV 146) y con la 1.86.1 (PV 147) en
++#73 (2.8 de cada re-medición), contra un upgrade real de la génesis de esa re-medición: mismas claves, salvo los **largos de array** de `effects.created` (la fixture de ensayo trae
+@@ -1670 +1711 @@ Fixtures del script de upgrade (#73, TASK-4), de una misma localnet aislada y de
+-publicado con la CLI `1.83.0`; el upgrade, con la `1.86.0`, agrega `duel` y `coinflip` a la `House` real, no a un
++publicado con la CLI `1.83.0`; el upgrade, con la `1.86.1` (PV 147), agrega `duel` y `coinflip` a la `House` real, no a un
+exit=0
+$ bash -c cd <repo> && /usr/bin/grep -n 'sui 1.86.1-a303423c9359' contracts/README.md | cut -c1-160; /usr/bin/grep -c '^```' contracts/README.md; git show HEAD:contracts/README.md | /usr/bin/grep -c '^```'; git diff HEAD --check -- contracts/README.md agents.md documents/ESTANDARES.md documents/SMOKE_MULTIGAME.md documents/STATUS.md | wc -l; /usr/bin/grep -c 'Si es$' contracts/README.md; /usr/bin/grep -n 'Si es' contracts/README.md | cut -c1-120
+1225:printf 'n\n' | sui --version            # sui 1.86.1-a303423c9359 (= SUI_VERSION/SUI_COMMIT de ci.yml)
+52
+52
+0
+0
+1476:   (`MAX_PROTOCOL_VERSION`; la CLI `1.86.1` cubre la PV 147). Si es mayor: **no se sigue**, es otro task de toolcha
+exit=0
+$ bash -c /usr/bin/grep -rn 'pre-vuelo' . --exclude-dir=node_modules --exclude-dir=.git -I | /usr/bin/grep -vE '^\./documents/(REPORTES|REVISION|HANDOFF|PLAN)'
+./documents/DECISIONES.md:221:- **Decisión:** (1) El owner **conserva el `UpgradeCap`** (política de upgrade por defecto, compatible) para upgrades en testnet; se revisa antes de cualquier mainnet. (2) **Hasta cerrar #17** se permite republicar en testnet con IDs nuevos si hace falta un cambio incompatible del contrato (sin usuarios reales), actualizando `contracts/deployments/testnet.json` en el mismo PR; después de #17 rige PROY-10 estricto (solo upgrades compatibles). **Operación de una republicación** (S-4 de la revisión de pre-vuelo de #8): antes de republicar, el owner (a) retira las comisiones de la House vieja con `withdraw_fees` (`contracts/README.md` → "Retiro de comisiones"); (b) cancela sus partidas `Pending` del paquete viejo y avisa a los demás creadores que cancelen las suyas por CLI contra el paquete viejo (`cancel_game`, y `reject_game` si los invitaron), porque esas funciones de la v1 siguen invocables para siempre pero la app nueva no lista las partidas del paquete viejo; (c) conserva el `HouseCap` y el `UpgradeCap` viejos (lo que entre después a la House vieja solo sale con ese cap). Una republicación es una publicación nueva: lleva su autorización explícita, su pre-vuelo (H13) y el runbook de `contracts/README.md` → "Uso en testnet". Como el script y la CLI rechazan publicar si ya existen `deployments/testnet.json` o `[published.testnet]`, el PR de la republicación define cómo retirarlos; los IDs viejos quedan en el historial de git y en `STATUS.md` → "Despliegues". (3) Inmediatamente después de publicar, y antes de crear partidas o anunciar el juego, el owner ejecuta `update_fee_rate` con su `HouseCap` a **200 bps (2 % del pozo)** y lo verifica leyendo la House (D-20261030-11, consecuencia a vigilar).
+./documents/DECISIONES.md:312:- **Consecuencia a vigilar:** con fee por defecto 0 y D-20261030-06 §3 (el `Game` copia el fee al crear), las partidas creadas entre la publicación y el primer `update_fee_rate` quedan con comisión 0. El pre-vuelo/post-vuelo de #8 debe ajustar el fee antes de anunciar el juego.
+./documents/SMOKE_MULTIGAME.md:110:| P2 | **TASK-6 ejecutada por el owner** con el runbook de `contracts/README.md`, "Uso en testnet → Upgrade" (U0-U8): pre-vuelo (PV de testnet ≤ la de la CLI; `UpgradeCap` con los valores esperados), dry run, upgrade en **un solo PTB**, `git diff` de `Published.toml` (**solo** `published-at`, `version` y `toolchain-version`), registro, `check` y verificación independiente (U7: `typeOrigins` del json = cadena) | el owner entrega `deployments/testnet.json` y `Published.toml` **sin editar** y los digests (U8); si el `git diff` de `Published.toml` trae otra cosa, STOP sin registrar | ⏳ |
+./documents/STATUS.md:170:| H13 | toolchain | testnet en PV `140` (medida 2026-10-30, época 1269; `05ad86a3e86c522deea116f80dc2bf2309a53363` para 140) y el lock en el piso de 139 (`719fb29…`). La CLI no repinea ni avisa por sí sola (solo con `update-deps`, al cambiar las dependencias del manifest, con un digest de dependencia distinto o con otro `-e`; publish solo compara la CLI con la red). Desde #3, el job `framework-drift` lo avisa en cada run (informativo). Desde #7, `publish.mjs` exige la CLI de `ci.yml` (`SUI_VERSION`/`SUI_COMMIT`) para testnet, falla si el dry run cambia `Move.lock` ("repin pendiente") y registra `frameworkRev` en el json | ✅ repinado el 2026-11-03 (#8, TASK-1), época 1273, PV 140: `cd contracts && printf 'n\n' \| sui move update-deps -e testnet` llevó `[pinned.testnet.MoveStdlib]` y `[pinned.testnet.Sui]` de `719fb29…` a `05ad86a3…` (= clave `140` del manifest de `testnet-v1.83.0`; `manifest_digest` sin cambios); gates re-medidos (Baselines). La CLI 1.83.0 cubre la PV 140 y no se sube. El aviso del `framework-drift` desaparece ("lock al día"; lo verifica la CI del PR #48). Antes de publicar, el owner vuelve a medir la PV (runbook de #8): si es ≥ 141, subir la CLI y repinear de nuevo. Publicado con PV 140 (época 1273) el 2026-11-04 (#8). **2026-11-19:** testnet en PV **142** (época 1288); `framework-drift` avisa "CLI atrasada" (run 44590519441). No afecta al paquete publicado ni al MVP; un upgrade o una republicación exigen antes subir la CLI y repinear. ✅ **2026-11-19 (#75)**: CLI 1.84.0 (PV máx 142), lock repineado a `e6f43880…` (PV 142, época 1289); `framework-drift` sin "CLI atrasada" (pre-vuelo local; confirmado por la CI del PR #79: run 44680891923, `framework-drift` sin avisos). El paquete publicado (#8) sigue compilado con 1.83.0 (`Published.toml:10`) y un upgrade lo escribe con la 1.84.0. ✅ **2026-12-14 (#85)**: testnet pasó a la PV **146** (época 1313 al medirse el 2026-12-13 y de nuevo el 2026-12-14); CLI 1.86.0 (PV máx 146), lock repineado a `2177079a…`; `framework-drift` sin "CLI atrasada" ni lock atrasado (pre-vuelo local; lo confirma la CI del PR). El paquete publicado (#8) sigue compilado con 1.83.0 (`Published.toml:10`) y un upgrade lo escribe con la 1.86.0. ✅ **2026-12-19 (#94)**: testnet pasó a la PV **147** (época 1319 al medirse el 2026-12-19, al arrancar y al terminar); CLI 1.86.1 (PV máx 147); el manifest no trae entrada 147 y `update-deps -e testnet` deja el lock **sin delta** en `2177079a…` (piso de la 146); el texto del job `framework-drift` corrido en local: lock al día y sin "CLI atrasada"; confirmado por la CI del PR #95 (run 50567425000, `framework-drift` sin avisos ni anotaciones; el *step summary* no se puede leer por la API, solo en la web). El paquete publicado (#8) sigue compilado con 1.83.0 (`Published.toml:10`) y un upgrade lo escribe con la 1.86.1 |
+exit=0
+$ git -C <repo> diff -U0 -- agents.md documents/ESTANDARES.md documents/SMOKE_MULTIGAME.md documents/STATUS.md
+diff --git a/agents.md b/agents.md
+index d98b564..f0b0933 100644
+--- a/agents.md
++++ b/agents.md
+@@ -232,3 +232,3 @@ borradas al cerrar. Nada en `~/.sui/`.
+-   `sui start` 1.83, 1.84, 1.86.0 y 1.86.1 salen con código 144 ante SIGTERM; el harness marca el comando como fallido: es esperado, lo que
+-   vale es que `kill -0` falle. Con un puerto distinto de 9000, también que `ss -ltn | grep -c ':<puerto> '` dé 0 (el puerto
+-   queda libre) y que el 9000 siga como estaba (el servicio de otro proyecto no se toca).
++   `sui start` sale terminado por la señal ante SIGTERM (código 143 o 144 según el arnés); el harness marca el comando como fallido: es
++   esperado. Lo que vale es: `kill -0` falla, con un puerto distinto de 9000 el `ss -ltn | grep -c ':<puerto> '` da 0 (el puerto
++   queda libre), el 9000 sigue como estaba (el servicio de otro proyecto no se toca) y no queda ningún `sui` vivo.
+@@ -316 +316 @@ eventos y códigos de abort. La UI los consume desde un único módulo (`app/src
+-| Cota de literales de `ListEvents` y literal prefijo | regla del **nodo** (V-4 de TASK-1b, PV 142; medida de nuevo con la PV 146, CLI `1.86.0`, en #73), no del contrato | `MAX_FILTER_LITERALS` = 10 en `app/src/sui/eventScan.ts` (#73, TASK-7b): con 11 literales por filtro el fullnode responde `INVALID_ARGUMENT` (se cuentan literales: un `sender ∧ eventType` son 2), así que `requestOrPruned` parte el filtro en trozos con un cursor cada uno y fusiona por (checkpoint, transacción, evento). El literal `eventType` **sin** parámetros de tipo es un **prefijo** de todas las instanciaciones de `G` (el lobby "Todos" usa uno por evento y la app ignora un `G` desconocido; un juego usa el tag completo); `eventType` exige el ID de **definición** y `emitModule` no se usa. **Se re-verifica en todo task de toolchain que suba la PV** |
++| Cota de literales de `ListEvents` y literal prefijo | regla del **nodo** (V-4 de TASK-1b, PV 142; medida de nuevo con la PV 146, CLI `1.86.0`, y con la **PV 147, CLI `1.86.1`**, en #73: re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28), no del contrato | `MAX_FILTER_LITERALS` = 10 en `app/src/sui/eventScan.ts` (#73, TASK-7b): con 11 literales por filtro el fullnode responde `INVALID_ARGUMENT` (se cuentan literales: un `sender ∧ eventType` son 2), así que `requestOrPruned` parte el filtro en trozos con un cursor cada uno y fusiona por (checkpoint, transacción, evento). El literal `eventType` **sin** parámetros de tipo es un **prefijo** de todas las instanciaciones de `G` (el lobby "Todos" usa uno por evento y la app ignora un `G` desconocido; un juego usa el tag completo); `eventType` exige el ID de **definición** y `emitModule` no se usa. **Se re-verifica en todo task de toolchain que suba la PV** |
+diff --git a/documents/ESTANDARES.md b/documents/ESTANDARES.md
+index 20f86f2..da5c43f 100644
+--- a/documents/ESTANDARES.md
++++ b/documents/ESTANDARES.md
+@@ -32 +32 @@
+-- **SEG-5 — Aleatoriedad.** Solo `sui::random::Random` (objeto `0x8`) con `RandomGenerator` creado dentro de la función. La función que consume aleatoriedad es `entry` **no `public`** (otro paquete no puede componerla y abortar si pierde) y su camino perdedor no consume más gas que el ganador. Nunca `ctx.epoch()`, timestamps ni IDs como fuente de azar. **Reglas de revisión de `duel` y de todo juego (plan §2.7, R.7):** ningún `#[allow(lint(public_random))]` en `sources/`; ningún struct con un campo `RandomGenerator`; ninguna `public fun` de `duel` ni de un módulo de juego devuelve `Collected` ni recibe `&mut Duel<G>` (el `grep` de CI **excluye las funciones `#[test_only]`**: p. ej. `new_collected_for_testing` es `public fun` y devuelve `Collected`, pero solo se compila en tests; que no entra al bytecode se comprueba con `strings build/battleship/bytecode_modules/duel.mv | grep -c _for_testing` = 0); toda función con `Random` es `entry` con el generador creado adentro; el control de fuga del ensayo de reloj se corre **sin `-i`**. **Dependencias del protocolo de Sui** (medidas con la PV 146 en #73 —restricción posterior a `Random` y clique caliente— y **re-verificadas en cada task de toolchain que suba la PV**; `contracts/README.md`, "Modelo de confianza"): tras el comando de un PTB que usa `Random` solo se admiten `TransferObjects` y `MergeCoins` (el nodo rechaza el resto en la validación de entrada) y una `entry` privada no admite en un PTB un valor del clique de un `Collected` (la transacción queda como `FailedTransaction` con gas cobrado).
++- **SEG-5 — Aleatoriedad.** Solo `sui::random::Random` (objeto `0x8`) con `RandomGenerator` creado dentro de la función. La función que consume aleatoriedad es `entry` **no `public`** (otro paquete no puede componerla y abortar si pierde) y su camino perdedor no consume más gas que el ganador. Nunca `ctx.epoch()`, timestamps ni IDs como fuente de azar. **Reglas de revisión de `duel` y de todo juego (plan §2.7, R.7):** ningún `#[allow(lint(public_random))]` en `sources/`; ningún struct con un campo `RandomGenerator`; ninguna `public fun` de `duel` ni de un módulo de juego devuelve `Collected` ni recibe `&mut Duel<G>` (el `grep` de CI **excluye las funciones `#[test_only]`**: p. ej. `new_collected_for_testing` es `public fun` y devuelve `Collected`, pero solo se compila en tests; que no entra al bytecode se comprueba con `strings build/battleship/bytecode_modules/duel.mv | grep -c _for_testing` = 0); toda función con `Random` es `entry` con el generador creado adentro; el control de fuga del ensayo de reloj se corre **sin `-i`**. **Dependencias del protocolo de Sui** (medidas con la PV 147 en #73 —restricción posterior a `Random` y clique caliente— y **re-verificadas en cada task de toolchain que suba la PV**; `contracts/README.md`, "Modelo de confianza"): tras el comando de un PTB que usa `Random` solo se admiten `TransferObjects` y `MergeCoins` (el nodo rechaza el resto en la validación de entrada) y una `entry` privada no admite en un PTB un valor del clique de un `Collected` (la transacción queda como `FailedTransaction` con gas cobrado).
+diff --git a/documents/SMOKE_MULTIGAME.md b/documents/SMOKE_MULTIGAME.md
+index bfb1163..a6f6564 100644
+--- a/documents/SMOKE_MULTIGAME.md
++++ b/documents/SMOKE_MULTIGAME.md
+@@ -112 +112 @@ Localnet (v1 con 1.83.0 `3QLsAYfz6kksS8Q2xBWuWoriGjjGn3dWibsLk3REM9Hw`, `update_
+-| P4 | CLI local del owner **= `ci.yml`** (`printf 'n\n' \| sui --version` = `1.86.0-dea419e6261a`) y Node de `.nvmrc` | las dos versiones | ⏳ |
++| P4 | CLI local del owner **= `ci.yml`** (`printf 'n\n' \| sui --version` = `1.86.1-a303423c9359`) y Node de `.nvmrc` | las dos versiones | ⏳ |
+diff --git a/documents/STATUS.md b/documents/STATUS.md
+index 2b8e80d..e9f4341 100644
+--- a/documents/STATUS.md
++++ b/documents/STATUS.md
+@@ -55,0 +56,2 @@ json). Una republicación (D-20261103-01 (2)) actualiza esta fila en su PR.
++| re-medición de #73 sobre la PV 147 @ `feature/issue-73-multigame`, CLI `1.86.1-a303423c9359`, Node `v26.13.0`, 2026-12-28 | gates de `contracts`/`scripts`/`app` sobre la CLI y el lock de #94 | 🟢 `sui move` 0 warnings / 0 lints / **309 tests PASS**; bytecode de los 4 módulos idéntico entre 1.86.0 y 1.86.1; `Move.lock`, `Published.toml` y `testnet.json` sin delta; `node --test` **173/173** (los 7 rojos de la fusión eran la CLI de `REAL_SUI_VERSION_OUTPUT` y la fixture de upgrade); `app` lint 0 / typecheck 0 / **2138 tests en 97 archivos** / bundle `index-Bqk2BeEe.js` 963.25 kB (963 258 B); `deploy-image` justificado: contexto sin cambios desde `C′`; `npm audit` completo 13 (producción 0); testnet PV 147 (época 1328) |
++| localnet aislada G-1 y G-2 @ `feature/issue-73-multigame`, v1 con `1.83.0-16d2dc1e05ed` y red y upgrade con `1.86.1-a303423c9359` (PV 147 medida), 2026-12-28 | ensayo de upgrade, costo, reglas del nodo, SEG-5, clique caliente y fixtures | 🟢 cliente 1.83.0 contra el nodo 1.86.1: anda (aviso de PV 140 contra 147, sin error); **costo del upgrade** estimado 1 146 667 363, real 1 145 679 462, presupuesto 1 147 667 363 MIST (publicar 1 087 246 000; sandbox de 5 módulos: real 1 162 367 462, presupuesto 1 164 355 363), igual que con la PV 146; reintento fallido cobra 1 061 000 262; presupuesto bajo: 1 060 000 000 rechazado al firmar, sin cobro, 1 100 000 000 falla con `InsufficientGas` y cobra 1 061 000 262; upgrade pagado desde el saldo de dirección con éxito (`payment` vacío, `R` 1 145 679 363; medido con `test-upgrade` en localnet: la salida de `sui client upgrade` en testnet no se midió); saldo propuesto `S1` 1,40 / `S2` 2,55 SUI (una sola fuente); reglas del nodo con la PV 147: restricción posterior a `Random` igual, cota de literales 10, clique caliente igual (con el sandbox `testgame`); SEG-5: gas por resultado igual en 2/2, umbral idéntico (2 474 892) en 16 partidas, `create`/`accept` brutos 4 397 200 / 7 399 200 contra 10 000 000; grupo D no sustantivo: no se recapturó (justificado, con C2 y C4 re-medidos); `sui start` sale terminado por señal (143 o 144 según el arnés); puerto 19000, 9000 ajeno intacto; cierre limpio |
+@@ -171 +173 @@ mismos conteos por archivo.
+-| H14 | toolchain | `sui start` 1.83, 1.84, 1.86.0 y 1.86.1 salen con código **144** ante SIGTERM (cierre de la localnet aislada); el harness del agente marca el comando como fallido (TASK-4 de #9, 2026-11-02; la 1.84 se midió en #75, 2026-11-20, la 1.86.0 en #85, 2026-12-14, en las 9 génesis, y la 1.86.1 en #94, 2026-12-19, en las 3 génesis). | ✅ Documentado en `agents.md` §3, paso 7: es esperado; lo que vale es que `kill -0` falle |
++| H14 | toolchain | `sui start` sale terminado por señal ante SIGTERM (código **143 o 144** según el arnés; lo que vale es: `kill -0` falla, el 19000 libre, el 9000 ajeno igual y ningún `sui` vivo) (cierre de la localnet aislada); el harness del agente marca el comando como fallido (TASK-4 de #9, 2026-11-02; la 1.84 se midió en #75, 2026-11-20, la 1.86.0 en #85, 2026-12-14, en las 9 génesis, y la 1.86.1 en #94, 2026-12-19, en las 3 génesis). | ✅ Documentado en `agents.md` §3, paso 7: es esperado; lo que vale es que `kill -0` falle |
+exit=0
+$ bash -c git diff origin/master -- .github/workflows/ci.yml; git diff origin/master -- .github/workflows/ci.yml | /usr/bin/grep -cE '^[+-][^+-]'; git diff origin/master --stat -- .github/workflows/ci.yml; git status --porcelain --untracked-files=all -- .github | wc -l
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 0746ef9..ec3f5b7 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -243,12 +243,12 @@ jobs:
+           if ! is_int "$CLI_MAX_PV"; then
+             warn "no se pudo leer MAX_PROTOCOL_VERSION de la CLI ${SUI_VERSION}"
+           elif [ "$TESTNET_PV" -gt "$CLI_MAX_PV" ]; then
+-            warn "CLI atrasada: testnet en PV ${TESTNET_PV}, la CLI ${SUI_VERSION} llega a ${CLI_MAX_PV} (pre-vuelo #8, paso 1)"
++            warn "CLI atrasada: testnet en PV ${TESTNET_PV}, la CLI ${SUI_VERSION} llega a ${CLI_MAX_PV} (hace falta un task de toolchain: subir la CLI de ci.yml y repinear Move.lock)"
+           fi
+ 
+           if [ "$LOCK_REV" != "$EXPECTED_REV" ]; then
+-            verdict="lock atrasado: repinear en el pre-vuelo de #8"
+-            warn "Move.lock en PV ${LOCK_PV:-?} (${LOCK_REV:0:12}); el framework vigente en testnet (PV ${TESTNET_PV}) es el de PV ${EXPECTED_PV} (${EXPECTED_REV:0:12}): repinear en el pre-vuelo de #8 (paso 2)"
++            verdict="lock atrasado: repinear con un task de toolchain (sui move update-deps -e testnet)"
++            warn "Move.lock en PV ${LOCK_PV:-?} (${LOCK_REV:0:12}); el framework vigente en testnet (PV ${TESTNET_PV}) es el de PV ${EXPECTED_PV} (${EXPECTED_REV:0:12}): repinear con un task de toolchain (sui move update-deps -e testnet, como #75 y #85)"
+           else
+             verdict="lock al día"
+           fi
+6
+ .github/workflows/ci.yml | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+0
+exit=0
+$ bash s1s2-147-4.sh
+{
+  "max_B_E_R": 1147667363,
+  "por_1_2_al_alza_MIST": 1377200836,
+  "en_SUI": 1.377200836,
+  "S1_SUI_al_alza_a_0_05": 1.4000000000000001,
+  "max_B_costo_del_reintento": 1147667363,
+  "S1_mas_max_SUI": 2.5476673630000004,
+  "S2_SUI_al_alza_a_0_05": 2.5500000000000003,
+  "B_menos_E": 1000000,
+  "R_menos_R_dir": 99
+}
+exit=0
+$ bash -c test "$(sha256sum <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 | cut -d' ' -f1)" = 2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c && cd <repo>/contracts && printf 'n\n' | <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 move build -e testnet --warnings-are-errors
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+exit=0
+$ bash -c test "$(sha256sum <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 | cut -d' ' -f1)" = 2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c && cd <repo>/contracts && printf 'n\n' | <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 move build -e testnet --lint --warnings-are-errors
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+exit=0
+$ bash -c test "$(sha256sum <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 | cut -d' ' -f1)" = 2eff15ea8100faedc607e0c51783a0d5904fa6cd92a11a59feadd3388a12ae6c && cd <repo>/contracts && printf 'n\n' | <HOME real>/.local/share/suiup/binaries/testnet/sui-v1.86.1 move test -e testnet --warnings-are-errors
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING battleship
+Running Move unit tests
+[ PASS    ] battleship::coinflip_tests::test_accept_acceptor_wins_pays_payout_and_fee
+[ PASS    ] battleship::game_tests::test_accept_by_creator_on_cancelled_game_reports_self_play
+[ PASS    ] battleship::coinflip_tests::test_accept_creator_wins_pays_payout_and_fee
+[ PASS    ] battleship::game_tests::test_accept_by_creator_on_own_invite_reports_self_play
+[ PASS    ] battleship::coinflip_tests::test_accept_from_old_package_aborts_before_the_draw
+[ PASS    ] battleship::game_tests::test_accept_by_other_on_cancelled_invite_reports_not_invited
+[ PASS    ] battleship::house_tests::test_add_fees_accumulates_balance
+[ PASS    ] battleship::house_tests::test_add_fees_rejects_wrong_version
+[ PASS    ] battleship::coinflip_tests::test_accept_from_other_house_version_aborts_before_the_draw
+[ PASS    ] battleship::game_tests::test_accept_from_old_package_aborts_in_fee_collection
+[ PASS    ] battleship::house_tests::test_fee_rate_rejects_wrong_version
+[ PASS    ] battleship::house_tests::test_fees_collected_rejects_wrong_version
+[ PASS    ] battleship::house_tests::test_init_sends_single_house_cap_to_publisher
+[ PASS    ] battleship::game_tests::test_accept_huge_pot_needs_u128_intermediate
+[ PASS    ] battleship::coinflip_tests::test_accept_huge_pot_needs_u128_intermediate
+[ PASS    ] battleship::house_tests::test_init_shares_exactly_one_house_with_defaults
+[ PASS    ] battleship::house_tests::test_max_bet_rejects_wrong_version
+[ PASS    ] battleship::game_tests::test_accept_invite_by_invitee_resolves
+[ PASS    ] battleship::coinflip_tests::test_accept_invite_by_invitee_resolves
+[ PASS    ] battleship::house_tests::test_migrate_bumps_version_and_emits_event
+[ PASS    ] battleship::house_tests::test_migrate_rejects_current_version
+[ PASS    ] battleship::game_tests::test_accept_max_bet_with_max_fee_does_not_overflow
+[ PASS    ] battleship::house_tests::test_migrate_rejects_house_newer_than_package
+[ PASS    ] battleship::coinflip_tests::test_accept_max_bet_with_max_fee_does_not_overflow
+[ PASS    ] battleship::house_tests::test_min_bet_rejects_wrong_version
+[ PASS    ] battleship::game_tests::test_accept_open_game_acceptor_wins_pays_payout_and_fee
+[ PASS    ] battleship::house_tests::test_transfer_house_cap_moves_cap_and_emits_event
+[ PASS    ] battleship::house_tests::test_transferred_cap_lets_new_holder_administer
+[ PASS    ] battleship::game_tests::test_accept_open_game_creator_wins_pays_payout_and_fee
+[ PASS    ] battleship::house_tests::test_update_bet_limits_accepts_equal_min_and_max
+[ PASS    ] battleship::coinflip_tests::test_accept_never_leaves_duel_active
+[ PASS    ] battleship::house_tests::test_update_bet_limits_rejects_min_above_max
+[ PASS    ] battleship::duel_tests::test_activate_accepts_each_valid_first_to_move
+[ PASS    ] battleship::game_tests::test_accept_rejects_cancelled_game
+[ PASS    ] battleship::house_tests::test_update_bet_limits_rejects_wrong_version
+[ PASS    ] battleship::duel_tests::test_activate_atomic_aborts_with_house_of_other_version
+[ PASS    ] battleship::house_tests::test_update_bet_limits_rejects_zero_min
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_cancelled_duel
+[ PASS    ] battleship::house_tests::test_update_bet_limits_sets_limits_and_emits_event
+[ PASS    ] battleship::game_tests::test_accept_rejects_game_of_older_version
+[ PASS    ] battleship::house_tests::test_update_fee_rate_accepts_max_fee
+[ PASS    ] battleship::house_tests::test_update_fee_rate_rejects_fee_above_max
+[ PASS    ] battleship::game_tests::test_accept_rejects_higher_stake
+[ PASS    ] battleship::house_tests::test_update_fee_rate_rejects_wrong_version
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_duel_of_older_version
+[ PASS    ] battleship::duel_tests::test_activate_atomic_collects_fee_and_pay_conserves_funds
+[ PASS    ] battleship::house_tests::test_update_fee_rate_sets_rate_and_emits_event
+[ PASS    ] battleship::house_tests::test_version_reads_house_with_wrong_version
+[ PASS    ] battleship::game_tests::test_accept_rejects_house_of_newer_version
+[ PASS    ] battleship::duel_tests::test_activate_atomic_invite_by_invitee
+[ PASS    ] battleship::house_tests::test_withdraw_fees_rejects_empty_house
+[ PASS    ] battleship::house_tests::test_withdraw_fees_rejects_wrong_version
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_higher_stake
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_cancelled_duel
+[ PASS    ] battleship::house_tests::test_withdraw_fees_returns_all_fees_and_emits_event
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_clocked_duel
+[ PASS    ] battleship::game_tests::test_accept_rejects_lower_stake
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_duel_of_older_version
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_lower_stake
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_higher_stake
+[ PASS    ] battleship::game_tests::test_accept_rejects_non_invited
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_lower_stake
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_non_invited
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_non_invited
+[ PASS    ] battleship::game_tests::test_accept_rejects_other_house
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_other_house
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_other_house
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_own_duel
+[ PASS    ] battleship::game_tests::test_accept_rejects_own_game
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_own_duel
+[ PASS    ] battleship::duel_tests::test_activate_atomic_rejects_resolved_duel
+[ PASS    ] battleship::coinflip_tests::test_accept_rejects_resolved_duel
+[ PASS    ] battleship::game_tests::test_accept_rejects_resolved_game
+[ PASS    ] battleship::duel_tests::test_activate_atomic_reports_stake_before_has_clock
+[ PASS    ] battleship::coinflip_tests::test_accept_reports_house_before_authz
+[ PASS    ] battleship::duel_tests::test_activate_atomic_state_inside_tx_has_zero_mask_and_pending_fee_taken
+[ PASS    ] battleship::game_tests::test_accept_reports_house_before_authz
+[ PASS    ] battleship::duel_tests::test_activate_invite_by_invitee
+[ PASS    ] battleship::game_tests::test_accept_reports_state_before_stake
+[ PASS    ] battleship::duel_tests::test_activate_joins_stake_and_sets_clock_state
+[ PASS    ] battleship::game_tests::test_accept_reports_version_before_authz
+[ PASS    ] battleship::coinflip_tests::test_accept_reports_house_version_before_house_and_authz
+[ PASS    ] battleship::duel_tests::test_activate_rejects_active_duel
+[ PASS    ] battleship::game_tests::test_accept_reports_version_before_house
+[ PASS    ] battleship::duel_tests::test_activate_rejects_cancelled_duel
+[ PASS    ] battleship::duel_tests::test_activate_rejects_clockless_duel
+[ PASS    ] battleship::coinflip_tests::test_accept_reports_state_before_stake
+[ PASS    ] battleship::game_tests::test_accept_rounds_fee_down_on_indivisible_pot
+[ PASS    ] battleship::duel_tests::test_activate_rejects_duel_of_older_version
+[ PASS    ] battleship::duel_tests::test_activate_rejects_first_to_move_above_both
+[ PASS    ] battleship::game_tests::test_accept_uses_fee_rate_copied_at_creation
+[ PASS    ] battleship::coinflip_tests::test_accept_rounds_fee_down_on_indivisible_pot
+[ PASS    ] battleship::duel_tests::test_activate_rejects_higher_stake
+[ PASS    ] battleship::game_tests::test_accept_with_max_fee_charges_ten_percent
+[ PASS    ] battleship::duel_tests::test_activate_rejects_house_of_newer_version
+[ PASS    ] battleship::coinflip_tests::test_accept_uses_fee_rate_copied_at_creation
+[ PASS    ] battleship::duel_tests::test_activate_rejects_invalid_first_to_move
+[ PASS    ] battleship::coinflip_tests::test_accept_with_max_fee_charges_ten_percent
+[ PASS    ] battleship::duel_tests::test_activate_rejects_lower_stake
+[ PASS    ] battleship::duel_tests::test_activate_rejects_non_invited
+[ PASS    ] battleship::coinflip_tests::test_accept_with_random_by_invitee_resolves
+[ PASS    ] battleship::duel_tests::test_activate_rejects_other_house
+[ PASS    ] battleship::game_tests::test_accept_with_random_reaches_both_outcomes
+[ PASS    ] battleship::duel_tests::test_activate_rejects_own_duel
+[ PASS    ] battleship::game_tests::test_accept_with_random_resolves_and_conserves_funds
+[ PASS    ] battleship::duel_tests::test_activate_reports_authz_before_state
+[ PASS    ] battleship::coinflip_tests::test_accept_with_random_maps_draw_to_the_players_per_seed
+[ PASS    ] battleship::game_tests::test_accept_with_zero_fee_pays_whole_pot
+[ PASS    ] battleship::duel_tests::test_activate_reports_house_before_authz
+[ PASS    ] battleship::game_tests::test_cancel_by_other_on_cancelled_game_reports_not_creator
+[ PASS    ] battleship::game_tests::test_cancel_invite_game_by_creator
+[ PASS    ] battleship::game_tests::test_cancel_refunds_full_stake_and_emits_event
+[ PASS    ] battleship::duel_tests::test_activate_reports_house_version_first
+[ PASS    ] battleship::game_tests::test_cancel_refunds_regardless_of_versions
+[ PASS    ] battleship::duel_tests::test_activate_reports_no_clock_before_bad_mask
+[ PASS    ] battleship::game_tests::test_cancel_rejects_cancelled_game
+[ PASS    ] battleship::coinflip_tests::test_accept_with_random_reaches_both_outcomes
+[ PASS    ] battleship::duel_tests::test_activate_reports_stake_before_no_clock
+[ PASS    ] battleship::game_tests::test_cancel_rejects_invitee
+[ PASS    ] battleship::game_tests::test_cancel_rejects_other_address
+[ PASS    ] battleship::duel_tests::test_activate_reports_state_before_stake
+[ PASS    ] battleship::game_tests::test_cancel_rejects_rejected_game
+[ PASS    ] battleship::duel_tests::test_activate_reports_version_before_house
+[ PASS    ] battleship::coinflip_tests::test_accept_with_random_resolves_and_conserves_funds
+[ PASS    ] battleship::game_tests::test_cancel_rejects_resolved_game
+[ PASS    ] battleship::duel_tests::test_cancel_by_other_on_cancelled_duel_reports_not_creator
+[ PASS    ] battleship::game_tests::test_create_accepts_bet_equal_to_max_bet
+[ PASS    ] battleship::game_tests::test_create_accepts_bet_equal_to_min_bet
+[ PASS    ] battleship::duel_tests::test_cancel_invite_duel_by_creator
+[ PASS    ] battleship::game_tests::test_create_copies_fee_rate_at_creation
+[ PASS    ] battleship::duel_tests::test_cancel_refunds_full_stake_and_emits_event
+[ PASS    ] battleship::coinflip_tests::test_accept_with_zero_fee_pays_whole_pot
+[ PASS    ] battleship::game_tests::test_create_invite_game_stores_opponent
+[ PASS    ] battleship::duel_tests::test_cancel_refunds_regardless_of_versions
+[ PASS    ] battleship::game_tests::test_create_open_game_stores_fields_and_emits_event
+[ PASS    ] battleship::game_tests::test_create_rejects_bet_above_max
+[ PASS    ] battleship::duel_tests::test_cancel_rejects_active_duel
+[ PASS    ] battleship::game_tests::test_create_rejects_bet_below_min
+[ PASS    ] battleship::duel_tests::test_cancel_rejects_cancelled_duel
+[ PASS    ] battleship::game_tests::test_create_rejects_house_with_wrong_version
+[ PASS    ] battleship::game_tests::test_create_rejects_self_invite
+[ PASS    ] battleship::duel_tests::test_cancel_rejects_invitee
+[ PASS    ] battleship::game_tests::test_create_reports_bet_error_before_self_invite
+[ PASS    ] battleship::duel_tests::test_cancel_rejects_other_address
+[ PASS    ] battleship::coinflip_tests::test_cancel_and_reject_refund_coinflips_regardless_of_versions
+[ PASS    ] battleship::duel_tests::test_claim_timeout_aborts_with_house_of_other_version
+[ PASS    ] battleship::game_tests::test_fees_from_two_games_accumulate_and_withdraw_exactly
+[ PASS    ] battleship::duel_tests::test_claim_timeout_after_refund_stalled_aborts_not_active
+[ PASS    ] battleship::game_tests::test_games_of_same_creator_are_independent
+[ PASS    ] battleship::game_tests::test_reject_by_other_on_cancelled_invite_reports_not_invited
+[ PASS    ] battleship::duel_tests::test_claim_timeout_between_collect_and_pay_aborts_not_expired
+[ PASS    ] battleship::coinflip_tests::test_cancel_and_reject_work_on_coinflip_duels
+[ PASS    ] battleship::game_tests::test_reject_refunds_creator_and_emits_event
+[ PASS    ] battleship::duel_tests::test_claim_timeout_by_the_pending_player_still_pays_the_rival
+[ PASS    ] battleship::game_tests::test_reject_refunds_regardless_of_versions
+[ PASS    ] battleship::coinflip_tests::test_create_accepts_bet_equal_to_max_bet
+[ PASS    ] battleship::game_tests::test_reject_rejects_cancelled_game
+[ PASS    ] battleship::game_tests::test_reject_rejects_creator
+[ PASS    ] battleship::duel_tests::test_claim_timeout_by_third_party_pays_the_rival_not_the_caller
+[ PASS    ] battleship::coinflip_tests::test_create_accepts_bet_equal_to_min_bet
+[ PASS    ] battleship::game_tests::test_reject_rejects_open_game
+[ PASS    ] battleship::game_tests::test_reject_rejects_other_address
+[ PASS    ] battleship::coinflip_tests::test_create_copies_fee_rate_at_creation
+[ PASS    ] battleship::game_tests::test_reject_rejects_resolved_game
+[ PASS    ] battleship::coinflip_tests::test_create_invite_duel
+[ PASS    ] battleship::coinflip_tests::test_create_makes_clockless_pending_duel_and_emits_event
+[ PASS    ] battleship::coinflip_tests::test_create_rejects_bet_above_max
+[ PASS    ] battleship::duel_tests::test_claim_timeout_pays_acceptor_when_creator_pending
+[ PASS    ] battleship::coinflip_tests::test_create_rejects_bet_below_min
+[ PASS    ] battleship::coinflip_tests::test_create_rejects_house_with_wrong_version
+[ PASS    ] battleship::coinflip_tests::test_create_rejects_self_invite
+[ PASS    ] battleship::coinflip_tests::test_fees_from_coinflip_and_legacy_game_accumulate_in_same_house
+[ PASS    ] battleship::duel_tests::test_claim_timeout_pays_creator_when_acceptor_pending
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_both_pending
+[ PASS    ] battleship::coinflip_tests::test_fees_from_two_coinflips_accumulate_and_withdraw_exactly
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_broken_stake
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_clockless_duel
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_duel_of_older_version
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_expired_duel
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_not_active
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_one_ms_before_deadline
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_one_ms_before_deadline_when_acceptor_pending
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_other_house
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_resolved_duel
+[ PASS    ] battleship::duel_tests::test_claim_timeout_rejects_timed_out_duel
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_both_pending_before_broken_stake
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_house_version_first
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_no_clock_before_version_mismatch
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_not_expired_before_both_pending
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_version_mismatch_before_wrong_house
+[ PASS    ] battleship::duel_tests::test_claim_timeout_reports_wrong_house_before_not_expired
+[ PASS    ] battleship::duel_tests::test_claim_timeout_still_succeeds_after_grace
+[ PASS    ] battleship::duel_tests::test_claim_timeout_stores_timed_out_state_and_event
+[ PASS    ] battleship::duel_tests::test_claim_timeout_succeeds_at_deadline
+[ PASS    ] battleship::duel_tests::test_clock_helper_sets_exact_timestamp_with_sender_change
+[ PASS    ] battleship::duel_tests::test_collect_aborts_in_fee_collection_with_house_of_other_version
+[ PASS    ] battleship::duel_tests::test_collect_by_player_out_of_turn_succeeds
+[ PASS    ] battleship::duel_tests::test_collect_passes_one_ms_before_deadline
+[ PASS    ] battleship::duel_tests::test_collect_rejects_after_deadline
+[ PASS    ] battleship::duel_tests::test_collect_rejects_at_deadline
+[ PASS    ] battleship::duel_tests::test_collect_rejects_broken_stake
+[ PASS    ] battleship::duel_tests::test_collect_rejects_clockless_duel
+[ PASS    ] battleship::duel_tests::test_collect_rejects_duel_of_older_version
+[ PASS    ] battleship::duel_tests::test_collect_rejects_expired_duel
+[ PASS    ] battleship::duel_tests::test_collect_rejects_invitee_that_did_not_accept
+[ PASS    ] battleship::duel_tests::test_collect_rejects_not_active
+[ PASS    ] battleship::duel_tests::test_collect_rejects_other_house
+[ PASS    ] battleship::duel_tests::test_collect_rejects_resolved_duel
+[ PASS    ] battleship::duel_tests::test_collect_rejects_third_party
+[ PASS    ] battleship::duel_tests::test_collect_rejects_timed_out_duel
+[ PASS    ] battleship::duel_tests::test_collect_reports_deadline_before_version
+[ PASS    ] battleship::duel_tests::test_collect_reports_house_before_broken_stake
+[ PASS    ] battleship::duel_tests::test_collect_reports_not_active_before_not_player
+[ PASS    ] battleship::duel_tests::test_collect_reports_not_player_before_deadline
+[ PASS    ] battleship::duel_tests::test_collect_reports_version_mismatch_before_wrong_house
+[ PASS    ] battleship::duel_tests::test_collect_reports_version_mismatch_for_house_of_newer_version
+[ PASS    ] battleship::duel_tests::test_collect_then_pay_resolves_by_play_and_conserves_funds
+[ PASS    ] battleship::duel_tests::test_create_accepts_bet_equal_to_max_bet
+[ PASS    ] battleship::duel_tests::test_create_accepts_bet_equal_to_min_bet
+[ PASS    ] battleship::duel_tests::test_create_copies_fee_rate_and_turn_ms
+[ PASS    ] battleship::duel_tests::test_create_invite_duel_stores_opponent
+[ PASS    ] battleship::duel_tests::test_create_open_duel_stores_fields_and_emits_event
+[ PASS    ] battleship::duel_tests::test_create_rejects_bet_above_max
+[ PASS    ] battleship::duel_tests::test_create_rejects_bet_below_min
+[ PASS    ] battleship::duel_tests::test_create_rejects_control_255
+[ PASS    ] battleship::duel_tests::test_create_rejects_house_with_wrong_version
+[ PASS    ] battleship::duel_tests::test_create_rejects_invalid_control
+[ PASS    ] battleship::duel_tests::test_create_rejects_self_invite
+[ PASS    ] battleship::duel_tests::test_create_reports_bet_error_before_self_invite
+[ PASS    ] battleship::duel_tests::test_create_reports_bet_too_high_before_self_invite
+[ PASS    ] battleship::duel_tests::test_create_reports_self_invite_before_control
+[ PASS    ] battleship::duel_tests::test_create_reports_version_before_bet
+[ PASS    ] battleship::duel_tests::test_create_sets_turn_ms_for_each_control
+[ PASS    ] battleship::duel_tests::test_duels_of_different_games_are_independent
+[ PASS    ] battleship::duel_tests::test_duels_of_same_creator_are_independent
+[ PASS    ] battleship::duel_tests::test_fee_is_charged_only_when_resolving
+[ PASS    ] battleship::duel_tests::test_fee_is_floor_of_pot_times_rate
+[ PASS    ] battleship::duel_tests::test_fee_is_floor_of_pot_times_rate_when_settling_by_play
+[ PASS    ] battleship::duel_tests::test_fee_rate_copied_at_creation_is_the_one_charged
+[ PASS    ] battleship::duel_tests::test_fee_with_max_bet_and_max_fee_does_not_overflow
+[ PASS    ] battleship::duel_tests::test_fee_with_max_bet_and_max_fee_does_not_overflow_when_settling_by_play
+[ PASS    ] battleship::duel_tests::test_fees_from_duel_and_game_accumulate_in_same_house
+[ PASS    ] battleship::duel_tests::test_pay_pays_acceptor_when_index_is_one
+[ PASS    ] battleship::duel_tests::test_pay_pays_creator_when_index_is_zero
+[ PASS    ] battleship::duel_tests::test_pay_rejects_bad_winner_index
+[ PASS    ] battleship::duel_tests::test_pay_rejects_collected_of_other_duel
+[ PASS    ] battleship::duel_tests::test_pay_rejects_expired_duel
+[ PASS    ] battleship::duel_tests::test_pay_rejects_not_active
+[ PASS    ] battleship::duel_tests::test_pay_rejects_timed_out_duel
+[ PASS    ] battleship::duel_tests::test_pay_reports_not_active_before_bad_winner_index
+[ PASS    ] battleship::duel_tests::test_pay_reports_wrong_duel_before_not_active
+[ PASS    ] battleship::duel_tests::test_record_move_passes_one_ms_before_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_phase_close_resets_deadline_even_if_closer_moves_next
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_after_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_at_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_clockless_duel
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_expired_duel
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_above_three
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_both_in_simultaneous_phase
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_other_than_rem_in_simultaneous_phase
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_other_than_rem_when_rem_is_creator
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_zero_in_simultaneous_phase
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_zero_or_above_three
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_next_zero_when_closing_a_simultaneous_phase
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_not_active
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_player_outside_to_move
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_resolved_duel
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_second_commit_in_simultaneous_phase
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_third_party
+[ PASS    ] battleship::duel_tests::test_record_move_rejects_timed_out_duel
+[ PASS    ] battleship::duel_tests::test_record_move_reports_deadline_before_mask
+[ PASS    ] battleship::duel_tests::test_record_move_reports_deadline_before_phase_mismatch
+[ PASS    ] battleship::duel_tests::test_record_move_reports_not_active_before_not_player
+[ PASS    ] battleship::duel_tests::test_record_move_reports_not_player_before_not_your_turn
+[ PASS    ] battleship::duel_tests::test_record_move_reports_not_your_turn_before_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_same_player_continuing_also_resets_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_simultaneous_phase_first_a_keeps_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_simultaneous_phase_first_b_keeps_deadline
+[ PASS    ] battleship::duel_tests::test_record_move_turn_handoff_resets_deadline
+[ PASS    ] battleship::duel_tests::test_refund_stalled_both_pending_rejects_one_ms_before_deadline
+[ PASS    ] battleship::duel_tests::test_refund_stalled_both_pending_succeeds_after_deadline
+[ PASS    ] battleship::duel_tests::test_refund_stalled_by_third_party_pays_only_the_players
+[ PASS    ] battleship::duel_tests::test_refund_stalled_charges_no_fee
+[ PASS    ] battleship::duel_tests::test_refund_stalled_one_pending_rejects_one_ms_before_grace
+[ PASS    ] battleship::duel_tests::test_refund_stalled_one_pending_succeeds_at_deadline_plus_grace
+[ PASS    ] battleship::duel_tests::test_refund_stalled_pays_the_rest_of_the_stake_to_the_acceptor
+[ PASS    ] battleship::duel_tests::test_refund_stalled_refunds_both_after_grace_with_one_pending
+[ PASS    ] battleship::duel_tests::test_refund_stalled_refunds_both_when_both_pending_at_deadline
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_both_pending_before_deadline
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_clockless_duel
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_expired_duel
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_not_active
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_one_pending_before_grace
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_resolved_duel
+[ PASS    ] battleship::duel_tests::test_refund_stalled_rejects_timed_out_duel
+[ PASS    ] battleship::duel_tests::test_refund_stalled_works_with_house_of_other_version
+[ PASS    ] battleship::duel_tests::test_reject_by_other_on_cancelled_invite_reports_not_invited
+[ PASS    ] battleship::duel_tests::test_reject_refunds_creator_and_emits_event
+[ PASS    ] battleship::duel_tests::test_reject_refunds_regardless_of_versions
+[ PASS    ] battleship::duel_tests::test_reject_rejects_cancelled_duel
+[ PASS    ] battleship::duel_tests::test_reject_rejects_creator
+[ PASS    ] battleship::duel_tests::test_reject_rejects_open_duel
+[ PASS    ] battleship::duel_tests::test_reject_rejects_other_address
+[ PASS    ] battleship::duel_tests::test_simultaneous_phase_then_turns_then_claim_timeout
+[ PASS    ] battleship::duel_tests::test_stake_is_two_bets_after_activate
+[ PASS    ] battleship::duel_tests::test_surrender_out_of_turn_before_deadline_resolves
+[ PASS    ] battleship::duel_tests::test_terminal_states_hold_no_stake
+[ PASS    ] battleship::duel_tests::test_turn_based_game_runs_to_resolution_by_collect_and_pay
+[ PASS    ] battleship::duel_tests::test_turn_ms_is_never_changed_by_record_move
+Test result: OK. Total tests: 309; passed: 309; failed: 0
+exit=0
+$ cmp <repo>/contracts/Move.lock <scratchpad>/Move.lock.antes
+exit=0
+$ git -C <repo>/contracts diff --exit-code -- Move.lock Published.toml deployments/testnet.json
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && node --version && cd <repo>/contracts && node --test scripts/*.test.mjs
+v26.13.0
+✔ parsePublishOutput extrae IDs, versión, digest y timestamp del fixture real (4.504919ms)
+✔ parsePublishOutput no depende de la posición en objectChanges (0.655174ms)
+✔ parsePublishOutput rechaza una transacción que no terminó en success (0.776712ms)
+✔ parsePublishOutput rechaza una salida sin objeto published (0.492597ms)
+✔ parsePublishOutput rechaza dos Houses creadas (0.665289ms)
+✔ parsePublishOutput rechaza una salida sin HouseCap (0.423175ms)
+✔ parsePublishOutput rechaza una salida sin UpgradeCap (0.445519ms)
+✔ parsePublishOutput rechaza una House de otro paquete (0.411767ms)
+✔ parsePublishOutput rechaza una House no compartida (0.540728ms)
+✔ parseDryRunOutput sobre el fixture real: ok, gas estimado y los cuatro IDs (0.656761ms)
+✔ parseDryRunOutput da ok = false si el status no es success o falta un objeto (0.764171ms)
+✔ buildDeployment arma los 14 campos en orden y validateDeployment lo acepta (1.866047ms)
+✔ SEG-3: ningún valor del json armado es una dirección de cuenta del fixture (0.869118ms)
+✔ validateDeployment: falta schemaVersion (0.292066ms)
+✔ validateDeployment: falta network (0.264782ms)
+✔ validateDeployment: falta chainId (0.287311ms)
+✔ validateDeployment: falta packageId (0.191449ms)
+✔ validateDeployment: falta originalPackageId (0.190179ms)
+✔ validateDeployment: falta packageVersion (0.178497ms)
+✔ validateDeployment: falta upgradeCapId (0.184139ms)
+✔ validateDeployment: falta houseId (0.158576ms)
+✔ validateDeployment: falta houseCapId (0.150502ms)
+✔ validateDeployment: falta publishTxDigest (0.189173ms)
+✔ validateDeployment: falta publishTimestamp (0.170017ms)
+✔ validateDeployment: falta sourceCommit (0.208327ms)
+✔ validateDeployment: falta suiCliVersion (0.145413ms)
+✔ validateDeployment: falta frameworkRev (0.130892ms)
+✔ validateDeployment rechaza: clave desconocida (0.300573ms)
+✔ validateDeployment rechaza: ID corto (0.181246ms)
+✔ validateDeployment rechaza: ID en mayúsculas (0.187389ms)
+✔ validateDeployment rechaza: testnet con chain id ajeno (0.978651ms)
+✔ validateDeployment rechaza: localnet con el chain id de testnet (0.223331ms)
+✔ validateDeployment rechaza: localnet con el chain id de mainnet (0.155499ms)
+✔ validateDeployment rechaza: sourceCommit null en testnet (0.149178ms)
+✔ validateDeployment rechaza: network mainnet (0.161613ms)
+✔ validateDeployment rechaza: publishTimestamp sin milisegundos (0.179659ms)
+✔ validateDeployment rechaza: publishTimestamp sin Z (0.159289ms)
+✔ validateDeployment: opcional registrado ausente es válido y con formato malo es error (0.500372ms)
+✔ parsePublishedToml lee cada campo del fixture real (0.870587ms)
+✔ parsePublishedToml rechaza una línea inesperada con su número (0.430874ms)
+✔ parsePublishedToml rechaza: clave desconocida, con su número de línea (0.346093ms)
+✔ parsePublishedToml rechaza: clave duplicada, con su número de línea (0.171885ms)
+✔ parsePublishedToml rechaza: sección duplicada, con su número de línea (0.165435ms)
+✔ parsePublishedToml rechaza: sección incompleta, con su número de línea (0.176997ms)
+✔ parsePublishedToml rechaza: build-config que no es tabla en línea, con su número de línea (0.166147ms)
+✔ parsePublishedToml rechaza: entero mal formado, con su número de línea (0.136564ms)
+✔ parsePublishedToml rechaza: texto sin comillas, con su número de línea (0.128953ms)
+✔ checkConsistency: igual ⇒ [] y cada campo distinto ⇒ una diferencia (0.637717ms)
+✔ readFrameworkRev lee el rev de [pinned.testnet.Sui] del Move.lock del repo (0.377003ms)
+✔ redactAddresses oculta direcciones y deja intactos digests y texto sin hex (0.244181ms)
+✔ normalizeId rellena, pasa a minúsculas y rechaza lo que no es hex (0.206619ms)
+✔ parseUpgradeOutput_with_the_test_upgrade_shape: ID nuevo, versión, digest, timestamp y UpgradeCap del upgrade real (0.414953ms)
+✔ parseUpgradeOutput_with_the_test_upgrade_shape no depende de la posición en objectChanges ni devuelve cuentas (0.708936ms)
+✔ parseUpgradeOutput rechaza lo que no es un upgrade registrable (sin success, sin published, dos, sin UpgradeCap mutado) (1.415003ms)
+✔ parseUpgradeOutput rechaza la salida de una publicación (versión 1 y sin UpgradeCap mutado) (0.271301ms)
+✔ parseUpgradeDryRunOutput_with_the_test_upgrade_shape: ok, gas estimado y los IDs simulados (0.975025ms)
+✔ parseTypeOriginsOutput (fixture real de object --json): 24 tipos con IDs a 64 hex, house y game en el original (1.712454ms)
+✔ parseTypeOriginsOutput: ordenado por (módulo, nombre) con texto plano y determinista (dos corridas, mismo resultado) (1.446556ms)
+✔ parseTypeOriginsOutput: un ID no normalizado (corto, mayúsculas) se normaliza a 0x + 64 hex (0.701655ms)
+✔ parseTypeOriginsOutput: tabla vacía, ausente, entrada mal formada, par repetido, paquete o versión ajenos ⇒ mensaje claro (1.789351ms)
+✔ parseTypeOriginsOutput: dos tipos del mismo módulo con definingId distintos se conservan (S-2) (0.563834ms)
+✔ buildUpgradeDeployment: el upgrade real sobre el despliegue base da exactamente el json de la fixture (1.23403ms)
+✔ buildUpgradeDeployment: solo cambian los campos de "versión vigente"; la publicación original no se toca (0.242782ms)
+✔ SEG-3: el json del upgrade no trae ninguna dirección de cuenta de la salida de la CLI (1.13683ms)
+✔ buildUpgradeDeployment: un segundo upgrade (v2 → v3) suma una entrada y reemplaza typeOrigins (0.635962ms)
+✔ buildUpgradeDeployment: versión que no es la siguiente (p. ej. registrar dos veces el mismo upgrade) o UpgradeCap ajeno ⇒ error (0.530382ms)
+✔ validateDeployment acepta el testnet.json actual (sin upgrades ni typeOrigins, packageVersion 1) y el json real del upgrade (0.816264ms)
+✔ validateDeployment: con packageVersion > 1, upgrades y typeOrigins son obligatorios (0.824714ms)
+✔ validateDeployment rechaza upgrades mal formado (2.451818ms)
+✔ validateDeployment rechaza typeOrigins mal formado (1.199571ms)
+✔ validateDeployment: un par (módulo, nombre) repetido rechaza; dos entradas del mismo módulo con definingId distintos se aceptan (S-2) (0.816126ms)
+✔ validateDeployment: un definingId ajeno, o un tipo de house/game con otro ID, rechaza (2.250964ms)
+✔ validateDeployment: upgrades no consecutivo, último packageId ≠ packageId o última versión ≠ packageVersion rechazan (1.112797ms)
+✔ checkConsistency_with_the_test_upgrade_shape: Published.toml de un upgrade (versión 2) coincide; el viejo no (0.348913ms)
+✔ parsePubfile_with_the_test_upgrade_shape: el pubfile efímero antes y después de test-upgrade (1.123476ms)
+✔ parsePubfile rechaza una entrada incompleta o una línea que no entiende, con su número (0.846194ms)
+✔ runSui invoca sin shell, con n por stdin, maxBuffer de 64 MiB, cwd contracts/ y el SUI_CONFIG_DIR validado (4.047103ms)
+✔ runSui invoca cada vector permitido (3.153371ms)
+✔ runSui rechaza sin invocar todo vector fuera de la lista blanca (1.31266ms)
+✔ allowlist (#73): los vectores de upgrade y object se aceptan; un vector parecido se rechaza (1.402294ms)
+✔ upgradeCliArgs: testnet = upgrade, localnet = test-upgrade con el pubfile; con y sin dry run; siempre dentro de la lista blanca (0.411705ms)
+✔ runSui no invoca sin un configDir validado (0.308412ms)
+✔ publishCliArgs: ambas redes, con y sin dry run, siempre dentro de la lista blanca (0.319816ms)
+✔ runGit solo admite status --porcelain y rev-parse HEAD, sin shell y en contracts/ (0.502257ms)
+✔ parseCliArgs: subcomandos y opciones válidos (1.645468ms)
+✔ parseCliArgs rechaza subcomando inválido, opción desconocida o ajena al subcomando y --yes/--force/-y (1.293149ms)
+✔ main: uso inválido ⇒ exit 2; guarda de argumentos ⇒ exit 1 (sin invocar la CLI) (2.101338ms)
+✔ main: --out con --network testnet ⇒ exit 1 sin leer la config ni invocar la CLI (0.820835ms)
+✔ main: con un Node que no es el de .nvmrc ⇒ exit 1 y el mensaje, antes de los argumentos, la config y la CLI (0.82936ms)
+✔ checkNodeVersion: el major de Node debe ser el de .nvmrc (1.509396ms)
+✔ checkNodeVersion: el .nvmrc real del repo acepta el Node que corre los tests (la CI usa .nvmrc) (0.256164ms)
+✔ isEntryPoint: import.meta.main si es boolean; si no, realpath de argv[1] contra el del módulo (0.421437ms)
+✔ checkPublishArgs: red válida y --pubfile-path obligatorio en localnet y prohibido en testnet (0.262296ms)
+✔ checkPublishArgs y checkOutArg: --out prohibido en testnet (también vacío) y admitido en localnet (0.309253ms)
+✔ checkConfigDirGuard rechaza config ausente, relativa, inexistente, sin client.yaml o dentro de ~/.sui (1.335442ms)
+✔ checkConfigDirGuard acepta una config propia y devuelve su realpath (0.248373ms)
+✔ checkConfigDirGuard: una excepción de fs ⇒ SUI_CONFIG_DIR inválido con solo su código, sin ruta ni mensaje original (0.930338ms)
+✔ checkNetworkGuard: env activo distinto ⇒ error sin consultar el chain id (0.338126ms)
+✔ checkNetworkGuard: chain id según la red (0.38358ms)
+✔ readCliJson y chainIdFromCli leen la salida --json de active-env y chain-identifier (0.539744ms)
+✔ redactConfigDir: realpath y valor original ⇒ <SUI_CONFIG_DIR>, la ruta más larga primero, sin tocar el resto (0.322668ms)
+✔ readCliJson, formatCliFailure e interpretCliRun: el stderr de la CLI sale sin la ruta de la config ni direcciones (0.737922ms)
+✔ checkCliVersion compara con SUI_VERSION/SUI_COMMIT de ci.yml (0.801956ms)
+✔ checkTestnetPreconditions: árbol sucio, json o entrada existentes ⇒ error (1.14726ms)
+✔ checkLockUnchanged: testnet distinto ⇒ error; localnet distinto ⇒ aviso; igual ⇒ ok (0.203417ms)
+✔ confirmación: solo en testnet sin dry run; sin TTY o sin "testnet" aborta (0.332904ms)
+✔ confirmación: ninguna variable de entorno la omite (0.373065ms)
+✔ resolveRecordMeta: usa meta.json si existe (0.31045ms)
+✔ resolveRecordMeta: sin meta.json exige los flags (0.366369ms)
+✔ resolveRecordMeta: red o chain id incoherentes con --network ⇒ error (0.302468ms)
+✔ checkDeployments: sin archivos ni Published.toml ⇒ 0 despliegues (0.383771ms)
+✔ checkDeployments: localnet válido sin entrada en Published.toml (1.271098ms)
+✔ checkDeployments: testnet sin Published.toml ⇒ error (1.042762ms)
+✔ checkDeployments: entrada de Published.toml sin json ⇒ error (0.245245ms)
+✔ checkDeployments: nombre de archivo distinto de network ⇒ error (0.300377ms)
+✔ checkDeployments: json inválido ⇒ error (0.411513ms)
+✔ checkDeployments: testnet coherente con su [published.testnet]; una diferencia ⇒ error (1.202069ms)
+✔ checkDeployments: json que no es un objeto ⇒ error legible, sin TypeError (H3) (0.298503ms)
+✔ checkDeployments: Published.toml con formato inválido ⇒ error con su línea (0.253017ms)
+✔ fixtures/localnet.deployment.json = buildDeployment del fixture con los valores fijos (0.33122ms)
+✔ formatSummary: los 14 campos y el siguiente paso con el prefijo guardado, sin direcciones de cuentas (1.378618ms)
+✔ formatSummary (m-2): en testnet las dos líneas de comando se pegan tal cual (bash -n, sin ejecutar) (12.894935ms)
+✔ formatCliFailure: digest de stderr, stderr redactado con y sin 0x y consejo fijo tras publicar (0.371872ms)
+✔ formatCliFailure: sin publicación real (dry run, record) no aconseja buscar el digest; sin dir no lo nombra (0.222771ms)
+✔ formatCliFailure (H-1): estado ≠ 0 con el digest solo en stdout ⇒ solo la línea del digest y el motivo (0.231994ms)
+✔ formatCliFailure (H-1): digests distintos en stderr y stdout ⇒ gana el de stderr (0.181718ms)
+✔ formatCliFailure (H-1): estado ≠ 0 sin digest ⇒ sin línea Digest, con la línea del motivo (0.163522ms)
+✔ interpretCliRun (H-1): estado 0 con stdout no JSON ⇒ no se mira el stdout (ni digest ni motivo) (0.351061ms)
+✔ formatPostPublishFailure: directorio temporal, digest y receta de record, sin direcciones (H2) (0.340691ms)
+✔ interpretCliRun: estado ≠ 0, stdout que no parsea o forma inválida ⇒ solo la ruta, nunca el stdout (0.539663ms)
+✔ interpretCliRun: salida real ⇒ el resultado del parser (0.379763ms)
+✔ parseCliArgs: upgrade, record --upgrade y las combinaciones inválidas (1.513023ms)
+✔ checkPublishArgs con command upgrade: mismas reglas de red, --pubfile-path y --out, con el mensaje de la Receta U (0.44321ms)
+✔ main (#73): flags solo-localnet en testnet, pubfile ausente en localnet y record --upgrade sin --type-origins ⇒ exit 1; --type-origins sin --upgrade ⇒ exit 2 (3.924433ms)
+✔ main (#73): upgrade en testnet, con o sin --dry-run, sin SUI_CONFIG_DIR sale con 1 en la guarda de config, antes de cualquier CLI (1.190907ms)
+✔ checkConfirmation: el verbo de la acción cambia el mensaje, no la regla (sin TTY o sin "testnet" aborta) (0.448205ms)
+✔ formatCliFailure con retryAdvice propio: el consejo del upgrade reemplaza al de la publicación (0.143273ms)
+✔ checkUpgradeBase: sin json base, inválido o de otra red ⇒ error claro (el upgrade no inventa ni publica) (1.860582ms)
+✔ checkUpgradePreconditions: testnet exige árbol limpio, [published.testnet] y un json base coherente con él (0.99781ms)
+✔ checkPubfileGuard (Receta U): source.local = contracts/ sigue; otra ruta aborta con el mensaje de la receta y sin editar nada (1.570046ms)
+✔ checkPubfileGuard: el pubfile tiene que ser el del despliegue base (otra génesis o un upgrade que el json no registró) (0.519139ms)
+✔ checkUpgradeChain: el json base y el pubfile son de la cadena del env activo (0.262962ms)
+✔ parseUpgradeRaw: el upgrade real se interpreta; un error de la CLI o una salida sin cambio de paquete ("digest inexistente") fallan claro (1.538769ms)
+✔ formatUpgradeSummary y formatPostUpgradeFailure: IDs y digests públicos, los pasos que siguen y ninguna dirección de cuenta (0.640958ms)
+✔ upgrade en localnet, variante A (--out): escribe solo ahí el json de la fixture, con los vectores previstos y nada prohibido (4.507488ms)
+✔ upgrade en localnet, variante B (sin --out): reescribe contracts/deployments/localnet.json con upgrades y typeOrigins (3.989507ms)
+✔ upgrade en localnet con árbol sucio: sourceCommit null (como publish); los campos base se conservan y solo cambia la versión vigente (2.593925ms)
+✔ upgrade en localnet con --dry-run: dry run ok, sin upgrade real, sin json y sin confirmación (1.390324ms)
+✔ upgrade: sin deployments/<red>.json base aborta con el mensaje claro y sin invocar sui (0.934867ms)
+✔ upgrade: un json base que no es JSON válido o es inválido aborta sin invocar sui (0.812059ms)
+✔ upgrade (Receta U): con un pubfile cuyo source.local apunta a otra ruta aborta con el mensaje de la receta y sin invocar sui (3.18927ms)
+✔ upgrade: un pubfile ya avanzado (el json no registró el upgrade) o de otra génesis aborta antes de pagar gas (1.489845ms)
+✔ upgrade: el despliegue base de otra cadena, o un env activo que no es --network, aborta antes del dry run y del upgrade (1.973782ms)
+✔ upgrade: la guarda de config rechaza una config ausente o dentro de ~/.sui antes de leer nada o invocar la CLI (0.925831ms)
+✔ upgrade: una CLI de otra versión que ci.yml es solo un aviso en localnet y error en testnet (2.968784ms)
+✔ upgrade: un dry run con otra versión (el json base no es el estado de la cadena) o un error de compatibilidad ⇒ STOP, nunca --skip-verify-compatibility (3.752142ms)
+✔ upgrade: una CLI que falla muestra el stderr sin direcciones ni la ruta de la config, con el consejo del upgrade, y no escribe el json (1.392372ms)
+✔ upgrade: si falla la lectura de la tabla de orígenes después del upgrade, el mensaje dice que ya se ejecutó y cómo rearmar con record --upgrade (3.869529ms)
+✔ upgrade: el UpgradeCap que avanzó la transacción real tiene que ser el del json base (si no, no se registra) (3.461987ms)
+✔ upgrade en testnet con TTY y "testnet": dry run → confirmación → upgrade → lectura de orígenes → json coherente con Published.toml (3.642272ms)
+✔ upgrade en testnet: la transacción real va siempre después de la confirmación; sin TTY o con otra respuesta no se envía (13.449125ms)
+✔ upgrade en testnet con --dry-run: no pide confirmación, no envía el upgrade real y no escribe nada (1.958145ms)
+✔ upgrade en testnet: árbol sucio, sin testnet.json, sin [published.testnet] o un json que no coincide con Published.toml abortan sin invocar sui (2.61825ms)
+✔ upgrade en testnet: los flags solo-localnet (--out, --pubfile-path) se rechazan antes de cualquier cosa (0.887704ms)
+✔ upgrade en testnet: si Published.toml no cambió como se espera, el json NO se escribe y el mensaje dice STOP, el digest y record --upgrade (8.591165ms)
+✔ upgrade en testnet: un dry run que cambia Move.lock es error (repin pendiente, H13) y no se envía el upgrade (1.843345ms)
+✔ upgrade en testnet: un error del dry run (p. ej. compatibilidad) corta antes de la confirmación y del upgrade (2.461272ms)
+✔ record --upgrade rearma offline el mismo json que escribió upgrade, sin invocar sui, git ni la red (0.867164ms)
+✔ record --upgrade: el json es idéntico al de upgrade con los mismos datos (variante A y record) (1.968944ms)
+✔ record --upgrade usa el meta.json que dejó upgrade junto a la salida cruda (como record), sin los cuatro flags (0.950103ms)
+✔ record --upgrade: argumentos faltantes, base ausente, salida de error de la CLI o sin cambio de paquete ("digest inexistente") fallan claro y sin escribir (4.256541ms)
+✔ record --upgrade en testnet: solo escribe si el json coincide con el Published.toml ya existente; si no, STOP sin registrar (1.895583ms)
+✔ ningún test ni código de upgrade llega a la CLI real: spawn siempre inyectado y SUI_BIN inexistente en los tests de main (1.802644ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 173
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.781009
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo>/contracts && node scripts/publish.mjs check
+1 despliegue(s) válidos y coherentes con Published.toml
+exit=0
+$ git -C <repo> status --porcelain --untracked-files=all
+ M agents.md
+ M contracts/README.md
+ M documents/ESTANDARES.md
+ M documents/SMOKE_MULTIGAME.md
+ M documents/STATUS.md
+exit=0
+$ git -C <repo> diff --stat
+ agents.md                    |   8 +--
+ contracts/README.md          | 151 +++++++++++++++++++++++++++----------------
+ documents/ESTANDARES.md      |   2 +-
+ documents/SMOKE_MULTIGAME.md |   2 +-
+ documents/STATUS.md          |   2 +-
+ 5 files changed, 103 insertions(+), 62 deletions(-)
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && node --version && npm ci
+v26.13.0
+
+added 293 packages, and audited 295 packages in 1m
+
+67 packages are looking for funding
+  run `npm fund` for details
+
+13 vulnerabilities (10 moderate, 1 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm audit signatures
+audited 292 packages in 8s
+
+292 packages have verified registry signatures
+
+143 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm audit --omit=dev --audit-level=high
+found 0 vulnerabilities
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm audit --json | jq -c .metadata.vulnerabilities
+{"info":0,"low":0,"moderate":10,"high":1,"critical":2,"total":13}
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm audit --json | jq -r '.vulnerabilities | to_entries[] | [.key, .value.severity, (.value.isDirect|tostring)] | @tsv' | sort -k2,2 -k1,1
+cross-spawn	critical	false
+vite	critical	true
+parse5	high	false
+eslint	moderate	true
+@eslint/config-array	moderate	false
+minimatch	moderate	false
+semver	moderate	false
+typescript-eslint	moderate	true
+@typescript-eslint/eslint-plugin	moderate	false
+@typescript-eslint/parser	moderate	false
+@typescript-eslint/typescript-estree	moderate	false
+@typescript-eslint/type-utils	moderate	false
+@typescript-eslint/utils	moderate	false
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm run lint -w app
+
+> lint
+> eslint . --max-warnings 0
+
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm run typecheck -w app
+
+> typecheck
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json
+
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && npm test -w app
+
+> test
+> vitest run
+
+
+ RUN  v5.0.5 <repo>/app
+
+
+ Test Files  97 passed (97)
+      Tests  2138 passed (2138)
+   Start at  18:59:11
+   Duration  28.69s (environment 59%, tests 15%, import 11%, setup 9%, transform 5%, worker 1%)
+
+Environment  jsdom was created 97 times · 163.94s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=0
+$ bash -c export PATH=<HOME real>/.nvm/versions/node/v26.13.0/bin:$PATH && cd <repo> && VITE_SUI_NETWORK=testnet npm run build -w app
+
+> build
+> vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 628 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:   0.29 kB
+dist/assets/index-CJc1ZLwi.css    0.92 kB │ gzip:   0.45 kB
+dist/assets/index-Bqk2BeEe.js   963.25 kB │ gzip: 290.45 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 411ms
+exit=0
+$ bash -c cd <repo>/app/dist/assets && ls -l index-*.js && wc -c index-*.js && sha256sum index-*.js
+-rw-rw-r-- 1 <usuario> <usuario> 963258 Dec 28 18:59 index-Bqk2BeEe.js
+963258 index-Bqk2BeEe.js
+4ac515b35eefad58e30f22616ecade8f8bd1fdac9fe06291f335e62280c9fa00  index-Bqk2BeEe.js
+exit=0
+$ git -C <repo> status --porcelain --untracked-files=all
+ M agents.md
+ M contracts/README.md
+ M documents/ESTANDARES.md
+ M documents/SMOKE_MULTIGAME.md
+ M documents/STATUS.md
+exit=0
+$ git -C <repo> diff --stat
+ agents.md                    |   8 +--
+ contracts/README.md          | 151 +++++++++++++++++++++++++++----------------
+ documents/ESTANDARES.md      |   2 +-
+ documents/SMOKE_MULTIGAME.md |   2 +-
+ documents/STATUS.md          |   2 +-
+ 5 files changed, 103 insertions(+), 62 deletions(-)
+exit=0
+$ bash -c cd <repo> && git diff --name-only 6f89dc3c3ae762348c189e9a8165cfc11d2983b8 -- Dockerfile .dockerignore .npmrc .nvmrc package.json package-lock.json app contracts/scripts/publish.mjs contracts/scripts/deployment.mjs contracts/Published.toml contracts/deployments/testnet.json ':(exclude)app/scripts'; git ls-files --others --exclude-standard -- app ':(exclude)app/scripts'
+exit=0
+$ bash -c cd <repo> && git diff --name-only 6f89dc3c3ae762348c189e9a8165cfc11d2983b8 -- Dockerfile .dockerignore .npmrc .nvmrc package.json package-lock.json app contracts/scripts/publish.mjs contracts/scripts/deployment.mjs contracts/Published.toml contracts/deployments/testnet.json ':(exclude)app/scripts' | wc -l
+0
+exit=0
+$ bash -c cd <repo> && git ls-files --others --exclude-standard -- app ':(exclude)app/scripts' | wc -l
+0
+exit=0
+$ git -C <repo> cat-file -t 6f89dc3c3ae762348c189e9a8165cfc11d2983b8
+commit
+exit=0
+$ bash final-147-4.sh
+{"control_anti_fuga":"3b.7 otra vez (sin -i): lineas agregadas del arbol de trabajo y del ciclo"}
+0
+0
+{"git_diff_exit_code_sources_tests":0}
+0
+0
+{"sin_cambios_en_fuentes_tests_lock_y_testnet_json":true}
+testnet.json
+{"busqueda_de_valores_viejos_de_G1":"git grep -F -f viejo-g1-patrones.txt, fuera de documents y dentro (por archivo)"}
+contracts/README.md:603:`1.86.0-dea419e6261a` (las cifras de gas de estas fixtures son "medidas con la PV 146"; `duel-clock` no se recapturó).
+contracts/fixtures/duel-clock.localnet.json:9:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/duel-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-reads.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/game-tx.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/fixtures/house-admin.localnet.json:3:    "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/deployment.test.mjs:43:const SUI_CLI_VERSION = '1.86.0-dea419e6261a';
+contracts/scripts/fixtures/localnet.deployment.json:14:  "suiCliVersion": "1.86.0-dea419e6261a",
+contracts/scripts/publish.test.mjs:69:  suiCliVersion: '1.86.0-dea419e6261a',
+      6 documents/COMPUERTA_PREUPGRADE_MULTIGAME.md
+     10 documents/HANDOFF_MULTIGAME_146.md
+      7 documents/HANDOFF_MULTIGAME_147.md
+     62 documents/REPORTES_MULTIGAME_146.md
+    264 documents/REPORTES_MULTIGAME_147.md
+      2 documents/REVISION_HANDOFF_MULTIGAME_146_v1.md
+      1 documents/REVISION_HANDOFF_MULTIGAME_147_v1.md
+      7 documents/STATUS.md
+{"busqueda_1_6":"1.86.0 | dea419e6261a | PV 146 | PV146 | 29e4faac en lo vigente que esta tarea toco (con contexto)"}
+agents.md:82:Sui CLI `1.86.1` (release `testnet`) vía `suiup` en `~/.local/bin` (antes `1.86.0`, 2026-12-14, `1.84.0`, 2026-11-19 y `1.83.0`, 2026-10-30, que siguen instaladas; STATUS H1, sección Toolchain).
+agents.md:316:| Cota de literales de `ListEvents` y literal prefijo | regla del **nodo** (V-4 de TASK-1b, PV 142; medida de nuevo con la PV 146, CLI `1.86.0`, y con la **PV 147, CLI `1.86.1`**, en #73: re-medición de `HANDOFF_MULT
+contracts/README.md:599:Las tres se capturaron con la CLI `1.86.0` (PV 146) y **siguen así por diseño**: la re-medición de la PV 147 (`HANDOFF_MULTIGAME_147`,
+contracts/README.md:603:`1.86.0-dea419e6261a` (las cifras de gas de estas fixtures son "medidas con la PV 146"; `duel-clock` no se recapturó).
+contracts/README.md:609:| `app/scripts/capture-duel-clock.mjs` | `fixtures/duel-clock.localnet.json` | **Sandbox**, recapturada con la PV 146 / CLI 1.86.0 en #73 (TASK-3b; no se recapturó con la PV 147; verificada la identidad de 
+contracts/README.md:658:El `testgame.move` **tal como compiló** con la CLI `1.86.0` en #73 (TASK-3b de `HANDOFF_MULTIGAME_146`; compiló como se propuso, sin
+contracts/README.md:992:   PV 146 y la CLI `1.86.0` el 2026-12-15, dio el mismo resultado): el PTB atacante `[SplitCoins, accept, house::fees_collected]` (el
+contracts/README.md:998:   (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146 y la CLI `1.86.0`, el 2026-12-15, el mismo
+contracts/README.md:1006:PV 147 (CLI `1.86.1`) en #73** (re-medición de `HANDOFF_MULTIGAME_147`, 2026-12-28; con la PV 146, el 2026-12-15, el mismo resultado):
+contracts/README.md:1499:   - **Medido en #73 con la PV 147** (CLI `1.86.1`, localnet aislada, 2026-12-28; con la PV 146 y la CLI `1.86.0`, las mismas cifras,
+contracts/README.md:1568:  el mismo bytecode, la misma PV y el mismo paquete base (la misma cifra en las mediciones de la localnet con la PV 146 y con la PV
+contracts/README.md:1699:destruida. Son historia de la 1.84.0 y no se recapturan; la forma se verificó igual con la 1.86.0 (PV 146) y con la 1.86.1 (PV 147) en
+27:| Sui CLI | `sui 1.86.1-a303423c9359` (release `testnet`, publicado el 2026-12-15; PV máxima de la CLI: **147**), `suiup 0.1.1`, binarios en `~/.local/bin`; 
+28:| CI | `.github/workflows/ci.yml`, `ubuntu-24.04`, `SUI_VERSION 1.86.1` / `SUI_COMMIT a303423c9359` = local (#3, D-20261030-13; #75; #85; #94). Al subir de v
+32:| Framework | `std`/`sui` implícitas; fijados por `Move.lock` v4 a `2177079a531428cdd05fc726d1fe539ea82ca34c`, el piso de la PV **146** (repin de #85 el 2026
+53:| toolchain @ `feature/issue-94-toolchain-1861` (#94), CLI `1.86.1-a303423c9359`, Node `v26.13.0`, 2026-12-19 | `ci.yml` (`SUI_VERSION`/`SUI_COMMIT`, SHA-256
+54:| localnet aislada @ `feature/issue-94-toolchain-1861` (#94), CLI `1.86.1-a303423c9359`, 2026-12-19 | recaptura de `contracts/scripts/fixtures/*` y `contract
+56:| re-medición de #73 sobre la PV 147 @ `feature/issue-73-multigame`, CLI `1.86.1-a303423c9359`, Node `v26.13.0`, 2026-12-28 | gates de `contracts`/`scripts`/
+57:| localnet aislada G-1 y G-2 @ `feature/issue-73-multigame`, v1 con `1.83.0-16d2dc1e05ed` y red y upgrade con `1.86.1-a303423c9359` (PV 147 medida), 2026-12-
+58:| re-medición de #73 @ `feature/issue-73-multigame`, CLI `1.86.0-dea419e6261a`, Node `v26.13.0`, 2026-12-15 | gates de `contracts`/`scripts`/`app` sobre la C
+59:| localnet aislada G-1 y G-2 @ `feature/issue-73-multigame`, v1 con `1.83.0-16d2dc1e05ed` y red y upgrade con `1.86.0-dea419e6261a`, 2026-12-15 | ensayo de u
+60:| toolchain @ `feature/issue-85-toolchain-1860` (#85), CLI `1.86.0-dea419e6261a`, Node `v26.13.0`, 2026-12-14 | `ci.yml` (`SUI_VERSION`/`SUI_COMMIT`, SHA-256
+61:| localnet aislada @ `feature/issue-85-toolchain-1860` (#85), CLI `1.86.0-dea419e6261a`, 2026-12-14 | recaptura de `contracts/scripts/fixtures/*` y `contract
+62:| app + deploy-image @ `feature/issue-85-toolchain-1860` (#85), Node `v26.13.0`, 2026-12-14 | gates de `app`, `check-deploy-image.sh . 8090` | 🟢 293 paquetes
+160:| H1 | toolchain | ✅ 2026-10-30: `suiup` 0.1.1 en `~/.local/bin`; **Sui CLI `1.83.0-16d2dc1e05ed`** (release `testnet`, default). Node 20/22/26 vía nvm. Reg
+172:| H13 | toolchain | testnet en PV `140` (medida 2026-10-30, época 1269; `05ad86a3e86c522deea116f80dc2bf2309a53363` para 140) y el lock en el piso de 139 (`7
+173:| H14 | toolchain | `sui start` sale terminado por señal ante SIGTERM (código **143 o 144** según el arnés; lo que vale es: `kill -0` falla, el 19000 libre,
+202:| #85 (Sui CLI 1.86.0 y `Move.lock` a la PV 146: testnet estaba en la PV 146 y la CLI 1.84.0 solo cubre la 142) | ✅ 2026-12-14 | PR #92 mergeado (`a3cdaa2`,
+203:| #94 (Sui CLI 1.86.1 para la PV 147 y `Move.lock` verificado: testnet pasó a la PV 147 y la CLI 1.86.0 solo cubre la 146) | ✅ 2026-12-19 | PR #95 mergeado 
+205:| Siguiente | ⏳ | MVP cerrado (tag `v0.1.0`). En curso: #73 (plataforma multijuego, PR #83 en borrador: plan v1.3.1 y handoff v1.2 aprobados por el MAYOR, 1
+299:| #85 Sui CLI 1.86.0, `Move.lock` a la PV 146, 19 `mut` sin uso quitados de `house_tests.move`, fixtures recapturadas (puerto 19000) y docs | #92 → `a3cdaa2
+300:| #94 Sui CLI 1.86.1 para la PV 147, `Move.lock` verificado sin delta (piso de la PV 146), bytecode idéntico y docs; sin fixtures nuevas | #95 → `68eb0d9` |
+{"guarda_de_sui":"stat, ls, 12 hex de client.yaml, stash, du de .move, procesos sui"}
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1
+1
+ef12fd09615f
+0
+229136	<HOME real>/.move
+0
+0
+{"puerto_9000_ajeno":"igual que la linea base"}
+ M agents.md
+ M contracts/README.md
+ M documents/ESTANDARES.md
+ M documents/SMOKE_MULTIGAME.md
+ M documents/STATUS.md
+ agents.md                    |   8 +--
+ contracts/README.md          | 151 +++++++++++++++++++++++++++----------------
+ documents/ESTANDARES.md      |   2 +-
+ documents/SMOKE_MULTIGAME.md |   2 +-
+ documents/STATUS.md          |   4 +-
+ 5 files changed, 105 insertions(+), 62 deletions(-)
+exit=0
+$ sed -n 19p;23p <SMOKE_DIR>/steps-3.3.sh
+suic ptb --split-coins gas '[10000000]' --assign s --move-call "$PKG2::coinflip::accept" "@$DATK" "@$HOUSE" s.0 @0x8 --move-call "$PKG2::house::fees_collected" "@$HOUSE" --gas-coin "@$GASB" --dry-run > "$SMOKE_DIR/tx/atk-dry.out.txt" 2> "$SMOKE_DIR/tx/atk-dry.err.txt"
+suic ptb --split-coins gas '[10000000]' --assign s --move-call "$PKG2::coinflip::accept" "@$DATK" "@$HOUSE" s.0 @0x8 --move-call "$PKG2::house::fees_collected" "@$HOUSE" --gas-coin "@$GASB" --gas-budget 50000000 --summary > "$SMOKE_DIR/tx/atk-sent.out.txt" 2> "$SMOKE_DIR/tx/atk-sent.err.txt"
+exit=0
+$ sed -n 5p <SMOKE_DIR>/steps-3.3b.sh
+txr cf-DATK-control "$B" "$GASB" - --split-coins gas '[10000000, 1000000]' --assign s --move-call "$PKG2::coinflip::accept" "@$DATK" "@$HOUSE" s.0 @0x8 --transfer-objects '[s.1]' "@$B"
+exit=0
+$ sed -n 4p;8p;11p;12p <SMOKE_DIR>/steps-3b4.sh
+TG="$PK3::testgame::Testgame"
+txr d1-create "$A" "$GASA" - --split-coins gas '[10000000]' --assign s --move-call "$PK3::testgame::create" "@$HOUSE" s.0 none 7u8; txs d1-create
+txr d1-accept "$B" "$GASB" - --split-coins gas '[10000000]' --assign s --move-call "$PK3::testgame::accept" "@$D1" "@$HOUSE" s.0 1u8; txs d1-accept; evs d1-accept
+txr d2-create "$B" "$GASB" - --split-coins gas '[10000000]' --assign s --move-call "$PK3::testgame::create" "@$HOUSE" s.0 none 7u8; txs d2-create
+exit=0
+$ sed -n 24p;28p;33p;36p;47p <SMOKE_DIR>/steps-3b4.sh
+txr at1 "$B" "$GASB" 50000000 --move-call "$PK3::testgame::collect_part" "@$D1" "@$HOUSE" --assign c --move-call "$PK3::duel::claim_timeout<$TG>" "@$D1" "@$HOUSE" --move-call "$PK3::testgame::pay_part" "@$D1" c 0u8
+txr at2 "$B" "$GASB" 50000000 --move-call "$PK3::testgame::collect_part" "@$D1" "@$HOUSE" --assign c --move-call "$PK3::duel::refund_stalled<$TG>" "@$D1" --move-call "$PK3::testgame::pay_part" "@$D1" c 0u8
+suic ptb --move-call "$PK3::testgame::collect_part" "@$D1" "@$HOUSE" --assign c --move-call "$PK3::duel::cancel<$TG>" "@$D1" --move-call "$PK3::testgame::pay_part" "@$D1" c 0u8 --gas-coin "@$GASB" --gas-budget 50000000 --dry-run > "$SMOKE_DIR/tx/at3-dry.out.txt" 2> "$SMOKE_DIR/tx/at3-dry.err.txt"
+txr at3 "$B" "$GASB" 50000000 --move-call "$PK3::testgame::collect_part" "@$D1" "@$HOUSE" --assign c --move-call "$PK3::duel::cancel<$TG>" "@$D1" --move-call "$PK3::testgame::pay_part" "@$D1" c 0u8
+txr ct1 "$B" "$GASB" 50000000 --move-call "$PK3::testgame::collect_part" "@$D1" "@$HOUSE" --assign c --move-call "$PK3::duel::cancel<$TG>" "@$D2" --move-call "$PK3::testgame::pay_part" "@$D1" c 0u8
+exit=0
+$ sed -n 33p <SMOKE_DIR>/steps-3b3.sh
+suic ptb --move-call "$PK3::duel::refund_stalled<$TG>" "@$C4D" --gas-coin "@$GASC" --dry-run > "$SMOKE_DIR/tx/c4-premature.out.txt" 2> "$SMOKE_DIR/tx/c4-premature.err.txt"
+exit=0
+$ sed -n 17,27p;59,69p <SMOKE_DIR>/lib.sh
+txr() {
+  local name="$1" who="$2" coin="$3" budget="$4"
+  shift 4
+  local extra=()
+  [ "$budget" != "-" ] && extra=(--gas-budget "$budget")
+  act_as "$who" || return 97
+  suic ptb "$@" --gas-coin "@$coin" "${extra[@]}" --summary > "$SMOKE_DIR/tx/$name.sum.txt" 2> "$SMOKE_DIR/tx/$name.err.txt"
+  local code=$?
+  # El digest sale del resumen ("Digest: <d>") o, si la transaccion se ejecuto y fallo, de "Error executing transaction '<d>'".
+  LAST=$(/usr/bin/grep -ohE "(Digest:[[:space:]]+|Error executing transaction ')[A-Za-z0-9]+" "$SMOKE_DIR/tx/$name.sum.txt" "$SMOKE_DIR/tx/$name.err.txt" | head -n1 | sed -E "s/^.*[ ']//")
+  if [ -n "$LAST" ]; then
+# cfnew <NOMBRE> <creador> <moneda> <opponent: none | some(@<direccion>)> [presupuesto]: crea un coinflip (apuesta 10 000 000)
+# y guarda el ID del Duel en ids.env como $NOMBRE. La transaccion se llama cf-<NOMBRE>-create.
+cfnew() {
+  txr "cf-$1-create" "$2" "$3" "${5:--}" --split-coins gas '[10000000]' --assign s --move-call "$PKG2::coinflip::create" "@$HOUSE" s.0 "$4" || return $?
+  idset "$1" "$(cre "cf-$1-create" '::duel::Duel<')"
+}
+
+# cfacc <nombre de tx> <ID del duelo> <firmante> <moneda> <presupuesto|->: acepta un coinflip (PTB de 2 comandos con Random al final).
+cfacc() {
+  txr "$1" "$3" "$4" "$5" --split-coins gas '[10000000]' --assign s --move-call "$PKG2::coinflip::accept" "@$2" "@$HOUSE" s.0 @0x8
+}
+exit=0
+$ sed -n 14p <SMOKE_DIR>/steps-3.4d.sh
+    cfacc "cf-$nm-accept" "${!nm}" "$B" "$GASB" -
+exit=0
+$ sed -n 17,18p <SMOKE_DIR>/steps-3.4e.sh
+  cfacc "cf-$nm-lo" "${!nm}" "$B" "$GASB" "$((NET - 1))"
+  cfacc "cf-$nm-hi" "${!nm}" "$B" "$GASB" "$NET"
+exit=0
+$ /usr/bin/grep -E ^export (PKG|PKG2|PK3|HOUSE|DATK|DOPEN|DINV2|DA5|DA20|D1|D2|C2D|C4D|UPCAP)= <SMOKE_DIR>/ids.env
+export PKG=0x48d9b0106785471451605a9d21843733794447b8cfba40308d16204a0e5c356b
+export HOUSE=0xc5c0bca92742344023104d73989a966bfb3948b58e4b8a451ed93f736dd49985
+export UPCAP=0x1cb05960767f18f544a1a62143e9eb1e68c14761d92f02c97836416ecc77df03
+export PKG2=0xdbaa8b44ab3bfeac41331e933388ed4982d74bb27fa245a448d5c71f72da85bd
+export DOPEN=0x680f7b123b422a4f574b1d1f4b2cef80276ba9368c4765e006a9b5bc4f1ced97
+export DA5=
+export DA20=
+export DA5=0x93959336ebe0c091a01a133ab1e33f666d614298aadce7dcaaae97be906c9b7b
+export DA20=0xeed2292edf0698800eecb0e2e70155fcf183d699b2f4464856f82975387ead9c
+export DINV2=0x69d77df5c085fc076921311e7877d9996765cc89a5dc814edaef101cffcff112
+export DATK=0x3a332a3251335b8d4f0c0a2b9135c9e51edb9b6769cea0cbd53ec5beb7a2787a
+export PK3=0x12bfd5d3ad8d2608e5423ae14b05014558e27ad23f84bf66763d38c3ed0bb84f
+export C2D=0x4aa3280e02a70ab6f5b60d7f5c11ca80a7fd81a4a6c73590863955770e9e601d
+export C4D=0x1e9dd2ce39ed51b6e7e87ac38432ca68cca48be2c7db154df9c308739cf5923a
+export D1=0x3360acb7b62aca8f12cb795e40a04a4ffdc42e74c1a9a887e5106351e18c4f34
+export D2=0xc34bced0877bf617f83ab90b74e23997e7420b09ce24e4cba2c4354c8a36036d
+exit=0
+$ sed -n 28,31p g2-147/lib.sh
+    suic --json tx-block "$LAST" > "$SMOKE_DIR/tx/$name.json" || return 98
+  fi
+  return $code
+}
+exit=0
+$ curl -fsS -X POST -H content-type: application/json -d {"query":"{ epoch { epochId protocolConfigs { protocolVersion } } }"} https://graphql.testnet.sui.io/graphql
+{"data":{"epoch":{"epochId":1328,"protocolConfigs":{"protocolVersion":147}}}}exit=0
+$ curl -fsS -X POST -H content-type: application/json -d {"query":"{ epoch { referenceGasPrice } }"} https://graphql.testnet.sui.io/graphql
+{"data":{"epoch":{"referenceGasPrice":"1000"}}}exit=0
+$ gh api repos/MystenLabs/sui/releases/tags/testnet-v1.86.1 --jq [.draft,.prerelease,.published_at]
+[false,false,"2026-12-15T20:01:35Z"]
+exit=0
+$ gh api repos/MystenLabs/sui/releases?per_page=30 --jq [.[] | select(.tag_name | startswith("testnet-v")) | [.tag_name,.draft,.prerelease,.published_at]] | .[0:5]
+[["testnet-v1.86.1",false,false,"2026-12-15T20:01:35Z"],["testnet-v1.86.0",false,false,"2026-12-08T19:19:11Z"],["testnet-v1.85.2",false,false,"2026-12-01T20:26:34Z"],["testnet-v1.85.1",false,false,"2026-11-24T22:28:43Z"],["testnet-v1.84.1",false,false,"2026-11-17T20:35:31Z"]]
+exit=0
+$ bash -c wc -c <scratchpad>/lib147.rs <scratchpad>/lib147.final.rs <scratchpad>/manifest147.json <scratchpad>/manifest147.final.json; cmp <scratchpad>/lib147.rs <scratchpad>/lib147.final.rs; cmp <scratchpad>/manifest147.json <scratchpad>/manifest147.final.json
+300900 <scratchpad>/lib147.rs
+300900 <scratchpad>/lib147.final.rs
+107340 <scratchpad>/manifest147.json
+107340 <scratchpad>/manifest147.final.json
+816480 total
+exit=0
+$ bash -c sed -nE 's/^const MAX_PROTOCOL_VERSION: u64 = ([0-9]+);.*/\1/p' <scratchpad>/lib147.final.rs | head -n 1; jq -r '[keys[] | tonumber] | max' <scratchpad>/manifest147.final.json; jq -r '.["147"]' <scratchpad>/manifest147.final.json; jq -r '.["146"].git_revision' <scratchpad>/manifest147.final.json
+147
+146
+null
+2177079a531428cdd05fc726d1fe539ea82ca34c
+exit=0
+$ bash r6-147-4.sh <scratchpad>/tmp-rep-147-4.txt
+{"grep1_40_a_64_hex_sobre_el_reporte":"lineas y valores distintos"}
+41
+29
+{"grep2_0x_8_o_mas_hex_sobre_el_reporte":"lineas y valores distintos"}
+15
+14
+{"grep3_claves_rutas_usuario_sobre_el_reporte":"lineas que acierta (se listan abajo)"}
+{"grep4_hash_abreviado_sobre_el_reporte":"lineas"}
+0
+{"rastros_de_ejecucion_accidental":"command not found (lineas); Cannot run genesis|sui_config|Address already in use (lineas, listadas)"}
+1
+28:- Puertos y guardas al arrancar: 19000 libre (conteo 0), 9000 ajeno igual a la línea base de la parte 3 (`diff` sin salida), `~/.sui/sui_
+91:- Guardas: `~/.sui` idéntico (`client.yaml` 244 B, mtime `2026-10-30 17:52:52.515735237 -0500`, `ef12fd09615f`, 1 archivo en `sui_config`
+138:- Guarda de `~/.sui/sui_config/` (solo `stat`, `ls`, 12 hex de `sha256sum`; nunca `cat`): al arrancar (anexo 4.0), tras la edición y los
+170:- **Lanzado en segundo plano en esta parte:** nada (ninguna localnet, ningún monitor, ningún `sui start`). `pgrep -c -x sui` = 0; 19000 
+176:- Guardas sobre este borrador: `grep -c 'command not found'` y `/usr/bin/grep -nE 'Cannot run genesis|sui_config|Address already in use'
+232:2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1252:2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+{"lineas_del_diff_git_diff_U0":"total, y lineas + que aciertan cada grep (1: 40-64 hex; 2: 0x y 8+ hex; 3: claves/rutas; 4: hash abreviado)"}
+209
+0
+0
+0
+0
+{"archivos_nuevos_en_el_repo":"git ls-files --others --exclude-standard"}
+0
+{"control_de_direcciones_C7":"solo conteos; conjuntos G-2 (5) y G-2+anteriores (20)"}
+5
+20
+0
+0
+     31 0
+31
+0
+0
+5
+{"guarda_de_sui":"stat, ls, 12 hex de client.yaml, du de .move, stash, procesos sui, puertos"}
+2026-10-30 17:52:52.515735237 -0500 244 <HOME real>/.sui/sui_config/client.yaml
+1
+1
+ef12fd09615f
+229136	<HOME real>/.move
+0
+0
+0
+{"puerto_9000_ajeno":"igual que la linea base"}
+exit=0
