@@ -243,12 +243,12 @@ jobs:
           if ! is_int "$CLI_MAX_PV"; then
             warn "no se pudo leer MAX_PROTOCOL_VERSION de la CLI ${SUI_VERSION}"
           elif [ "$TESTNET_PV" -gt "$CLI_MAX_PV" ]; then
-            warn "CLI atrasada: testnet en PV ${TESTNET_PV}, la CLI ${SUI_VERSION} llega a ${CLI_MAX_PV} (pre-vuelo #8, paso 1)"
+            warn "CLI atrasada: testnet en PV ${TESTNET_PV}, la CLI ${SUI_VERSION} llega a ${CLI_MAX_PV} (hace falta un task de toolchain: subir la CLI de ci.yml y repinear Move.lock)"
           fi
 
           if [ "$LOCK_REV" != "$EXPECTED_REV" ]; then
-            verdict="lock atrasado: repinear en el pre-vuelo de #8"
-            warn "Move.lock en PV ${LOCK_PV:-?} (${LOCK_REV:0:12}); el framework vigente en testnet (PV ${TESTNET_PV}) es el de PV ${EXPECTED_PV} (${EXPECTED_REV:0:12}): repinear en el pre-vuelo de #8 (paso 2)"
+            verdict="lock atrasado: repinear con un task de toolchain (sui move update-deps -e testnet)"
+            warn "Move.lock en PV ${LOCK_PV:-?} (${LOCK_REV:0:12}); el framework vigente en testnet (PV ${TESTNET_PV}) es el de PV ${EXPECTED_PV} (${EXPECTED_REV:0:12}): repinear con un task de toolchain (sui move update-deps -e testnet, como #75 y #85)"
           else
             verdict="lock al día"
           fi
