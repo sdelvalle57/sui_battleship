@@ -651,7 +651,7 @@ el texto de red).
   precio de testnet: **1 953 200** MIST abierta y **2 196 400** MIST con invitación, `GAME_STORAGE_DEPOSIT_MIST`), y la
   reserva de gas; tras el éxito, el costo real de red de esa transacción. #73 (TASK-8b): la cifra es la de la **fuente a la
   que va "crear"** (`GameDef.createSource`, por el selector puro `storageDepositFor` de `sui/createGame.ts`): con `legacy` (el
-  `testnet.json` de hoy) el texto es **idéntico** al de siempre; con `duel`, el depósito del `Duel` medido en TASK-8a,
+  `testnet.json` anterior al upgrade del 2026-12-31) el texto es **idéntico** al de siempre; con `duel`, el depósito del `Duel` medido en TASK-8a,
   **2 409 200** MIST abierta y **2 652 400** MIST con invitación (`DUEL_STORAGE_DEPOSIT_MIST`, +456 000 MIST sobre el del
   `Game`: el `Duel` tiene más campos), con el mismo formato. La nota va **antes** del botón (UX-15).
 - **Juego y tiempo por jugada (#73, TASK-8b):** el selector de juego (`<label>Juego</label>` con `<select>`) aparece **solo con más
@@ -922,8 +922,8 @@ House en 0.
 ## Vistas con reloj y estándar de UX (#73, TASK-8b)
 
 Lo que ve el jugador de una partida de la **fuente nueva** (`Duel<G>`), dentro del sistema visual de hoy (el rediseño global es
-#72): estructura, textos, estados, accesibilidad y comportamiento; sin colores, tipografías ni layouts nuevos. Con el
-`testnet.json` de hoy (`packageVersion` 1, solo la fuente anterior) las pantallas son las de siempre: el rótulo de fuente, el
+#72): estructura, textos, estados, accesibilidad y comportamiento; sin colores, tipografías ni layouts nuevos. Con un
+`testnet.json` anterior al upgrade del 2026-12-31 (`packageVersion` 1, solo la fuente anterior) las pantallas son las de siempre: el rótulo de fuente, el
 control de tiempo del lobby y el filtro por juego aparecen solo con la fuente nueva en el registro (`useGameCatalog().multiSource`).
 
 - **Hora de la cadena.** El plazo (`deadline_ms`) es del reloj de la cadena, no del navegador: el reloj de pantalla toma como

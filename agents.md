@@ -465,8 +465,9 @@ testnet con una wallet real.
   terminal y con su `SUI_CONFIG_DIR` propio (fuera de `~/.sui/`, D-20261102-03); ningún agente corre el camino testnet.
   Publicar, upgradear y custodiar el `UpgradeCap`/`HouseCap` es del owner. Detalle y recuperación:
   `contracts/README.md` → "Despliegues".
-- **Testnet: publicado el 2026-11-04 (#8)** desde `26f2676`,
-  `packageId` `0x8b7873ec06f9173d43aa6c1f093040e5237967ad2aaecece0a32070587856f51`;
+- **Testnet: publicado el 2026-11-04 (#8)** desde `26f2676`, `originalPackageId`
+  `0x8b7873ec06f9173d43aa6c1f093040e5237967ad2aaecece0a32070587856f51`; **upgrade a la versión 2 el 2026-12-31** (#73,
+  `sourceCommit` `7352af9`), `packageId` vigente `0xf9983aeaa369f79e6270399cc0fc011211f918a7edd554afcd2f4fa3fe303b2f`;
   runbook: `contracts/README.md` → "Uso en testnet"; republicar solo bajo D-20261103-01 (2), con su operación previa.
 - **Dirección publicadora:** recibe el `HouseCap` (`key` sin `store`, PROY-3). Si no es la wallet del
   navegador del panel admin (#14, `#/admin`), el owner le pasa el cap con `transfer_house_cap` por CLI (no con "Send"

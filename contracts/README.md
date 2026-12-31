@@ -1015,8 +1015,10 @@ línea final, a partir de la salida de la misma transacción de publicación (D-
 `.nvmrc` (26): con otra versión sale con 1 y un mensaje (#8). Los subcomandos son `publish`, `upgrade` (#73), `record`
 (también `record --upgrade`) y `check`; un upgrade reescribe el json con el mismo script, nunca a mano (ARQ-6).
 
-**Testnet:** publicado el 2026-11-04 (#8) desde `26f2676`,
-`packageId` `0x8b7873ec06f9173d43aa6c1f093040e5237967ad2aaecece0a32070587856f51`.
+**Testnet:** publicado el 2026-11-04 (#8) desde `26f2676`; ese ID de publicación es el `originalPackageId`
+`0x8b7873ec06f9173d43aa6c1f093040e5237967ad2aaecece0a32070587856f51` (el de los tipos de `game` y `house`).
+**Upgrade a la versión 2 el 2026-12-31** (#73, digest `DH6CLsdmZJYKqvbsVXBsh7cY9Vm1RmwakEjuQjgQzK2H`, `sourceCommit` `7352af9`):
+el `packageId` vigente, el que se llama, es `0xf9983aeaa369f79e6270399cc0fc011211f918a7edd554afcd2f4fa3fe303b2f`.
 IDs completos en `deployments/testnet.json`.
 
 ### Esquema (`schemaVersion: 1`)
@@ -1065,7 +1067,7 @@ Ejemplo con IDs **ficticios**:
 coinciden; un upgrade reescribe `packageId`, `packageVersion`, `sourceCommit`, `suiCliVersion` y `frameworkRev` y agrega
 `upgrades` y `typeOrigins`; no toca `originalPackageId`, `upgradeCapId`, `houseId`, `houseCapId` ni los campos de la
 publicación). El esquema **no sube de versión** (`schemaVersion` sigue en 1): un `testnet.json` sin los campos nuevos
-(`packageVersion` 1, el de hoy) sigue siendo válido.
+(`packageVersion` 1, el anterior al upgrade del 2026-12-31) sigue siendo válido.
 
 Ejemplo de un json **después de un upgrade** (IDs ficticios; `typeOrigins` abreviada, la real trae todos los tipos y
 siempre los 13 de la v1 de `house` y `game`):
