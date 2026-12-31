@@ -608,10 +608,13 @@ test('buildUpgradeDeployment: versión que no es la siguiente (p. ej. registrar 
 const withFields = (changes) => ({ ...structuredClone(UPGRADED), ...changes });
 const errorsOf = (deployment) => validateDeployment(deployment).join(' | ');
 
-test('validateDeployment acepta el testnet.json actual (sin upgrades ni typeOrigins, packageVersion 1) y el json real del upgrade', () => {
+test('validateDeployment acepta el testnet.json actual (packageVersion 2, con el upgrade real de #73 y sus 24 typeOrigins) y el json real del upgrade', () => {
   const current = JSON.parse(readFileSync(new URL('../deployments/testnet.json', import.meta.url), 'utf8'));
-  assert.equal(current.packageVersion, 1);
-  assert.ok(!('upgrades' in current) && !('typeOrigins' in current));
+  assert.equal(current.packageVersion, 2);
+  assert.equal(current.upgrades.length, 1);
+  assert.equal(current.upgrades[0].version, 2);
+  assert.equal(current.upgrades[0].packageId, current.packageId);
+  assert.equal(current.typeOrigins.length, 24);
   assert.deepEqual(validateDeployment(current), []);
   assert.deepEqual(validateDeployment(UPGRADED), []);
   // Con packageVersion 1, los campos nuevos son opcionales: typeOrigins solo (todo en el original) y upgrades vacío valen.

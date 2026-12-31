@@ -1515,10 +1515,10 @@ UCAP="$(jq -r .upgradeCapId deployments/testnet.json)"
      (igual que el dry run con moneda), `B` = 1 147 667 363, cómputo 1 061 000 000 y **`R` = 1 145 679 363** (99 MIST menos que con
      moneda: storage 86 313 200 y reembolso 1 633 837, contra 87 301 200 y 2 621 738; los 99 MIST son el cargo no reembolsable de reescribir
      la moneda de gas, que aquí no existe: `nonRefundableStorageFee` 262 con moneda y 163 sin ella, según los crudos); el saldo
-     de dirección bajó exactamente `R`. **No se midió:** la salida de `sui client upgrade` pagado desde el saldo de dirección **en
-     testnet** (solo `test-upgrade` en localnet; la salida así pagada trae `payment` vacío y `effects.accumulatorEvents`, y `publish.mjs upgrade`
-     no se corrió con esa vía: `parseUpgradeOutput` lee las dos formas, el resto no se probó), el caso **mixto** (monedas y saldo de
-     dirección a la vez) y la cuenta real del owner.
+     de dirección bajó exactamente `R`. **Después, en testnet** (el upgrade real de #73, 2026-12-31, `publish.mjs upgrade`; la transacción pública no trae
+     monedas de pago): éxito, costo neto **1 145 679 363 MIST** (el mismo `R`) y el script leyó la salida
+     (`D-20261228-03`, Registro): con eso, `sui client upgrade` pagado desde el saldo de dirección **en testnet** queda **medido
+     una vez** (antes de ese upgrade solo estaba medido `test-upgrade` en localnet, con `payment` vacío y `effects.accumulatorEvents`). **Sigue sin medirse** el caso **mixto** (monedas y saldo de dirección a la vez).
    - **Precedencia (según el fuente del tag `testnet-v1.86.1`, `select_gas` de `sui-rpc-api` y `select_gas_with_fullnode`, leídos al
      preparar el handoff de la re-medición; no medida en el caso mixto):** si el saldo de dirección cubre el
      presupuesto, la CLI lo usa **aunque haya monedas**; si no, usa las monedas; las dos fuentes **no se suman** para un upgrade. Lo
