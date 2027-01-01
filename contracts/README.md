@@ -4,8 +4,9 @@ Referencia del contrato on-chain para quien lo consume sin leer el código Move:
 `app/src/sui/` (#9, #11) y el panel admin (#14). Fuente canónica: `sources/*.move`; si esta tabla y el
 código discrepan, manda el código y se corrige la tabla en el mismo PR (`agents.md` §5).
 
-Los documentos del ciclo de #73 que este README nombra (`PLAN_MULTIGAME`, `HANDOFF_MULTIGAME*`, `REPORTES_MULTIGAME*`, `COMPUERTA_PREUPGRADE_MULTIGAME`, `SMOKE_MULTIGAME` y sus revisiones) se borraron en el
-housekeeping del 2026-12-31 y siguen en el historial: `git show 29b0381:documents/<archivo>`.
+Los documentos del ciclo de #73 que este README nombra (`PLAN_MULTIGAME`, `HANDOFF_MULTIGAME*`,
+`REPORTES_MULTIGAME*`, `COMPUERTA_PREUPGRADE_MULTIGAME`, `SMOKE_MULTIGAME` y sus revisiones) se borraron
+en el housekeeping del 2026-12-31 y siguen en el historial: `git show 29b0381:documents/<archivo>`.
 
 | Ruta | Contenido |
 |---|---|
