@@ -1,5 +1,5 @@
 # SMOKE_MULTIGAME
-> Plan: PLAN_MULTIGAME v1.3.2 | Handoff: HANDOFF_MULTIGAME v1.2.12 | Issue: #73 | Fecha: 2026-11-20 | Estado: **PARTE LOCALNET: COMPLETADA (PASA)** · **PARTE TESTNET: CORRIDA EL 2026-12-31 (PASA, T0 a T9; T10 no ejecutada; T11 queda para después del merge)** · **RECORRIDO DE UX DEL OWNER: observaciones del 2026-12-31 en la sección C (opcional; no es PASA/NO PASA)**
+> Plan: PLAN_MULTIGAME v1.3.2 | Handoff: HANDOFF_MULTIGAME v1.2.12 | Issue: #73 | Fecha: 2026-11-20 | Estado: **PARTE LOCALNET: COMPLETADA (PASA)** · **PARTE TESTNET: CORRIDA EL 2026-12-31 (PASA, T0 a T9; T10 no ejecutada; T11 PASA después del merge)** · **RECORRIDO DE UX DEL OWNER: observaciones del 2026-12-31 en la sección C (opcional; no es PASA/NO PASA)**
 > Formato de `documents/agentes/AGENTE_MID.md` §M5. La parte localnet es lo que se **corrió y se aprobó** task por task (reportes en `documents/REPORTES_MULTIGAME.md`, con su número de sección); la parte testnet **se corrió el 2026-12-31** (resultados en B.2): el owner firmó con su wallet y el orquestador verificó cada paso por lectura pública, sin claves.
 
 ## 0. Reglas que valen para todo el documento
@@ -98,7 +98,7 @@ Localnet (v1 con 1.83.0 `3QLsAYfz6kksS8Q2xBWuWoriGjjGn3dWibsLk3REM9Hw`, `update_
 
 ---
 
-# B. Parte testnet (CORRIDA 2026-12-31: PASA, T0 a T9)
+# B. Parte testnet (CORRIDA 2026-12-31: PASA, T0 a T9 y T11)
 
 > **Corrida del 2026-12-31:** la hizo el owner con la autorización D-20261228-03 y su wallet (A, B y C por rol); el orquestador solo hizo las lecturas públicas, sin claves (el 2026-12-31 el owner también le permitió abrir su navegador para leer la consola, sin conectar la wallet ni firmar). Los resultados están en B.2 y el reporte en B.4. El texto siguiente se conserva para futuras corridas.
 >
@@ -136,7 +136,7 @@ Montos: apuestas de **0,001 SUI** (1 000 000 MIST, el mínimo de la House de tes
 | **T8** | **`fees_collected` suma las dos fuentes** (sonda, al final): sumar `fee` de **todos** los `GameResolved` (tipo original) y `DuelResolved<Coinflip>` en `(K0, Kf]`, incluidas las ajenas (se listan) | `fees_collected(Kf) = F0 + Σ fee` **exacto**; la House es la misma (`Shared`, `version` 1, mismos `fee_rate`/límites); las comisiones de la fuente anterior y de la nueva se acumulan en el mismo campo | ✅ entre `K0` = 424330482 y `Kf` = 424340350 hay un `GameResolved` (checkpoint 424336069, `fee` 40 000) y un `DuelResolved<Coinflip>` (checkpoint 424339123, `fee` 40 000), ninguno ajeno; Σ `fee` = 80 000; `fees_collected(Kf)` = 80 000 = `F0` + Σ, exacto; la `House` es la misma (`Shared`, `version` 1, mismos `fee_rate` y límites) | ✅ PASA |
 | **T9** | **Conservación y estado final** (sonda): releer todos los objetos tocados | cada `Duel`/`Game` terminal con `stake` 0; la House sin cambios de `version`/límites; ninguna transacción con `status` distinto de `success` salvo las que se pidieron fallar | ✅ los cinco objetos tocados quedaron terminales con `stake` 0: `Game` `0xc6ab…` `Resolved` (T3c), `Game` `0x2407…` `Cancelled` (P7, la canceló A con la app nueva: digest `Dx5jVDTRPJZzvpMw8z96MjiFHgmV5tDeHcPnEz4bYvTB`, `game::cancel_game`, costo 1 988 195 MIST), `Duel` `0x3f55…` `Cancelled` (T5), `Duel` `0x549c…` `Cancelled` (T6) y `Duel` `0xa0e6…` `Resolved` (T7); la `House` sin cambios de `version` ni de límites; las 9 transacciones de la corrida (A 6, B 3, C 0) fueron `SUCCESS`, ninguna falló | ✅ PASA |
 | **T10** | **(OPCIONAL, solo el owner) El nodo rechaza el PTB atacante** `[coinflip::accept, house::fees_collected]` con `--dry-run`, **sin firmar ni mover fondos**: el par de PTB de S-2 de TASK-5 (REPORTES §17 y §19.3) es la referencia de la forma | el nodo **rechaza en la validación de entrada** (`PostRandomCommandRestrictions`: sin digest, sin gas, sin efectos); **NO PASA** si lo simula con éxito o llega a ejecutarse. Nunca lo corre un agente | no ejecutada: es opcional y solo el owner puede correrla; el rechazo del PTB atacante ya se probó en la localnet (parte A, S-2) | ➖ no ejecutada |
-| **T11** | **Chequeo posterior al merge** (owner/orquestador, **solo después** del merge y del deploy de Railway; housekeeping de FLUJO §9): abrir la app de Railway | carga sin errores; el lobby con las dos fuentes; el bundle trae el `packageId` del upgrade y los `typeOrigins` coherentes con `testnet.json` | ⏳ pendiente: después del merge y del deploy de Railway | ⏳ |
+| **T11** | **Chequeo posterior al merge** (owner/orquestador, **solo después** del merge y del deploy de Railway; housekeeping de FLUJO §9): abrir la app de Railway | carga sin errores; el lobby con las dos fuentes; el bundle trae el `packageId` del upgrade y los `typeOrigins` coherentes con `testnet.json` | ✅ 2026-12-31, tras el merge (`af65b30`, merge commit) y el deploy: Railway sirve `assets/index-CJvEXP5z.js` (el mismo nombre que el build local del owner en P5) con el `packageId` del upgrade y el `originalPackageId` dentro; abierta en Chrome headless de perfil desechable, sin wallet, dice `testnet · nodo OK`, el filtro `Juego` trae "Todos" y "Coinflip" y la consola trae solo los 2 mensajes de Slush por CORS desde el origen de Railway (los mismos que en `localhost` y en `master`); la CI de `master` dio 4 de 4 en verde. No se miró la consola durante una firma en la app pública | ✅ PASA |
 
 ## B.3 Qué recopila el owner para el orquestador (nada de claves, frases ni rutas)
 
@@ -149,14 +149,14 @@ Montos: apuestas de **0,001 SUI** (1 000 000 MIST, el mínimo de la House de tes
 
 ## B.4 Reporte final (se llena al terminar la corrida)
 
-- Pasos PASA/TOTAL: **T0 a T9: 12 de 12 filas PASA** (T0, T1, T2, T3a, T3b, T3c y T4 a T9) (T2 con la salvedad declarada de la consola: se leyó la de la carga, no la de las firmas). T10: no ejecutada (opcional). T11: pendiente, después del merge y del deploy de Railway.
+- Pasos PASA/TOTAL: **T0 a T9: 12 de 12 filas PASA** (T0, T1, T2, T3a, T3b, T3c y T4 a T9) (T2 con la salvedad declarada de la consola: se leyó la de la carga, no la de las firmas). T10: no ejecutada (opcional). T11: PASA (2026-12-31, tras el merge y el deploy de Railway).
 - Hallazgos (n.° de paso + digest / output), **ninguno bloquea y ninguno es del contrato**:
   - **H-1 (T0 a T9, UI):** el owner juzga que la app se ve como una interfaz de pruebas y no como una aplicación final (detalle en C); van a #72.
   - **H-2 (T3b, T3a; #76, PR #98):** las partidas viejas salen con "Última actividad: —" o fuera del lobby por el historial del nodo (desde el 17 dic); no es del upgrade.
   - **H-3 (T6, T7; UI):** al cambiar de cuenta en la misma pestaña, el detalle arrastró el encabezado "Partida creada · Transacción …" y "Comparte el enlace con el invitado" de la cuenta anterior. Causa, por lectura del código (revisión de integración del MAYOR; no se reprodujo en navegador): `GameDetailPage` dibuja el aviso desde el `state` del router (`readCreatedNotice(useLocation().state)`), que no guarda qué cuenta creó la partida, así que queda al cambiar de cuenta en la misma pestaña; viene de `master`, no habilita acciones ni afecta fondos. No se probó en una pestaña nueva (la única vista sin el encabezado fue la de una partida creada en Railway, que nunca lo tuvo). Va a #72.
   - **H-4 (T7):** dos `create` de A (T6 y T7) pagaron con una moneda de reembolso más el saldo de dirección (2 objetos de pago): salieron bien y el costo neto bajó 987 901 MIST en cada uno (el reembolso de reescribir la moneda). Es un dato de la app con la wallet, no una medición de la CLI.
   - **H-5 (T2):** con Chrome headless sin wallet, Slush deja 2 mensajes de consola (CORS de `api.slush.app/api/wallet/metadata` desde `localhost`); la configuración es la misma que en `master`.
-- Veredicto: **PASA** (T0 a T9 pasan; T10 es opcional; sin PASA no hay revisión de integración del MAYOR, y ahora sí hay PASA). El cierre real de #73 sigue en el merge, el chequeo T11 y el housekeeping (FLUJO §6 a §9).
+- Veredicto: **PASA** (T0 a T9 pasan; T10 es opcional; sin PASA no hay revisión de integración del MAYOR, y ahora sí hay PASA). #73 se mergeó el 2026-12-31 (`af65b30`, merge commit), T11 pasó y el housekeeping sigue (FLUJO §9).
 
 ---
 
