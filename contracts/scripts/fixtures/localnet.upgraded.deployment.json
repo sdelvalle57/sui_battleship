@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "network": "localnet",
+  "chainId": "75c818c8",
+  "packageId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036",
+  "originalPackageId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c",
+  "packageVersion": 2,
+  "upgradeCapId": "0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054",
+  "houseId": "0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c",
+  "houseCapId": "0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336",
+  "publishTxDigest": "D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14",
+  "publishTimestamp": "2026-12-28T21:48:33.902Z",
+  "sourceCommit": "ab61256275c31ba3d4050bed1e33c695159ca92a",
+  "suiCliVersion": "1.86.1-a303423c9359",
+  "frameworkRev": "2177079a531428cdd05fc726d1fe539ea82ca34c",
+  "upgrades": [
+    {
+      "version": 2,
+      "packageId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036",
+      "txDigest": "3PrSqbLZseKtHN4R7Aji48P8sbkqxfcVLy6cnZEnr68E"
+    }
+  ],
+  "typeOrigins": [
+    {
+      "module": "coinflip",
+      "name": "Coinflip",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "Collected",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "Duel",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelActivated",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCancelled",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCreated",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelExpired",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelResolved",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelState",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTimedOut",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTurn",
+      "definingId": "0x8645f4a5e6fc8f015720fc34581c11b2b3d33ac900960db36a19285c9fae0036"
+    },
+    {
+      "module": "game",
+      "name": "Game",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "game",
+      "name": "GameCancelled",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "game",
+      "name": "GameCreated",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "game",
+      "name": "GameResolved",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "game",
+      "name": "GameState",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "BetLimitsUpdated",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "FeeRateUpdated",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "FeesWithdrawn",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "HOUSE",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "House",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "HouseCap",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "HouseCapTransferred",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    },
+    {
+      "module": "house",
+      "name": "HouseMigrated",
+      "definingId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c"
+    }
+  ]
+}

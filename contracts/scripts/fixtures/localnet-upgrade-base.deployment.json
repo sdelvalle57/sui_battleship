@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "network": "localnet",
+  "chainId": "75c818c8",
+  "packageId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c",
+  "originalPackageId": "0x1cd8e2d1f33c6faedd2fc603701b0601a0a605d1a1e3750ff7874406de79ea2c",
+  "packageVersion": 1,
+  "upgradeCapId": "0x4902b369b0ce59656dda797fadb8d7e4a210c4b9d75ab5cdd33cc91bdf55c054",
+  "houseId": "0xb54b332b95cd96e235ef6391a04225795f421b94f46c98cb89236307b345723c",
+  "houseCapId": "0xcb9ea5100e4f15f282cd46e10dffc743f5b9e089754011a067c216e235419336",
+  "publishTxDigest": "D5XjTAdH1v1BYuebEyhYc7QK457ep8tytCZy2Y2XeE14",
+  "publishTimestamp": "2026-12-28T21:48:33.902Z",
+  "sourceCommit": "26f267626d797f3b2b1939c0fec496103b6d135f",
+  "suiCliVersion": "1.83.0-16d2dc1e05ed",
+  "frameworkRev": "05ad86a3e86c522deea116f80dc2bf2309a53363"
+}

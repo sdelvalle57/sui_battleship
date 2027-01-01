@@ -1,0 +1,1392 @@
+{
+  "_meta": {
+    "suiCliVersion": "1.86.0-dea419e6261a",
+    "sdkVersion": "2.37.0",
+    "capturedAt": "2026-12-15T16:50:18.923Z",
+    "network": "localnet",
+    "method": {
+      "objects": "SuiGrpcClient.getObjects({ objectIds, include: { content: true, json: true, previousTransaction: true } }) de los Duel<Coinflip>; content en base64 (BCS de los campos del struct)",
+      "events": "SuiGrpcClient.listEvents({ filter: { eventType: '<definingId>::duel::<Evento><<definingId>::coinflip::Coinflip>' } }) ascendente (tag completo, IDs de definición de typeOrigins; nunca el prefijo, para no mezclar otros juegos); EventEntry con bcs en base64 y sin sender",
+      "transactions": "SuiGrpcClient.getTransaction({ digest }) → { digest, timestampMs, checkpoint }",
+      "typeOrigins": "client.ledgerService.getObject({ objectId: packageId, readMask: { paths: ['package'] } }).response.object.package.typeOrigins → { module, name, definingId } con IDs a 64 hex, ordenado por (module, name); exigido igual a typeOrigins de deployments/localnet.json (que produjo la CLI)",
+      "rawListEventsPages": "client.ledgerService.listEvents crudo, startCheckpoint = checkpoint de la publicación del v1, readMask package_id, module, event_type, contents, json, checkpoint, transaction_digest, event_index (sin sender); duelCreatedOnly = un literal DuelCreated<Coinflip> (descendente, limit 3); union = dos literales en un solo pedido (GameCreated con el ID original y DuelCreated<Coinflip>; ascendente, limit 10: trae las dos fuentes); frames con bigint → string y bytes → base64",
+      "selection": "cada variante es el primer duelo (por orden de creación) que la cumple, leída del objeto; resolvedCreatorWins / resolvedAcceptorWins = primer DuelResolved con winner = creator / acceptor"
+    },
+    "note": "Captura de una localnet aislada y desechable (agents.md §3), después del upgrade del script. Las direcciones e IDs son de cuentas efímeras de la génesis; sin claves ni frases. Solo producción."
+  },
+  "ids": {
+    "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+    "originalPackageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+    "packageVersion": 2,
+    "upgrades": [
+      {
+        "version": 2,
+        "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+        "txDigest": "92gfprqLLPx637ULhPKL6QyvXMZG9dgYGfFcBrH7ijiq"
+      }
+    ],
+    "duelType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+    "coinflipTag": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip"
+  },
+  "typeOrigins": [
+    {
+      "module": "coinflip",
+      "name": "Coinflip",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "Collected",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "Duel",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelActivated",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCancelled",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelCreated",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelExpired",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelResolved",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelState",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTimedOut",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "duel",
+      "name": "DuelTurn",
+      "definingId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33"
+    },
+    {
+      "module": "game",
+      "name": "Game",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "game",
+      "name": "GameCancelled",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "game",
+      "name": "GameCreated",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "game",
+      "name": "GameResolved",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "game",
+      "name": "GameState",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "BetLimitsUpdated",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "FeeRateUpdated",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "FeesWithdrawn",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "House",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "HOUSE",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "HouseCap",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "HouseCapTransferred",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    },
+    {
+      "module": "house",
+      "name": "HouseMigrated",
+      "definingId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76"
+    }
+  ],
+  "objects": {
+    "pendingOpen": {
+      "objectId": "0x8619f1010541789985003e8a528d9c1e2c569e583d93d7382eb4016223986c77",
+      "version": "415",
+      "digest": "93VD9dxzQA5mLf2jEvMsbk6TdNpdS3n6iex5v5Cr6vhF",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "414"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "FhMVXrkqYD1RqLfoVrLodetxELa2HnYvcNRSM5xG5vsE",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0x8619f1010541789985003e8a528d9c1e2c569e583d93d7382eb4016223986c77",
+        "opponent": null,
+        "stake": "10000000",
+        "state": {
+          "@variant": "Pending"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "hhnxAQVBeJmFAD6KUo2cHixWnlg9k9c4LrQBYiOYbHcBAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUAgJaYAAAAAACAlpgAAAAAAPQBAAAAAAAAAAAA"
+    },
+    "pendingInvite": {
+      "objectId": "0xaf04152ff17ade863c09ef853541953e985890f06ad607cdae16de1f73a258e0",
+      "version": "415",
+      "digest": "AbPyuo1SuPYWpoULvfGNj1T25pZ9XkLkofhqbRm61n2o",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "415"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "DBBKQcjXnne8ix1e4r6E4BPg7rkS2TNsZLsuv7KXf5ag",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0xaf04152ff17ade863c09ef853541953e985890f06ad607cdae16de1f73a258e0",
+        "opponent": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "stake": "10000000",
+        "state": {
+          "@variant": "Pending"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "rwQVL/F63oY8Ce+FNUGVPphYkPBq1gfNrhbeH3OiWOABAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUB4vnpXdnryj2FrgbOOgX/EBRy9J76JXN2vB9YJN5+88KAlpgAAAAAAICWmAAAAAAA9AEAAAAAAAAAAAA="
+    },
+    "cancelledByCreator": {
+      "objectId": "0x348769a492c3e23203e767865ba6a9622ed3879f91fe6b2ceb83917adf433f1f",
+      "version": "368",
+      "digest": "72sY6s7dFLTaFCQxHibTEHxcNA1ZFumxixbkkS1Lowwi",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "367"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "96A7u89sFKLczCSDkvYsXvayxcNEeV2xmHhvuNjyA7Ro",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0x348769a492c3e23203e767865ba6a9622ed3879f91fe6b2ceb83917adf433f1f",
+        "opponent": null,
+        "stake": "0",
+        "state": {
+          "@variant": "Cancelled"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "NIdppJLD4jID52eGW6apYi7Th5+R/mss64ORet9DPx8BAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUAgJaYAAAAAAAAAAAAAAAAAPQBAAAAAAAAAAAB"
+    },
+    "cancelledByInvitee": {
+      "objectId": "0x96103dd66ea761dd435873985b252c8a667f8cf5d69037e049382f6a7c0b6ad4",
+      "version": "370",
+      "digest": "HM252reNh3URsL9w1XJ3xP7xX3pdAfqA4g8RjGreP4Bv",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "369"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "CPnPD5nNtmXzpdZJiqhpQbq2RB7Vh2FpDAe8S8WkigzJ",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0x96103dd66ea761dd435873985b252c8a667f8cf5d69037e049382f6a7c0b6ad4",
+        "opponent": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "stake": "0",
+        "state": {
+          "@variant": "Cancelled"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "lhA91m6nYd1DWHOYWyUsimZ/jPXWkDfgSTgvanwLatQBAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUB4vnpXdnryj2FrgbOOgX/EBRy9J76JXN2vB9YJN5+88KAlpgAAAAAAAAAAAAAAAAA9AEAAAAAAAAAAAE="
+    },
+    "resolvedCreatorWins": {
+      "objectId": "0x640d372c0cd9ab4753d8d106bfb316d563315b682af306b7f320c474f2be7cd1",
+      "version": "440",
+      "digest": "CdwhF9PnFh1PwtivVbdNBdPRZu27WzWTuMUQSMFonxw2",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "416"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "CWcUB53Yniy7epFVARNdKXDSdESsezNKZdC1kzDfHpBu",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0x640d372c0cd9ab4753d8d106bfb316d563315b682af306b7f320c474f2be7cd1",
+        "opponent": null,
+        "stake": "0",
+        "state": {
+          "@variant": "Resolved",
+          "acceptor": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+          "winner": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "ZA03LAzZq0dT2NEGv7MW1WMxW2gq8wa38yDEdPK+fNEBAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUAgJaYAAAAAAAAAAAAAAAAAPQBAAAAAAAAAAAD4vnpXdnryj2FrgbOOgX/EBRy9J76JXN2vB9YJN5+88Ki4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQ=="
+    },
+    "resolvedAcceptorWins": {
+      "objectId": "0x57946c5a7ec73b2de6de49fface7a7bb28b89a6642b4ea4354391587b86fbfe9",
+      "version": "413",
+      "digest": "WX2eLFLo2RCcnwkpyN5fdj5amGBv4xchEhkDpgSJTf2",
+      "owner": {
+        "$kind": "Shared",
+        "Shared": {
+          "initialSharedVersion": "370"
+        }
+      },
+      "type": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::Duel<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "previousTransaction": "71CqepDDBDC7CeG63nUPsVU4tj3or1zx7aXuK6UJjv6T",
+      "json": {
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "fee_rate": 500,
+        "house_id": "0x528b15d49ffa2cf4a48f4b452feeb62891eaa866f108f658c6e767f039f06ce0",
+        "id": "0x57946c5a7ec73b2de6de49fface7a7bb28b89a6642b4ea4354391587b86fbfe9",
+        "opponent": null,
+        "stake": "0",
+        "state": {
+          "@variant": "Resolved",
+          "acceptor": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+          "winner": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2"
+        },
+        "turn_ms": "0",
+        "version": "1"
+      },
+      "content": "V5RsWn7HOy3m3kn/rOenuyi4mmZCtOpDVDkVh7hvv+kBAAAAAAAAAFKLFdSf+iz0pI9LRS/utiiR6qhm8Qj2WMbnZ/A58GzgouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUAgJaYAAAAAAAAAAAAAAAAAPQBAAAAAAAAAAAD4vnpXdnryj2FrgbOOgX/EBRy9J76JXN2vB9YJN5+88Li+eld2evKPYWuBs46Bf8QFHL0nvolc3a8H1gk3n7zwg=="
+    }
+  },
+  "events": {
+    "duelCreatedOpen": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "coinflip",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "hhnxAQVBeJmFAD6KUo2cHixWnlg9k9c4LrQBYiOYbHei4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQBAAAAAAAAAAAA",
+      "json": {
+        "bet": "10000000",
+        "control": 0,
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0x8619f1010541789985003e8a528d9c1e2c569e583d93d7382eb4016223986c77",
+        "fee_rate": 500,
+        "opponent": null,
+        "turn_ms": "0"
+      },
+      "checkpoint": "1028",
+      "transactionDigest": "8CUHULD7Em8SDBxQDqjoJHj96STWhnzTUYKoMTmm5nyc",
+      "eventIndex": 0
+    },
+    "duelCreatedInvite": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "coinflip",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "rwQVL/F63oY8Ce+FNUGVPphYkPBq1gfNrhbeH3OiWOCi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQHi+eld2evKPYWuBs46Bf8QFHL0nvolc3a8H1gk3n7zwoCWmAAAAAAA9AEAAAAAAAAAAAA=",
+      "json": {
+        "bet": "10000000",
+        "control": 0,
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0xaf04152ff17ade863c09ef853541953e985890f06ad607cdae16de1f73a258e0",
+        "fee_rate": 500,
+        "opponent": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "turn_ms": "0"
+      },
+      "checkpoint": "1032",
+      "transactionDigest": "DBBKQcjXnne8ix1e4r6E4BPg7rkS2TNsZLsuv7KXf5ag",
+      "eventIndex": 0
+    },
+    "duelCancelledByCreator": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "duel",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCancelled<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "NIdppJLD4jID52eGW6apYi7Th5+R/mss64ORet9DPx+i4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJaLjTTkOPDNovID2t8y2zE1lENqZVnULe8b6x8sbZsUlgJaYAAAAAAA=",
+      "json": {
+        "cancelled_by": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0x348769a492c3e23203e767865ba6a9622ed3879f91fe6b2ceb83917adf433f1f",
+        "refund": "10000000"
+      },
+      "checkpoint": "1013",
+      "transactionDigest": "96A7u89sFKLczCSDkvYsXvayxcNEeV2xmHhvuNjyA7Ro",
+      "eventIndex": 0
+    },
+    "duelCancelledByInvitee": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "duel",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCancelled<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "lhA91m6nYd1DWHOYWyUsimZ/jPXWkDfgSTgvanwLatSi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJeL56V3Z68o9ha4GzjoF/xAUcvSe+iVzdrwfWCTefvPCgJaYAAAAAAA=",
+      "json": {
+        "cancelled_by": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0x96103dd66ea761dd435873985b252c8a667f8cf5d69037e049382f6a7c0b6ad4",
+        "refund": "10000000"
+      },
+      "checkpoint": "1017",
+      "transactionDigest": "CPnPD5nNtmXzpdZJiqhpQbq2RB7Vh2FpDAe8S8WkigzJ",
+      "eventIndex": 0
+    },
+    "duelActivatedCreatorWins": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "coinflip",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelActivated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "ZA03LAzZq0dT2NEGv7MW1WMxW2gq8wa38yDEdPK+fNGi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJeL56V3Z68o9ha4GzjoF/xAUcvSe+iVzdrwfWCTefvPCgJaYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "json": {
+        "acceptor": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "bet": "10000000",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "deadline_ms": "0",
+        "duel_id": "0x640d372c0cd9ab4753d8d106bfb316d563315b682af306b7f320c474f2be7cd1",
+        "to_move": 0,
+        "turn_ms": "0"
+      },
+      "checkpoint": "1093",
+      "transactionDigest": "CWcUB53Yniy7epFVARNdKXDSdESsezNKZdC1kzDfHpBu",
+      "eventIndex": 0
+    },
+    "duelResolvedCreatorWins": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "coinflip",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelResolved<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "ZA03LAzZq0dT2NEGv7MW1WMxW2gq8wa38yDEdPK+fNGi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJeL56V3Z68o9ha4GzjoF/xAUcvSe+iVzdrwfWCTefvPCouNNOQ48M2i8gPa3zLbMTWUQ2plWdQt7xvrHyxtmxSUALTEBAAAAAEBCDwAAAAAAwOohAQAAAAA=",
+      "json": {
+        "acceptor": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0x640d372c0cd9ab4753d8d106bfb316d563315b682af306b7f320c474f2be7cd1",
+        "fee": "1000000",
+        "payout": "19000000",
+        "pot": "20000000",
+        "winner": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+      },
+      "checkpoint": "1093",
+      "transactionDigest": "CWcUB53Yniy7epFVARNdKXDSdESsezNKZdC1kzDfHpBu",
+      "eventIndex": 1
+    },
+    "duelResolvedAcceptorWins": {
+      "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+      "module": "coinflip",
+      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelResolved<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+      "bcs": "V5RsWn7HOy3m3kn/rOenuyi4mmZCtOpDVDkVh7hvv+mi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJeL56V3Z68o9ha4GzjoF/xAUcvSe+iVzdrwfWCTefvPC4vnpXdnryj2FrgbOOgX/EBRy9J76JXN2vB9YJN5+88IALTEBAAAAAEBCDwAAAAAAwOohAQAAAAA=",
+      "json": {
+        "acceptor": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2",
+        "creator": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525",
+        "duel_id": "0x57946c5a7ec73b2de6de49fface7a7bb28b89a6642b4ea4354391587b86fbfe9",
+        "fee": "1000000",
+        "payout": "19000000",
+        "pot": "20000000",
+        "winner": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2"
+      },
+      "checkpoint": "1023",
+      "transactionDigest": "4M5LKoXsmFYiNrkWL6dvwiFssi3acetUvSTv2qAqCksJ",
+      "eventIndex": 1
+    }
+  },
+  "transactions": {
+    "duelCreatedOpen": {
+      "digest": "8CUHULD7Em8SDBxQDqjoJHj96STWhnzTUYKoMTmm5nyc",
+      "timestampMs": 1797353304109,
+      "checkpoint": "1028"
+    },
+    "publish": {
+      "digest": "EkE4Rbh7AtLinAG5ZiGoCECrUNLAJvEXEK9VEDCeiDPU",
+      "timestampMs": 1797353141349,
+      "checkpoint": "271"
+    },
+    "upgrade": {
+      "digest": "92gfprqLLPx637ULhPKL6QyvXMZG9dgYGfFcBrH7ijiq",
+      "timestampMs": 1797353214684,
+      "checkpoint": "612"
+    }
+  },
+  "rawListEventsPages": {
+    "duelCreatedOnly": {
+      "request": {
+        "readMask": {
+          "paths": [
+            "package_id",
+            "module",
+            "event_type",
+            "contents",
+            "json",
+            "checkpoint",
+            "transaction_digest",
+            "event_index"
+          ]
+        },
+        "startCheckpoint": "271",
+        "filter": {
+          "terms": [
+            {
+              "literals": [
+                {
+                  "negated": false,
+                  "predicate": {
+                    "oneofKind": "eventType",
+                    "eventType": {
+                      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "limit": 3,
+          "ordering": 1
+        }
+      },
+      "frames": [
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "lhyufp/T3nDQ/JbjeKlqONLUFLFbYEKCFR6erWHYOHqi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAACwBAAAAAAAAAAAA"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x961cae7e9fd3de70d0fc96e378a96a38d2d414b15b604282151e9ead61d8387a"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 300
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1492",
+            "transactionDigest": "DLzPZ2xKpaX8ju6HJKaqkvzw9bzFq8jiGMFgJTozS97k",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRD5ZhgASgUI1AsQBQ==",
+            "checkpoint": "1493"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "Qf+GC+cYOPIdvxPab6wxpm8QtMbkXD1TBrqCcADnBd+i4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQHi+eld2evKPYWuBs46Bf8QFHL0nvolc3a8H1gk3n7zwoCWmAAAAAAA9AEAAAAAAAAAAAA="
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x41ff860be71838f21dbf13da6fac31a66f10b4c6e45c3d5306ba827000e705df"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2"
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1485",
+            "transactionDigest": "AsV6A2hejTcFo2HYoNQRCGyruxB1Gunx66MEZiFp1ZRD",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRC0ZhgASgUIzQsQAQ==",
+            "checkpoint": "1486"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "HybpgWICDkbtnXkSlI2HAh/TAMnOhQteqd/N4Mbns/+i4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQBAAAAAAAAAAAA"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x1f26e98162020e46ed9d7912948d87021fd300c9ce850b5ea9dfcde0c6e7b3ff"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1322",
+            "transactionDigest": "7Edduh6sdWYAhCvCPnbBuD8RwYYDdjgPN6GxbT7jkk8F",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRCYWxgASgUIqgoQAQ==",
+            "checkpoint": "1323"
+          },
+          "end": {
+            "reason": 1
+          }
+        }
+      ]
+    },
+    "union": {
+      "request": {
+        "readMask": {
+          "paths": [
+            "package_id",
+            "module",
+            "event_type",
+            "contents",
+            "json",
+            "checkpoint",
+            "transaction_digest",
+            "event_index"
+          ]
+        },
+        "startCheckpoint": "271",
+        "filter": {
+          "terms": [
+            {
+              "literals": [
+                {
+                  "negated": false,
+                  "predicate": {
+                    "oneofKind": "eventType",
+                    "eventType": {
+                      "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "literals": [
+                {
+                  "negated": false,
+                  "predicate": {
+                    "oneofKind": "eventType",
+                    "eventType": {
+                      "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "limit": 10,
+          "ordering": 0
+        }
+      },
+      "frames": [
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "Nip+NAr6rTdu/GRIQPCLUCWSQqfectxngJGF5GbAS7qi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQB"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x362a7e340afaad376efc644840f08b50259242a7de72dc67809185e466c04bba"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "477",
+            "transactionDigest": "FCwjvHHA2vTXzdhutjAgGU1rqSvjjhEJmfs2Ghq9jyay",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRDcIBgASgUI3QMQBw==",
+            "checkpoint": "476"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "0sa6nARj1b+LPi7/TovYflVxFtUaJrJjxHo3sQt+rN2i4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQB"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xd2c6ba9c0463d5bf8b3e2eff4e8bd87e557116d51a26b263c47a37b10b7eacdd"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "479",
+            "transactionDigest": "C3Knzt7ihuNGVEvmRQ7R5TudoBuf5FeSmLAYxN3FQpwj",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRDtIBgASgUI3wMQBQ==",
+            "checkpoint": "478"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "30RE2UESxlopCS9vtUes0Ig2rQnoy2wFIvIRuOGQCYOi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQB"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xdf4444d94112c65a29092f6fb547acd08836ad09e8cb6c0522f211b8e1900983"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "481",
+            "transactionDigest": "7UATetDu62qhzb2SmSzFKdkTDegD7fFLHEBkEL9cFvQk",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRCAIRgASgUI4QMQBQ==",
+            "checkpoint": "480"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "DPnYUsPH5+H3GWtbAAG0V70h4gH+iyXT83Xr4l1LqsCi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQHi+eld2evKPYWuBs46Bf8QFHL0nvolc3a8H1gk3n7zwoCWmAAAAAAA9AE="
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x0cf9d852c3c7e7e1f7196b5b0001b457bd21e201fe8b25d3f375ebe25d4baac0"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "483",
+            "transactionDigest": "HZrrJb7cKCjTqPocSS2nDUzxNBMQc4sTjPiuYvSof5Vq",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRCTIRgASgUI4wMQBQ==",
+            "checkpoint": "482"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "N6n0dBM3e4ir6rDapt+y92394NHQMKOMkUpPTBH2IMCi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQB"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x37a9f47413377b88abeab0daa6dfb2f76dfde0d1d030a38c914a4f4c11f620c0"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "485",
+            "transactionDigest": "8XZ5WoJeVAr3awRAkxgoohx4br75zwsMuPm4uhJUWqyY",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRCoIRgASgUI5QMQBw==",
+            "checkpoint": "484"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76",
+            "module": "game",
+            "eventType": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+            "contents": {
+              "name": "0xded7893a7814800f6a4e7f5bedb8db89fbcc2dd18f0bc5c99ecb31001c765f76::game::GameCreated",
+              "value": "opAD7cuyz61qvAReA9oAe2fpgpPkEiRZDhBeeyc0+0Si4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQB"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "game_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa29003edcbb2cfad6abc045e03da007b67e98293e41224590e105e7b2734fb44"
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "487",
+            "transactionDigest": "3L4tLptno2kFqSBn41n8MNBbudCJMZ51RqyYFjKFyN6n",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRC5IRgASgUI5wMQBw==",
+            "checkpoint": "486"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "NIdppJLD4jID52eGW6apYi7Th5+R/mss64ORet9DPx+i4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQBAAAAAAAAAAAA"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x348769a492c3e23203e767865ba6a9622ed3879f91fe6b2ceb83917adf433f1f"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1011",
+            "transactionDigest": "ArZ5j3jeSEnqmggADcYNt5juyf6ofom4P3gZCZtZSD8q",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRC8RRgASgUI8wcQBQ==",
+            "checkpoint": "1010"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "lhA91m6nYd1DWHOYWyUsimZ/jPXWkDfgSTgvanwLatSi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQHi+eld2evKPYWuBs46Bf8QFHL0nvolc3a8H1gk3n7zwoCWmAAAAAAA9AEAAAAAAAAAAAA="
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x96103dd66ea761dd435873985b252c8a667f8cf5d69037e049382f6a7c0b6ad4"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xe2f9e95dd9ebca3d85ae06ce3a05ff101472f49efa257376bc1f5824de7ef3c2"
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1015",
+            "transactionDigest": "BGWdsj5gAw94NBmLxx5AUyrcHWDHh5SHGMBBwcQpAHAj",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRDiRRgASgUI9wcQBQ==",
+            "checkpoint": "1014"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "V5RsWn7HOy3m3kn/rOenuyi4mmZCtOpDVDkVh7hvv+mi4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQBAAAAAAAAAAAA"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x57946c5a7ec73b2de6de49fface7a7bb28b89a6642b4ea4354391587b86fbfe9"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1019",
+            "transactionDigest": "HXkcH1KTDtXLJcxMeaFv3jxydYL12iMrS4fncz5RYcv9",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRCKRhgASgUI+wcQBw==",
+            "checkpoint": "1018"
+          }
+        },
+        {
+          "event": {
+            "packageId": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33",
+            "module": "coinflip",
+            "eventType": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+            "contents": {
+              "name": "0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::duel::DuelCreated<0x6489853afc0e75d90db094919dd6bfc9f41095f6a36d8e9eeb994942bde4bb33::coinflip::Coinflip>",
+              "value": "hhnxAQVBeJmFAD6KUo2cHixWnlg9k9c4LrQBYiOYbHei4005DjwzaLyA9rfMtsxNZRDamVZ1C3vG+sfLG2bFJQCAlpgAAAAAAPQBAAAAAAAAAAAA"
+            },
+            "json": {
+              "kind": {
+                "oneofKind": "structValue",
+                "structValue": {
+                  "fields": {
+                    "bet": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "10000000"
+                      }
+                    },
+                    "control": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 0
+                      }
+                    },
+                    "creator": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0xa2e34d390e3c3368bc80f6b7ccb6cc4d6510da9956750b7bc6fac7cb1b66c525"
+                      }
+                    },
+                    "duel_id": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0x8619f1010541789985003e8a528d9c1e2c569e583d93d7382eb4016223986c77"
+                      }
+                    },
+                    "fee_rate": {
+                      "kind": {
+                        "oneofKind": "numberValue",
+                        "numberValue": 500
+                      }
+                    },
+                    "opponent": {
+                      "kind": {
+                        "oneofKind": "nullValue",
+                        "nullValue": 0
+                      }
+                    },
+                    "turn_ms": {
+                      "kind": {
+                        "oneofKind": "stringValue",
+                        "stringValue": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "checkpoint": "1028",
+            "transactionDigest": "8CUHULD7Em8SDBxQDqjoJHj96STWhnzTUYKoMTmm5nyc",
+            "eventIndex": 0
+          },
+          "watermark": {
+            "cursor": "KAFCBRDZRhgASgUIhAgQBQ==",
+            "checkpoint": "1027"
+          },
+          "end": {
+            "reason": 1
+          }
+        }
+      ]
+    }
+  }
+}
