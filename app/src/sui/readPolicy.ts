@@ -1,5 +1,5 @@
 import { RpcError } from '@mysten/sui/grpc';
-import { NotYetCheckpointedError, ReadTimeoutError } from './readErrors';
+import { HistoryNotIndexedError, NotYetCheckpointedError, ReadTimeoutError } from './readErrors';
 
 /** Corte por tiempo de cada intento de lectura (DL-5): un nodo colgado cuenta como error transitorio. */
 export const READ_TIMEOUT_MS = 10_000;
@@ -12,8 +12,8 @@ export const READ_RETRY_MAX_MS = 4_000;
 
 /**
  * Códigos gRPC que pueden mejorar reintentando (nodo caído o saturado, red cortada). `CANCELLED` queda fuera: es la
- * cancelación de TanStack (`cancelQueries`, desmontaje). `NOT_FOUND`, `INVALID_ARGUMENT` y `OUT_OF_RANGE` no cambian
- * reintentando.
+ * cancelación de TanStack (`cancelQueries`, desmontaje). `NOT_FOUND`, `INVALID_ARGUMENT` y el `OUT_OF_RANGE` del piso no
+ * cambian reintentando; el `ABOVE_LATEST_AVAILABLE` se convierte antes en `HistoryNotIndexedError`.
  */
 const TRANSIENT_RPC_CODES = new Set(['UNAVAILABLE', 'INTERNAL', 'DEADLINE_EXCEEDED', 'RESOURCE_EXHAUSTED', 'UNKNOWN', 'ABORTED']);
 
@@ -48,7 +48,7 @@ export async function withReadTimeout<T>(signal: AbortSignal | undefined, call: 
  * no mejoran reintentando.
  */
 export function isTransientReadError(error: unknown): boolean {
-  if (error instanceof ReadTimeoutError || error instanceof NotYetCheckpointedError) return true;
+  if (error instanceof ReadTimeoutError || error instanceof NotYetCheckpointedError || error instanceof HistoryNotIndexedError) return true;
   return error instanceof RpcError && TRANSIENT_RPC_CODES.has(error.code);
 }
 

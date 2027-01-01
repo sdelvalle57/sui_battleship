@@ -2,8 +2,9 @@ import { GrpcTypes, RpcError, type SuiGrpcClient } from '@mysten/sui/grpc';
 import { fromBase64, toBase64 } from '@mysten/sui/utils';
 import type { RawGameEvent } from './events';
 import { fetchNodeInfo } from './nodeInfo';
-import { HistoryPrunedError, PaginationStalledError, ReadDataError } from './readErrors';
+import { HistoryNotIndexedError, HistoryPrunedError, PaginationStalledError, ReadDataError } from './readErrors';
 import { withReadTimeout } from './readPolicy';
+import { ABOVE_LATEST_AVAILABLE_REASON, errorInfoReason } from './rpcErrorDetails';
 
 // Escaneo crudo de eventos común al lobby y a "Mis partidas" (DL-2 de #13), extraído de `lobby.ts` (#10) sin cambiar la
 // lógica: la cota del escaneo, un pedido de `ListEvents` con cualquier `EventFilter` y el cruce del piso de historial.
@@ -181,6 +182,7 @@ async function requestPositioned(
   });
 }
 
+type RequestFailure = 'pruned' | 'not_indexed' | 'other';
 // Un filtro de más de `MAX_FILTER_LITERALS` literales se pide en trozos (M-5). Cada trozo lleva **su** cursor con la misma
 // cota y el mismo tamaño de pedido; el cursor que ve el que llama es la lista de los de todos los trozos serializada
 // (`before`/`cursor` siguen siendo un `string`, serializable como `pageParam`). Los trozos terminados no se vuelven a pedir.
@@ -285,37 +287,47 @@ async function requestPartitioned(
 }
 
 /**
- * Decide si el error de un pedido es el cruce del piso de historial (M-4 de #10). `OUT_OF_RANGE` lo es siempre: es lo
- * que devuelve el `ListEvents` crudo con `startCheckpoint` por debajo del piso, sin frames ("requested data below
- * earliest available", sonda P7 de #10; H-5). Otro `RpcError` que no sea `CANCELLED` relee el piso: si superó la cota
- * usada, también. Si la relectura falla, cuenta como "no explicado" y quien llama relanza el error **original** del
- * pedido, no el de la relectura (NIT-1).
+ * Clasifica el error de un pedido (M-4 de #10). `OUT_OF_RANGE` mira `ErrorInfo.reason` cuando el nodo lo trae:
+ * `ABOVE_LATEST_AVAILABLE` es un nodo atrasado (reintentable); el resto, incluido `BELOW_EARLIEST_AVAILABLE` o la
+ * ausencia de detalles, es el piso de historial. Otro `RpcError` que no sea `CANCELLED` relee el piso: si superó la
+ * cota usada, también. Si la relectura falla, cuenta como "no explicado" y quien llama relanza el error **original**
+ * del pedido, no el de la relectura (NIT-1).
  */
-async function isHistoryPruned(client: EventScanClient, error: unknown, startCheckpoint: bigint, signal?: AbortSignal): Promise<boolean> {
-  if (!(error instanceof RpcError) || error.code === 'CANCELLED') return false;
-  if (error.code === 'OUT_OF_RANGE') return true;
+async function classifyRequestFailure(
+  client: EventScanClient,
+  error: unknown,
+  startCheckpoint: bigint,
+  signal?: AbortSignal,
+): Promise<RequestFailure> {
+  if (!(error instanceof RpcError) || error.code === 'CANCELLED') return 'other';
+  if (error.code === 'OUT_OF_RANGE') {
+    return errorInfoReason(error) === ABOVE_LATEST_AVAILABLE_REASON ? 'not_indexed' : 'pruned';
+  }
   let floor: bigint | null;
   try {
     floor = (await fetchNodeInfo(client, signal)).lowestAvailableCheckpoint;
   } catch {
-    return false;
+    return 'other';
   }
-  return floor !== null && floor > startCheckpoint;
+  return floor !== null && floor > startCheckpoint ? 'pruned' : 'other';
 }
 
 /**
- * Un pedido; si el error es el cruce del piso (M-4, H-5 de #10), lo convierte en `HistoryPrunedError` (con `cause`). Un
- * filtro de más de `MAX_FILTER_LITERALS` literales se pide en trozos y se fusiona (#73, TASK-7b, M-5); con ≤ 10 es un solo
- * pedido, como siempre.
+ * Un pedido; si el error es el cruce del piso (M-4, H-5 de #10), lo convierte en `HistoryPrunedError` (con `cause`), y
+ * si el nodo todavía no indexó el checkpoint pedido, en `HistoryNotIndexedError` (reintentable, con `cause`). Un
+ * filtro de más de `MAX_FILTER_LITERALS` literales se pide en trozos y se fusiona (#73, TASK-7b, M-5); con ≤ 10 es un
+ * solo pedido, como siempre.
  */
 export async function requestOrPruned(client: EventScanClient, request: EventsRequest): Promise<EventsPage> {
   const chunks = splitFilter(request.filter);
   try {
     return chunks.length === 1 ? await requestEvents(client, request) : await requestPartitioned(client, request, chunks);
   } catch (error) {
-    if (await isHistoryPruned(client, error, request.startCheckpoint, request.signal)) {
+    const failure = await classifyRequestFailure(client, error, request.startCheckpoint, request.signal);
+    if (failure === 'pruned') {
       throw new HistoryPrunedError('el escaneo cruzó el piso de historial del nodo', { cause: error });
     }
+    if (failure === 'not_indexed') throw new HistoryNotIndexedError({ cause: error });
     throw error;
   }
 }

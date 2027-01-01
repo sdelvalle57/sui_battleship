@@ -3,12 +3,13 @@ import { ObjectError, type SuiClientTypes } from '@mysten/sui/client';
 import { GrpcTypes, RpcError } from '@mysten/sui/grpc';
 import { fromBase64, normalizeSuiAddress, toBase64 } from '@mysten/sui/utils';
 import { describe, expect, it, vi } from 'vitest';
+import { errorInfoDetails } from '../test/scanHarness';
 import { gameEventType } from './events';
 import { HISTORY_FLOOR_MARGIN_CHECKPOINTS, type EventScanClient } from './eventScan';
 import { parseGameObject, type GameObjectInput } from './game';
 import { buildGameRegistry } from './gameRegistry';
 import { fetchLobbyPage, LOBBY_EVENTS_PER_REQUEST, LOBBY_MAX_REQUESTS_PER_PAGE, LOBBY_PAGE_TARGET } from './lobby';
-import { PaginationStalledError, ReadDataError } from './readErrors';
+import { HistoryNotIndexedError, PaginationStalledError, ReadDataError } from './readErrors';
 import { shouldRetryRead } from './readPolicy';
 
 const { Ordering, QueryEndReason } = GrpcTypes;
@@ -356,6 +357,14 @@ describe('fetchLobbyPage: pruned history (M-4, H-5)', () => {
       lowerBound: { kind: 'node_floor' },
     });
     expect(shouldRetryRead(0, outOfRange)).toBe(false);
+  });
+
+  it('rejects OUT_OF_RANGE above the latest indexed checkpoint instead of returning history_pruned', async () => {
+    const aboveLatest = new RpcError('requested data above latest available', 'OUT_OF_RANGE', {
+      'grpc-status-details-bin': errorInfoDetails('ABOVE_LATEST_AVAILABLE'),
+    });
+    const { client } = makeClient({ scripts: [aboveLatest], floors: [1_000n] });
+    await expect(fetchPage(client)).rejects.toBeInstanceOf(HistoryNotIndexedError);
   });
 
   it('rethrows CANCELLED without re-reading the floor', async () => {
